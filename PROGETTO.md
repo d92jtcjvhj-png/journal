@@ -2,6 +2,8 @@
 
 App diario-statistiche personale, solo per Nicolò, su iPhone. Questo file è la fonte di verità per chi continua lo sviluppo (Claude Code o altre sessioni). Tutto quello che è scritto qui l'ha deciso Nicolò. **Non aggiungere decisioni senza chiederle a lui.**
 
+**Link dell'app:** https://d92jtcjvhj-png.github.io/journal/
+
 Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYutWrvcKU
 
 ## Regole di lavoro con Nicolò
@@ -114,4 +116,6 @@ Ogni fase si prova sull'iPhone prima di passare alla successiva.
 - Dati in IndexedDB (db `journal`, store `kv`). Ogni record è cifrato con AES-GCM; chiave da PBKDF2(PIN, salt). Senza PIN i dati e i backup sono illeggibili. Se il PIN si dimentica i dati non si recuperano.
 - Record: `meta` (salt, verifica PIN, data ultimo backup), `m:AAAA-MM` (dati del mese), `p:AAAA-MM-GG` (foto del giorno), `p:AAAA-MM-mese` (foto del mese).
 - Backup: file `.json` con i record cifrati; si ripristina solo con lo stesso PIN.
-- Quando aggiorni il codice, aumenta `VERSION` in `sw.js`, altrimenti l'iPhone tiene la versione vecchia.
+- Quando aggiorni il codice, aumenta `VERSION` in `sw.js`.
+- Safari: niente Promise/await dentro le transazioni IndexedDB (le chiude prima di Chrome). Usare gli onsuccess come in `tx()` in `app.js`.
+- Pubblicazione: GitHub Pages da branch `main`, cartella root (nessun passaggio di build, quindi niente GitHub Actions).

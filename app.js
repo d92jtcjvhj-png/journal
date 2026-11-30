@@ -38,20 +38,26 @@ function db(){
     r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
   });
 }
-async function idb(mode, fn){
+// Nota: niente Promise dentro le transazioni (Safari le chiude in un ordine diverso da Chrome).
+// I risultati si leggono negli onsuccess e la Promise si risolve a transazione completata.
+async function tx(mode, fn){
   const d = await db();
   return new Promise((res,rej)=>{
-    const t = d.transaction('kv',mode); const s = t.objectStore('kv'); let out;
-    Promise.resolve(fn(s)).then(v=>{ out=v; });
-    t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+    const t = d.transaction('kv',mode); const out = {};
+    fn(t.objectStore('kv'), out);
+    t.oncomplete = () => res(out.v); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
   });
 }
-const req = r => new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
-const kvGet = k => idb('readonly', s => req(s.get(k)));
-const kvSet = (k,v) => idb('readwrite', s => { s.put(v,k); });
-const kvDel = k => idb('readwrite', s => { s.delete(k); });
-const kvAll = () => idb('readonly', s => Promise.all([req(s.getAllKeys()), req(s.getAll())]).then(([keys,vals]) => keys.map((k,i)=>[k,vals[i]])));
-const kvClear = () => idb('readwrite', s => { s.clear(); });
+const kvGet = k => tx('readonly', (s,o) => { s.get(k).onsuccess = e => { o.v = e.target.result; }; });
+const kvSet = (k,v) => tx('readwrite', s => { s.put(v,k); });
+const kvDel = k => tx('readwrite', s => { s.delete(k); });
+const kvClear = () => tx('readwrite', s => { s.clear(); });
+const kvAll = () => tx('readonly', (s,o) => {
+  let keys, vals;
+  const done = () => { if (keys && vals) o.v = keys.map((k,i)=>[k,vals[i]]); };
+  s.getAllKeys().onsuccess = e => { keys = e.target.result; done(); };
+  s.getAll().onsuccess = e => { vals = e.target.result; done(); };
+});
 
 // ---------- cifratura ----------
 let KEY = null;
@@ -102,7 +108,15 @@ async function showLock(){
   else { pinMode='unlock'; lockMsg('Inserisci il PIN'); $('#restoreBtn').hidden=true; }
   renderDots();
 }
+let busy = false;
 async function pinOk(){
+  if (busy) return;
+  busy = true;
+  try { await pinOk2(); }
+  catch(err){ pinBuf=''; renderDots(); lockMsg('Errore: ' + (err?.message || err) + '. Riprova'); shake(); }
+  finally { busy = false; }
+}
+async function pinOk2(){
   if (pinBuf.length < 4){ lockMsg('Il PIN deve avere almeno 4 cifre'); shake(); return; }
   if (pinMode==='setup1'){ pinFirst=pinBuf; pinBuf=''; pinMode='setup2'; lockMsg('Ripeti il PIN'); renderDots(); return; }
   if (pinMode==='setup2'){
@@ -118,11 +132,12 @@ async function pinOk(){
   try{
     const key = await deriveKey(pinBuf, unb64(S.meta.salt));
     if (await dec(S.meta.check, key) !== 'ok') throw 0;
-    KEY = key; openApp();
-  }catch{ pinBuf=''; renderDots(); lockMsg('PIN sbagliato'); shake(); }
+    KEY = key;
+  }catch{ pinBuf=''; renderDots(); lockMsg('PIN sbagliato'); shake(); return; }
+  await openApp();
 }
 $('#keypad').addEventListener('click', e => {
-  const k = e.target.closest('button')?.dataset.k; if (!k) return;
+  const k = e.target.closest('button')?.dataset.k; if (!k || busy) return;
   if (k==='del') pinBuf = pinBuf.slice(0,-1);
   else if (k==='ok') return pinOk();
   else if (pinBuf.length < 8) pinBuf += k;
@@ -605,6 +620,11 @@ $('#fileBackup').addEventListener('change', async () => {
   toast('Backup ripristinato. Inserisci il PIN del backup');
   showLock();
 });
+
+// ---------- errori visibili (per capire subito cosa non va sull'iPhone) ----------
+const showErr = m => { if (!$('#lock').hidden) lockMsg('Errore: ' + m); else toast('Errore: ' + m); };
+window.addEventListener('error', e => showErr(e.message));
+window.addEventListener('unhandledrejection', e => showErr(e.reason?.message || String(e.reason)));
 
 // ---------- avvio ----------
 renderKeypad();
