@@ -1,0 +1,613 @@
+/* Journal — fase 1: quaderno mensile funzionale.
+   Dati solo sul telefono (IndexedDB), cifrati con AES-GCM. Chiave = PBKDF2(PIN). */
+'use strict';
+{
+// ---------- costanti ----------
+const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+// Colonne della griglia, nell'ordine deciso: corpo | mente | vizi | svago | mood
+const COLS = [
+  {k:'workout', l:'Workout'}, {k:'doccia', l:'Doccia fredda'},
+  {k:'reading', l:'Reading', sep:1}, {k:'screen3', l:'Screen <3h', auto:1},
+  {k:'w420', l:'420', sep:1}, {k:'alcol', l:'Alcol'}, {k:'procrast', l:'Procrast'},
+  {k:'sex', l:'Sex', sep:1}, {k:'snow', l:'Snowboard'},
+  {k:'mood', l:'Mood', sep:1}
+];
+const PESO_DAYS = [1,8,15,22,29];
+const CAT_INIZIALI = ['Tabacchi','Fumo (canne)','Bar','Ristorante'];
+const PBKDF2_ITER = 310000;
+const LOCK_AFTER_MS = 60000; // blocco col PIN se l'app resta in background più di 1 minuto
+
+// ---------- utilità ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const mkey = (y,m) => `${y}-${pad(m+1)}`;
+const daysIn = (y,m) => new Date(y, m+1, 0).getDate();
+const b64 = buf => { let s=''; const b=new Uint8Array(buf); for (let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const fmtHM = min => min==null ? '' : `${Math.floor(min/60)}h${min%60 ? pad(min%60) : ''}`;
+const fmtEur = c => (c/100).toLocaleString('it-IT',{style:'currency',currency:'EUR'});
+const avg = a => a.length ? a.reduce((x,y)=>x+y,0)/a.length : null;
+
+// ---------- IndexedDB ----------
+let dbp;
+function db(){
+  return dbp ??= new Promise((res,rej)=>{
+    const r = indexedDB.open('journal',1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function idb(mode, fn){
+  const d = await db();
+  return new Promise((res,rej)=>{
+    const t = d.transaction('kv',mode); const s = t.objectStore('kv'); let out;
+    Promise.resolve(fn(s)).then(v=>{ out=v; });
+    t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  });
+}
+const req = r => new Promise((res,rej)=>{ r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error); });
+const kvGet = k => idb('readonly', s => req(s.get(k)));
+const kvSet = (k,v) => idb('readwrite', s => { s.put(v,k); });
+const kvDel = k => idb('readwrite', s => { s.delete(k); });
+const kvAll = () => idb('readonly', s => Promise.all([req(s.getAllKeys()), req(s.getAll())]).then(([keys,vals]) => keys.map((k,i)=>[k,vals[i]])));
+const kvClear = () => idb('readwrite', s => { s.clear(); });
+
+// ---------- cifratura ----------
+let KEY = null;
+async function deriveKey(pin, salt){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:PBKDF2_ITER, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
+}
+async function enc(obj, key=KEY){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return {iv:b64(iv), ct:b64(ct)};
+}
+async function dec(rec, key=KEY){
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(rec.iv)}, key, unb64(rec.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+// ---------- stato ----------
+const S = { months:{}, settings:{cats:[...CAT_INIZIALI]}, y:0, m:0, tool:null, meta:null, photoCache:{} };
+function month(k = mkey(S.y,S.m)){
+  return S.months[k] ??= {days:{}, obiettivi:[], flip:0, songMese:null, pensiero:'', fotoMese:null, photos:{}};
+}
+function day(d, k){ const mo = month(k); return mo.days[d] ??= {yn:{}}; }
+const saveTimers = {};
+function save(k = mkey(S.y,S.m)){
+  clearTimeout(saveTimers[k]);
+  saveTimers[k] = setTimeout(async()=>{ await kvSet('m:'+k, await enc(S.months[k])); }, 250);
+}
+async function saveSettings(){ await kvSet('settings', await enc(S.settings)); }
+
+// ---------- PIN ----------
+let pinBuf = '', pinMode = 'unlock', pinFirst = '';
+function renderKeypad(){
+  const keys = ['1','2','3','4','5','6','7','8','9','canc','0','ok'];
+  $('#keypad').innerHTML = keys.map(k => k==='canc' ? '<button class="wide" data-k="del">Cancella</button>'
+    : k==='ok' ? '<button class="wide" data-k="ok">OK</button>' : `<button data-k="${k}">${k}</button>`).join('');
+}
+function renderDots(){ $('#dots').innerHTML = Array.from({length:Math.max(4,pinBuf.length)},(_,i)=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join(''); }
+function lockMsg(t){ $('#lockMsg').textContent = t; }
+function shake(){ const b=$('.lock-box'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
+
+async function showLock(){
+  KEY = null; S.months = {}; S.photoCache = {};
+  $('#app').hidden = true; $('#lock').hidden = false; closeSheet();
+  S.meta = await kvGet('meta');
+  pinBuf=''; pinFirst='';
+  if (!S.meta){ pinMode='setup1'; lockMsg('Crea un PIN (4–8 cifre)'); $('#restoreBtn').hidden=false; }
+  else { pinMode='unlock'; lockMsg('Inserisci il PIN'); $('#restoreBtn').hidden=true; }
+  renderDots();
+}
+async function pinOk(){
+  if (pinBuf.length < 4){ lockMsg('Il PIN deve avere almeno 4 cifre'); shake(); return; }
+  if (pinMode==='setup1'){ pinFirst=pinBuf; pinBuf=''; pinMode='setup2'; lockMsg('Ripeti il PIN'); renderDots(); return; }
+  if (pinMode==='setup2'){
+    if (pinBuf!==pinFirst){ pinMode='setup1'; pinBuf=''; pinFirst=''; lockMsg('I PIN non coincidono. Riprova'); shake(); renderDots(); return; }
+    lockMsg('Creo la cassaforte…');
+    const salt = crypto.getRandomValues(new Uint8Array(16));
+    KEY = await deriveKey(pinBuf, salt);
+    S.meta = {salt:b64(salt), check: await enc('ok'), created:Date.now(), lastBackup:null};
+    await kvSet('meta', S.meta); await saveSettings();
+    return openApp();
+  }
+  lockMsg('Apro…');
+  try{
+    const key = await deriveKey(pinBuf, unb64(S.meta.salt));
+    if (await dec(S.meta.check, key) !== 'ok') throw 0;
+    KEY = key; openApp();
+  }catch{ pinBuf=''; renderDots(); lockMsg('PIN sbagliato'); shake(); }
+}
+$('#keypad').addEventListener('click', e => {
+  const k = e.target.closest('button')?.dataset.k; if (!k) return;
+  if (k==='del') pinBuf = pinBuf.slice(0,-1);
+  else if (k==='ok') return pinOk();
+  else if (pinBuf.length < 8) pinBuf += k;
+  renderDots();
+});
+
+async function openApp(){
+  for (const [k,v] of await kvAll()){
+    if (k.startsWith('m:')) { try{ S.months[k.slice(2)] = await dec(v); }catch{} }
+    if (k==='settings') { try{ S.settings = await dec(v); }catch{} }
+  }
+  const now = new Date(); S.y = now.getFullYear(); S.m = now.getMonth();
+  $('#lock').hidden = true; $('#app').hidden = false; pinBuf='';
+  if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
+  renderAll();
+}
+
+// blocco automatico
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (KEY && hiddenAt && Date.now()-hiddenAt > LOCK_AFTER_MS && !pickingFile) showLock();
+});
+
+// ---------- penne ----------
+$('#desk').addEventListener('click', e => {
+  const b = e.target.closest('.tool'); if (!b) return;
+  S.tool = S.tool===b.dataset.tool ? null : b.dataset.tool;
+  document.querySelectorAll('.tool').forEach(t => t.classList.toggle('on', t.dataset.tool===S.tool));
+});
+function needTool(msg){ toast(msg); }
+
+// ---------- toast con annulla ----------
+let toastT;
+function toast(msg, undo){
+  const t = $('#toast'); clearTimeout(toastT);
+  t.innerHTML = esc(msg) + (undo ? ' <button>Annulla</button>' : '');
+  t.hidden = false;
+  if (undo) t.querySelector('button').onclick = () => { undo(); t.hidden = true; };
+  toastT = setTimeout(()=> t.hidden = true, undo ? 4500 : 2200);
+}
+function snapshot(k = mkey(S.y,S.m)){ const copy = JSON.parse(JSON.stringify(month(k))); return () => { S.months[k] = copy; save(k); renderAll(); }; }
+
+// ---------- finestra ----------
+function openSheet(html){ $('#sheet').innerHTML = html; $('#sheetWrap').hidden = false; }
+function closeSheet(){ $('#sheetWrap').hidden = true; $('#sheet').innerHTML=''; }
+$('#sheetWrap').addEventListener('click', e => { if (e.target.id==='sheetWrap') closeSheet(); });
+const opts = (arr, sel) => arr.map(([v,l]) => `<option value="${v}" ${String(v)===String(sel)?'selected':''}>${l}</option>`).join('');
+const range = (a,b,step=1) => { const r=[]; for(let i=a;i<=b+1e-9;i+=step) r.push(Math.round(i*100)/100); return r; };
+function wheelSheet(title, selects, onOk){
+  openSheet(`<h3>${esc(title)}</h3><div class="row">${selects.map((s,i)=>`<select id="w${i}" aria-label="${esc(s.label)}">${opts(s.values,s.sel)}</select>`).join('')}</div>
+    <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okw">Conferma</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#okw').onclick = () => { const v = selects.map((_,i)=>$('#w'+i).value); closeSheet(); onOk(v); };
+}
+
+// ---------- render ----------
+function renderAll(){
+  $('#monthTitle').textContent = `${MESI[S.m]} ${S.y}`;
+  renderP0(); renderP1(); renderP2(); renderP3();
+}
+function isToday(d){ const n=new Date(); return n.getFullYear()===S.y && n.getMonth()===S.m && n.getDate()===d; }
+
+function cellClass(c, dd){
+  if (c.k==='mood') return dd?.mood ? 'm'+dd.mood : '';
+  if (c.k==='screen3') return dd?.screen==null ? '' : (dd.screen < 180 ? 'y' : 'n');
+  const v = dd?.yn?.[c.k]; return v===true ? 'y' : v===false ? 'n' : '';
+}
+function renderP0(){
+  const N = daysIn(S.y,S.m), mo = month();
+  const cols = `24px repeat(${COLS.length}, var(--cell))`;
+  let h = `<div style="display:flex;align-items:flex-start"><div class="grid1" style="grid-template-columns:${cols}">`;
+  h += `<div class="hd"></div>` + COLS.map(c=>`<div class="hd ${c.sep?'sep':''}"><span>${esc(c.l)}</span></div>`).join('');
+  for (let d=1; d<=N; d++){
+    const dd = mo.days[d];
+    h += `<div class="day ${isToday(d)?'today':''}">${d}</div>`;
+    h += COLS.map(c => {
+      const txt = c.k==='w420' && dd?.yn?.w420 && dd.canne ? dd.canne : '';
+      return `<button class="c ${c.sep?'sep':''} ${c.auto?'auto':''} ${cellClass(c,dd)}" data-d="${d}" data-c="${c.k}" aria-label="${esc(c.l)} giorno ${d}">${txt}</button>`;
+    }).join('');
+  }
+  h += `</div><div class="graphs" style="flex:1">`;
+  for (const g of GRAPHS){
+    h += `<div><div class="hd" style="height:92px"><span>${g.label}</span></div>
+      <div class="gcol" data-g="${g.k}" style="height:calc(var(--row)*${N})">${graphSvg(g, mo, N)}
+      ${Array.from({length:N},(_,i)=>`<div class="rowtap ${g.k==='peso' && !PESO_DAYS.includes(i+1)?'off':''}" style="top:calc(var(--row)*${i})" data-d="${i+1}"></div>`).join('')}
+      </div><div class="gscale"><span>${g.min}</span><span>${g.max}</span></div></div>`;
+  }
+  h += `</div></div>`;
+  $('#p0').innerHTML = h;
+}
+const GRAPHS = [
+  {k:'sonno', label:'Sonno (h)', min:0, max:12, val:dd=>dd?.sonno!=null ? dd.sonno/60 : null},
+  {k:'peso', label:'Peso (kg)', min:0, max:0, val:dd=>dd?.peso ?? null},
+  {k:'screen', label:'Screen (h)', min:0, max:8, val:dd=>dd?.screen!=null ? dd.screen/60 : null, line:3},
+];
+function graphSvg(g, mo, N){
+  const pts = [];
+  for (let d=1; d<=N; d++){ const v = g.val(mo.days[d]); if (v!=null) pts.push([d,v]); }
+  if (g.k==='peso'){ // scala automatica attorno ai valori del mese
+    const vs = pts.map(p=>p[1]); g.min = vs.length ? Math.floor(Math.min(...vs)-1) : 60; g.max = vs.length ? Math.ceil(Math.max(...vs)+1) : 90;
+  }
+  const H = N*24, x = v => Math.max(2, Math.min(98, (v-g.min)/(g.max-g.min)*96+2)), y = d => (d-0.5)*24;
+  let s = `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">`;
+  if (g.line) s += `<line x1="${x(g.line)}" x2="${x(g.line)}" y1="0" y2="${H}" stroke="#d2453b" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
+  if (pts.length>1) s += `<polyline points="${pts.map(([d,v])=>`${x(v)},${y(d)}`).join(' ')}" fill="none" stroke="#1d1b19" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  s += `</svg>`;
+  // punti come HTML per restare rotondi anche con la scala deformata
+  s += pts.map(([d,v])=>`<i style="position:absolute;left:calc(${x(v)}% - 3px);top:${y(d)-3}px;width:6px;height:6px;border-radius:50%;background:#1d1b19;pointer-events:none"></i>`).join('');
+  return s;
+}
+
+function renderP1(){
+  const N = daysIn(S.y,S.m), mo = month();
+  let h = `<div class="tbl2"><div class="h"></div><div class="h">Momenti</div><div class="h">Song</div><div class="h" style="justify-content:flex-end">€</div>`;
+  for (let d=1; d<=N; d++){
+    const dd = mo.days[d] || {};
+    const tot = (dd.spese||[]).reduce((a,e)=>a+e.c,0);
+    h += `<div class="day ${isToday(d)?'today':''}">${d}</div>
+      <button class="t" data-f="momento" data-d="${d}">${esc(dd.momento||'')}</button>
+      <button class="t" data-f="song" data-d="${d}">${dd.song ? esc(dd.song.t)+(dd.song.a?' – '+esc(dd.song.a):'') : ''}</button>
+      <button class="t e" data-f="spese" data-d="${d}">${tot ? esc((tot/100).toFixed(2).replace('.',',')) : ''}</button>`;
+  }
+  h += `</div><div class="boxes"><div class="box"><h4>Obiettivi</h4>`;
+  h += mo.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-ob="${i}">${o.done?'✓':''}</button><button class="tx" data-obt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
+  h += `<button class="add" id="addOb">+ obiettivo (penna nera)</button></div><div class="box"><h4>Spese</h4>${speseRecap(mo)}</div></div>`;
+  $('#p1').innerHTML = h;
+}
+function speseRecap(mo){
+  const by = {}; let tot = 0;
+  for (const dd of Object.values(mo.days)) for (const e of dd.spese||[]){ by[e.cat]=(by[e.cat]||0)+e.c; tot+=e.c; }
+  const rows = Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  if (!rows.length) return `<p class="dim">Nessuna spesa</p>`;
+  return rows.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Totale</span><span>${fmtEur(tot)}</span></div>`;
+}
+
+function monthStats(k){
+  const mo = S.months[k]; if (!mo) return null;
+  const ds = Object.entries(mo.days).map(([d,v])=>[+d,v]);
+  const peso = ds.filter(([,v])=>v.peso!=null).sort((a,b)=>a[0]-b[0]);
+  return {
+    canne: ds.reduce((a,[,v])=>a+(v.yn?.w420 ? (v.canne||0) : 0),0),
+    lettura: ds.reduce((a,[,v])=>a+(v.yn?.reading ? (v.readMin||0) : 0),0),
+    flip: mo.flip||0,
+    sex: ds.filter(([,v])=>v.yn?.sex===true).length,
+    sonno: avg(ds.filter(([,v])=>v.sonno!=null).map(([,v])=>v.sonno)),
+    screen: avg(ds.filter(([,v])=>v.screen!=null).map(([,v])=>v.screen)),
+    mood: avg(ds.filter(([,v])=>v.mood).map(([,v])=>v.mood)),
+    pesoIn: peso.length ? peso[0][1].peso : null, pesoFin: peso.length ? peso[peso.length-1][1].peso : null,
+  };
+}
+function delta(cur, prev, fmt, goodDown){
+  if (cur==null || prev==null) return '';
+  const dv = cur-prev; if (Math.abs(dv) < 1e-9) return `<span class="d eq">= mese scorso</span>`;
+  const cls = goodDown==null ? 'eq' : ((dv<0)===goodDown ? 'dn' : 'up');
+  return `<span class="d ${cls}">${dv>0?'+':'−'}${fmt(Math.abs(dv))} vs mese scorso</span>`;
+}
+function renderP2(){
+  const k = mkey(S.y,S.m), pd = new Date(S.y, S.m-1, 1), st = monthStats(k) || {}, pv = monthStats(mkey(pd.getFullYear(),pd.getMonth())) || {};
+  const n = v => v==null ? '—' : v, f1 = v => (Math.round(v*10)/10).toString().replace('.',',');
+  const cards = [
+    ['Canne totali', n(st.canne), delta(st.canne,pv.canne,v=>v,true)],
+    ['Minuti di lettura', n(st.lettura), delta(st.lettura,pv.lettura,v=>v,false)],
+    ['Sex (volte)', n(st.sex), delta(st.sex,pv.sex,v=>v,null)],
+    ['Sonno medio', st.sonno!=null?fmtHM(Math.round(st.sonno)):'—', delta(st.sonno,pv.sonno,v=>fmtHM(Math.round(v)),false)],
+    ['Screen time medio', st.screen!=null?fmtHM(Math.round(st.screen)):'—', delta(st.screen,pv.screen,v=>fmtHM(Math.round(v)),true)],
+    ['Mood medio', st.mood!=null?f1(st.mood):'—', delta(st.mood,pv.mood,f1,false)],
+    ['Peso inizio mese', st.pesoIn!=null?f1(st.pesoIn)+' kg':'—', ''],
+    ['Peso fine mese', st.pesoFin!=null?f1(st.pesoFin)+' kg':'—', delta(st.pesoFin,pv.pesoFin,v=>f1(v)+' kg',null)],
+  ];
+  let h = `<h3>Statistiche</h3><div class="stats">`;
+  h += cards.map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
+  h += `<div class="st"><span>Flip (a mano)</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}<div class="flipbtns"><button id="flipM" aria-label="Meno">−</button><button id="flipP" aria-label="Più">+</button></div></div>`;
+  h += `</div>`;
+  $('#p2').innerHTML = h;
+}
+
+async function photo(key){
+  if (key in S.photoCache) return S.photoCache[key];
+  const rec = await kvGet('p:'+key); let v = null;
+  if (rec) try{ v = await dec(rec); }catch{}
+  return S.photoCache[key] = v;
+}
+async function renderP3(){
+  const N = daysIn(S.y,S.m), k = mkey(S.y,S.m), mo = month();
+  let h = `<h3>Foto del giorno</h3><div class="photos">`;
+  for (let d=1; d<=N; d++) h += `<button class="ph" data-ph="${d}"><em>${d}</em>${mo.photos[d] ? `<img alt="" data-src="${k}-${pad(d)}">` : ''}</button>`;
+  h += `</div><h3 style="margin-top:14px">Foto del mese</h3><button class="big" id="bigPh">${mo.fotoMese ? `<img alt="" data-src="${k}-mese">` : 'tocca con la penna nera'}</button>
+    <div class="free"><div><h3>Song del mese</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button></div>
+    <div><h3>Pensiero del mese</h3><button class="line" id="pensiero">${esc(mo.pensiero||'')}</button></div></div>`;
+  $('#p3').innerHTML = h;
+  for (const img of $('#p3').querySelectorAll('img[data-src]')){ const src = await photo(img.dataset.src); if (src) img.src = src; }
+}
+
+// ---------- interazioni pagina 1 (griglia) ----------
+$('#p0').addEventListener('click', e => {
+  const c = e.target.closest('.c'); if (c) return tapCell(+c.dataset.d, c.dataset.c);
+  const r = e.target.closest('.rowtap'); if (r) return tapGraph(r.closest('.gcol').dataset.g, +r.dataset.d);
+});
+function tapCell(d, k){
+  const dd = day(d), keyM = mkey(S.y,S.m);
+  if (k==='screen3') return toast('Si colora da solo: inserisci lo screen time nel grafico');
+  if (S.tool==='eraser'){
+    const undo = snapshot();
+    if (k==='mood') delete dd.mood; else { delete dd.yn[k]; if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; }
+    save(); renderAll(); return toast('Cancellato', undo);
+  }
+  if (k==='mood'){
+    openSheet(`<h3>Mood del giorno ${d}</h3><div class="moods">${[1,2,3,4,5].map(i=>`<button data-m="${i}" class="${dd.mood===i?'sel':''}" style="background:var(--m${i})">${i}</button>`).join('')}</div>
+      <p class="small">1 = giornata pessima · 5 = top</p><div class="btns"><button id="cx">Annulla</button></div>`);
+    $('#cx').onclick = closeSheet;
+    $('#sheet').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { dd.mood = +b.dataset.m; closeSheet(); save(); renderAll(); pop(d,'mood'); });
+    return;
+  }
+  if (S.tool!=='green' && S.tool!=='red') return needTool('Prendi la penna verde (Sì) o rossa (No)');
+  const yes = S.tool==='green';
+  dd.yn[k] = yes;
+  if (!yes){ if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; }
+  save(); renderAll(); pop(d,k);
+  if (yes && k==='w420') wheelSheet(`Canne il giorno ${d}`, [{label:'Canne', values:range(1,30).map(v=>[v,v]), sel:dd.canne||1}], ([v]) => { dd.canne=+v; save(keyM); renderAll(); });
+  if (yes && k==='reading') wheelSheet(`Minuti di lettura il giorno ${d}`, [{label:'Minuti', values:range(5,300,5).map(v=>[v,v+' min']), sel:dd.readMin||30}], ([v]) => { dd.readMin=+v; save(keyM); renderAll(); });
+}
+function pop(d,k){ const el = $(`#p0 .c[data-d="${d}"][data-c="${k}"]`); el?.classList.add('pop'); }
+
+function tapGraph(g, d){
+  const dd = day(d);
+  if (S.tool==='eraser'){ const undo=snapshot(); delete dd[g]; save(); renderAll(); return toast('Cancellato', undo); }
+  if (g==='peso' && !PESO_DAYS.includes(d)) return toast('Il peso si segna i giorni 1, 8, 15, 22, 29');
+  if (g==='sonno'){
+    const cur = dd.sonno ?? 450;
+    return wheelSheet(`Sonno il giorno ${d}`, [
+      {label:'Ore', values:range(0,16).map(v=>[v,v+' h']), sel:Math.floor(cur/60)},
+      {label:'Minuti', values:[0,15,30,45].map(v=>[v,pad(v)+' min']), sel:cur%60 - cur%15}
+    ], ([h,m]) => { dd.sonno = +h*60 + +m; save(); renderAll(); });
+  }
+  if (g==='screen'){
+    const cur = dd.screen ?? 180;
+    return wheelSheet(`Screen time il giorno ${d}`, [
+      {label:'Ore', values:range(0,18).map(v=>[v,v+' h']), sel:Math.floor(cur/60)},
+      {label:'Minuti', values:range(0,55,5).map(v=>[v,pad(v)+' min']), sel:cur%60 - cur%5}
+    ], ([h,m]) => { dd.screen = +h*60 + +m; save(); renderAll(); });
+  }
+  if (g==='peso'){
+    const last = lastPeso() ?? 75;
+    const cur = dd.peso ?? last;
+    return wheelSheet(`Peso il giorno ${d}`, [
+      {label:'Kg', values:range(35,180).map(v=>[v,v+' kg']), sel:Math.floor(cur)},
+      {label:'Decimi', values:range(0,9).map(v=>[v,','+v]), sel:Math.round((cur%1)*10)%10}
+    ], ([kg,dc]) => { dd.peso = +kg + dc/10; save(); renderAll(); });
+  }
+}
+function lastPeso(){
+  const ks = Object.keys(S.months).sort().reverse();
+  for (const k of ks){ const ds = Object.entries(S.months[k].days).filter(([,v])=>v.peso!=null).sort((a,b)=>b[0]-a[0]); if (ds.length) return ds[0][1].peso; }
+  return null;
+}
+
+// ---------- interazioni pagina 2 (momenti, song, spese, obiettivi) ----------
+function allSongs(){
+  const m = new Map();
+  for (const mo of Object.values(S.months)){
+    for (const dd of Object.values(mo.days)) if (dd.song?.t) m.set(dd.song.t.toLowerCase().trim(), dd.song);
+    if (mo.songMese?.t) m.set(mo.songMese.t.toLowerCase().trim(), mo.songMese);
+  }
+  return [...m.values()];
+}
+function songSheet(title, cur, onOk){
+  const songs = allSongs();
+  openSheet(`<h3>${esc(title)}</h3>
+    <input id="sT" placeholder="Titolo" list="dlT" value="${esc(cur?.t||'')}" autocomplete="off">
+    <datalist id="dlT">${songs.map(s=>`<option value="${esc(s.t)}">${esc(s.a||'')}</option>`).join('')}</datalist>
+    <div style="height:8px"></div>
+    <input id="sA" placeholder="Artista" list="dlA" value="${esc(cur?.a||'')}" autocomplete="off">
+    <datalist id="dlA">${[...new Set(songs.map(s=>s.a).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
+    <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okS">Conferma</button></div>`);
+  const t = $('#sT'), a = $('#sA');
+  t.addEventListener('change', () => { const f = songs.find(s=>s.t.toLowerCase().trim()===t.value.toLowerCase().trim()); if (f){ t.value=f.t; if (!a.value) a.value=f.a||''; } });
+  $('#cx').onclick = closeSheet;
+  $('#okS').onclick = () => { const v = {t:t.value.trim(), a:a.value.trim()}; closeSheet(); onOk(v.t ? v : null); };
+  setTimeout(()=>t.focus(), 50);
+}
+function textSheet(title, cur, onOk){
+  openSheet(`<h3>${esc(title)}</h3><textarea id="tx">${esc(cur||'')}</textarea>
+    <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okT">Conferma</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#okT').onclick = () => { const v = $('#tx').value.trim(); closeSheet(); onOk(v); };
+  setTimeout(()=>$('#tx').focus(), 50);
+}
+function readSheet(title, text){
+  openSheet(`<h3>${esc(title)}</h3><p class="read">${esc(text)}</p><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`);
+  $('#cx').onclick = closeSheet;
+}
+$('#p1').addEventListener('click', e => {
+  const t = e.target.closest('.t');
+  if (t){
+    const d = +t.dataset.d, f = t.dataset.f, dd = day(d);
+    if (S.tool==='eraser'){
+      const undo = snapshot();
+      if (f==='spese') delete dd.spese; else delete dd[f];
+      save(); renderAll(); return toast('Cancellato', undo);
+    }
+    if (f==='momento'){
+      if (S.tool==='black') return textSheet(`Momento del giorno ${d}`, dd.momento, v => { if (v) dd.momento=v; else delete dd.momento; save(); renderAll(); });
+      if (dd.momento) return readSheet(`Giorno ${d}`, dd.momento);
+      return needTool('Prendi la penna nera per scrivere');
+    }
+    if (f==='song'){
+      if (S.tool==='black') return songSheet(`Song del giorno ${d}`, dd.song, v => { if (v) dd.song=v; else delete dd.song; save(); renderAll(); });
+      if (dd.song) return readSheet(`Song del giorno ${d}`, dd.song.t + (dd.song.a ? ' – '+dd.song.a : ''));
+      return needTool('Prendi la penna nera per scrivere');
+    }
+    if (f==='spese') return speseSheet(d);
+  }
+  const ck = e.target.closest('[data-ob]');
+  if (ck){ const o = month().obiettivi[+ck.dataset.ob];
+    if (S.tool==='eraser'){ const undo=snapshot(); month().obiettivi.splice(+ck.dataset.ob,1); save(); renderAll(); return toast('Obiettivo cancellato', undo); }
+    o.done = !o.done; save(); renderAll(); return; }
+  const ot = e.target.closest('[data-obt]');
+  if (ot){ const i = +ot.dataset.obt, o = month().obiettivi[i];
+    if (S.tool==='eraser'){ const undo=snapshot(); month().obiettivi.splice(i,1); save(); renderAll(); return toast('Obiettivo cancellato', undo); }
+    if (S.tool==='black') return textSheet('Modifica obiettivo', o.t, v => { if (v) o.t=v; else month().obiettivi.splice(i,1); save(); renderAll(); });
+    o.done = !o.done; save(); renderAll(); return; }
+  if (e.target.closest('#addOb')){
+    if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
+    return textSheet('Nuovo obiettivo del mese', '', v => { if (v){ month().obiettivi.push({t:v, done:false}); save(); renderAll(); } });
+  }
+});
+function speseSheet(d){
+  const dd = day(d), list = dd.spese ||= [];
+  const canAdd = S.tool==='black';
+  const draw = () => {
+    const tot = list.reduce((a,e)=>a+e.c,0);
+    openSheet(`<h3>Spese del giorno ${d}</h3>
+      <div class="exp-list">${list.map((e,i)=>`<div class="exp"><span>${esc(e.cat)}</span><span>${fmtEur(e.c)} ${canAdd?`<button data-del="${i}">elimina</button>`:''}</span></div>`).join('') || '<p class="dim">Nessuna spesa</p>'}</div>
+      <p><b>Totale: ${fmtEur(tot)}</b></p>
+      ${canAdd ? `<div class="row"><select id="eu" aria-label="Euro">${opts(range(0,500).map(v=>[v,v+' €']),0)}</select><select id="ce" aria-label="Centesimi">${opts(range(0,99).map(v=>[v,','+pad(v)]),0)}</select></div>
+      <div class="row"><select id="cat" aria-label="Categoria">${opts(S.settings.cats.map(c=>[esc(c),esc(c)]),S.settings.cats[0])}<option value="__new">+ Nuova categoria…</option></select></div>
+      <div class="row" id="newCatRow" hidden><input id="newCat" placeholder="Nome categoria"></div>` : '<p class="small">Per aggiungere prendi la penna nera.</p>'}
+      <div class="btns"><button id="cx">Chiudi</button>${canAdd?'<button class="ok" id="addE">Aggiungi</button>':''}</div>`);
+    $('#cx').onclick = () => { if (!list.length) delete dd.spese; closeSheet(); save(); renderAll(); };
+    $('#sheet').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { list.splice(+b.dataset.del,1); save(); draw(); });
+    if (canAdd){
+      $('#cat').onchange = () => { $('#newCatRow').hidden = $('#cat').value!=='__new'; if (!$('#newCatRow').hidden) $('#newCat').focus(); };
+      $('#addE').onclick = async () => {
+        const c = +$('#eu').value*100 + +$('#ce').value;
+        let cat = $('#cat').value;
+        if (cat==='__new'){ cat = $('#newCat').value.trim(); if (!cat) return toast('Scrivi il nome della categoria');
+          if (!S.settings.cats.includes(cat)){ S.settings.cats.push(cat); await saveSettings(); } }
+        if (!c) return toast('Scegli una cifra');
+        list.push({c, cat}); save(); renderAll(); draw();
+      };
+    }
+  };
+  draw();
+}
+
+// ---------- statistiche ----------
+$('#p2').addEventListener('click', e => {
+  if (e.target.closest('#flipP')){ month().flip = (month().flip||0)+1; save(); renderP2(); }
+  if (e.target.closest('#flipM')){ month().flip = Math.max(0,(month().flip||0)-1); save(); renderP2(); }
+});
+
+// ---------- foto ----------
+let pickingFile = false, photoTarget = null;
+async function compress(file){
+  const bmp = await createImageBitmap(file);
+  const max = 1600, r = Math.min(1, max/Math.max(bmp.width,bmp.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width*r); cv.height = Math.round(bmp.height*r);
+  cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  return cv.toDataURL('image/jpeg', 0.82);
+}
+function pickPhoto(target){ photoTarget = target; pickingFile = true; $('#fileImg').value=''; $('#fileImg').click(); }
+$('#fileImg').addEventListener('change', async () => {
+  pickingFile = false;
+  const f = $('#fileImg').files[0]; if (!f || !photoTarget) return;
+  toast('Salvo la foto…');
+  try{
+    const data = await compress(f), {k, d} = photoTarget, key = d==='mese' ? `${k}-mese` : `${k}-${pad(d)}`;
+    await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
+    const mo = month(k); if (d==='mese') mo.fotoMese = 'upload'; else mo.photos[d] = true;
+    save(k); renderAll(); toast('Foto salvata');
+  }catch{ toast('Non riesco a leggere questa foto'); }
+});
+window.addEventListener('focus', () => { setTimeout(()=>{ pickingFile = false; }, 1500); });
+
+$('#p3').addEventListener('click', async e => {
+  const k = mkey(S.y,S.m), mo = month();
+  const ph = e.target.closest('[data-ph]');
+  if (ph){
+    const d = +ph.dataset.ph, key = `${k}-${pad(d)}`;
+    if (S.tool==='eraser' && mo.photos[d]){
+      if (!confirmDel()) return;
+      await kvDel('p:'+key); delete S.photoCache[key]; delete mo.photos[d]; save(); renderAll(); return toast('Foto cancellata');
+    }
+    if (S.tool==='black') return pickPhoto({k, d});
+    if (mo.photos[d]){ const src = await photo(key); return openSheet(`<h3>Giorno ${d}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`), $('#cx').onclick = closeSheet; }
+    return needTool('Prendi la penna nera per aggiungere la foto');
+  }
+  if (e.target.closest('#bigPh')){
+    const key = `${k}-mese`;
+    if (S.tool==='eraser' && mo.fotoMese){ if (!confirmDel()) return; await kvDel('p:'+key); delete S.photoCache[key]; mo.fotoMese=null; save(); renderAll(); return toast('Foto del mese cancellata'); }
+    if (S.tool==='black'){
+      const days = Object.keys(mo.photos).map(Number).sort((a,b)=>a-b);
+      openSheet(`<h3>Foto del mese</h3><p class="small">Scegli tra le foto dei giorni o caricane una nuova.</p>
+        <div class="pick">${days.map(d=>`<button data-pk="${d}"><img alt="" data-src="${k}-${pad(d)}"></button>`).join('')}</div>
+        <div class="btns"><button id="cx">Annulla</button><button class="ok" id="up">Carica nuova</button></div>`);
+      for (const img of $('#sheet').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; }
+      $('#cx').onclick = closeSheet;
+      $('#up').onclick = () => { closeSheet(); pickPhoto({k, d:'mese'}); };
+      $('#sheet').querySelectorAll('[data-pk]').forEach(b => b.onclick = async () => {
+        const src = await photo(`${k}-${pad(+b.dataset.pk)}`);
+        await kvSet('p:'+key, await enc(src)); S.photoCache[key] = src; mo.fotoMese = 'day'; closeSheet(); save(); renderAll();
+      });
+      return;
+    }
+    if (mo.fotoMese){ const src = await photo(key); openSheet(`<h3>Foto del mese</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`); $('#cx').onclick = closeSheet; return; }
+    return needTool('Prendi la penna nera');
+  }
+  if (e.target.closest('#songMese')){
+    if (S.tool==='eraser'){ const undo=snapshot(); mo.songMese=null; save(); renderAll(); return toast('Cancellato', undo); }
+    if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
+    return songSheet('Song del mese', mo.songMese, v => { mo.songMese = v; save(); renderAll(); });
+  }
+  if (e.target.closest('#pensiero')){
+    if (S.tool==='eraser'){ const undo=snapshot(); mo.pensiero=''; save(); renderAll(); return toast('Cancellato', undo); }
+    if (S.tool==='black') return textSheet('Pensiero del mese', mo.pensiero, v => { mo.pensiero = v; save(); renderAll(); });
+    if (mo.pensiero) return readSheet('Pensiero del mese', mo.pensiero);
+    return needTool('Prendi la penna nera per scrivere');
+  }
+});
+function confirmDel(){ return window.confirm ? window.confirm('Cancellare la foto?') : true; }
+
+// ---------- mesi e pagine ----------
+$('#prevM').onclick = () => { if (--S.m < 0){ S.m=11; S.y--; } renderAll(); };
+$('#nextM').onclick = () => { if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
+const book = $('#book');
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) book.children[+b.dataset.p].scrollIntoView({behavior:'smooth', inline:'start', block:'nearest'}); });
+book.addEventListener('scroll', () => {
+  const i = Math.round(book.scrollLeft / book.clientWidth);
+  document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on', i===j));
+}, {passive:true});
+
+// ---------- menu: backup ----------
+function ago(ts){ if (!ts) return 'mai'; const d = Math.floor((Date.now()-ts)/86400000); return d===0 ? 'oggi' : d===1 ? 'ieri' : `${d} giorni fa`; }
+$('#menuBtn').onclick = () => {
+  openSheet(`<h3>Menu</h3><div class="menu-list">
+    <button id="mBackup">💾 Fai il backup (salvalo su Google Drive)</button>
+    <button id="mRestore">↩︎ Ripristina da un backup</button>
+    <button id="mLock">🔒 Blocca adesso</button></div>
+    <p class="small">Ultimo backup: ${ago(S.meta?.lastBackup)}. Il backup è cifrato: si apre solo con il tuo PIN.</p>
+    <div class="btns"><button id="cx">Chiudi</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#mBackup').onclick = doBackup;
+  $('#mRestore').onclick = () => { closeSheet(); startRestore(); };
+  $('#mLock').onclick = showLock;
+};
+async function doBackup(){
+  const all = await kvAll();
+  const data = {app:'journal', v:1, exported:Date.now(), records:all.filter(([k])=>k!=='meta'), meta:{salt:S.meta.salt, check:S.meta.check, created:S.meta.created}};
+  const name = `journal-backup-${new Date().toISOString().slice(0,10)}.json`;
+  const file = new File([JSON.stringify(data)], name, {type:'application/json'});
+  try{
+    if (navigator.canShare?.({files:[file]})){ pickingFile = true; await navigator.share({files:[file], title:name}); pickingFile = false; }
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000); }
+    S.meta.lastBackup = Date.now(); await kvSet('meta', S.meta);
+    closeSheet(); toast('Backup pronto. Scegli Google Drive o "Salva su File"');
+  }catch(err){ pickingFile = false; if (err?.name!=='AbortError') toast('Backup non riuscito'); }
+}
+function startRestore(){ pickingFile = true; $('#fileBackup').value=''; $('#fileBackup').click(); }
+$('#restoreBtn').onclick = startRestore;
+$('#fileBackup').addEventListener('change', async () => {
+  pickingFile = false;
+  const f = $('#fileBackup').files[0]; if (!f) return;
+  let data; try{ data = JSON.parse(await f.text()); }catch{ return toast('File di backup non valido'); }
+  if (data?.app!=='journal' || !data.meta?.salt) return toast('Questo non è un backup del Journal');
+  if (!window.confirm('Il ripristino sostituisce TUTTI i dati su questo telefono con quelli del backup. Continuare?')) return;
+  await kvClear();
+  for (const [k,v] of data.records) await kvSet(k, v);
+  await kvSet('meta', {...data.meta, lastBackup:data.exported});
+  toast('Backup ripristinato. Inserisci il PIN del backup');
+  showLock();
+});
+
+// ---------- avvio ----------
+renderKeypad();
+showLock();
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}

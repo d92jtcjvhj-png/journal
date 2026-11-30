@@ -1,0 +1,117 @@
+# Journal Project — decisioni di progetto
+
+App diario-statistiche personale, solo per Nicolò, su iPhone. Questo file è la fonte di verità per chi continua lo sviluppo (Claude Code o altre sessioni). Tutto quello che è scritto qui l'ha deciso Nicolò. **Non aggiungere decisioni senza chiederle a lui.**
+
+Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYutWrvcKU
+
+## Regole di lavoro con Nicolò
+
+- Risposte in italiano, brevi e dirette.
+- Non prendere decisioni di prodotto da solo: chiedi prima (una domanda alla volta, con opzioni).
+- Quando costruisci: fai tu il lavoro e spiega in breve il perché di ogni scelta.
+- Le animazioni devono essere belle: nessun limite di durata imposto.
+
+## Decisioni generali
+
+- Solo iPhone, app solo personale.
+- Privacy: PIN all'apertura, dati criptati sul telefono.
+- Salvataggio: dati solo sul telefono. Backup su Google Drive manuale con 1 tocco (menu Condividi → Drive); backup automatico più avanti.
+- Notifiche: nessuna.
+- Tempo di compilazione libero. Un giorno non compilato resta vuoto finché non lo compili (si possono compilare giorni passati).
+- Tecnologia: web app (PWA) su GitHub Pages pubblico. Codice visibile, dati solo sull'iPhone. Più avanti passaggio a Cloudflare (repo privato + accesso con email).
+- Priorità: sempre utilizzabile + dati al sicuro.
+
+## Scrivania e animazioni (fase 5)
+
+- Scena in prima persona: scrivania di legno, luce calda.
+- Sul tavolo: quaderno mensile e quaderno annuale, rigidi neri con elastico, etichetta scritta a mano in copertina, dimensioni diverse (annuale più grande).
+- Nascosti sulla scrivania (es. in un cassetto), si aprono toccandoli: Hoekédex e quaderno dei sogni.
+- Scena completa a ogni apertura: ti siedi, prendi il quaderno, elastico, apri, sfogli fino alla pagina corrente. "Tocca per saltare" attivabile dalle impostazioni.
+- Quando inserisci un dato parte l'animazione della penna che lo scrive a mano.
+- Sul tavolo ai lati del quaderno aperto: astuccio di pennarelli colorati (per il mood la mano prende il pennarello del colore esatto) e, fuori dall'astuccio, 3 penne (nera, verde, rossa) e la gomma.
+
+## Stile (fase 4)
+
+- Realistico. Interno: carta vera, tutto scritto a mano, molto artistico.
+- Riferimenti: post Instagram di bullet journal (priyanshuforreal, kuoyin_, thepageofprogress, dominic.hartt).
+- Carta a quadretti in mensile e annuale.
+- Penne: scrittura nera, verde = Sì, rosso = No. Caselle della griglia piene, colorate verde o rosso.
+- Hoekédex e quaderno dei sogni: stessa struttura (rigidi con elastico, carta vera, scritto a mano), copertina di un altro colore (colore da decidere).
+
+## Come si inseriscono i dati
+
+- Niente barra strumenti, niente evidenziatore. Sul tavolo 3 penne (nera, verde, rossa) e gomma.
+- Tocchi una penna (si illumina leggermente), poi tocchi la casella.
+- Sì/No: penna verde = Sì, penna rossa = No.
+- Numeri: appare una rotella. Testi: tastiera iPhone. Dopo "conferma" parte l'animazione che lo scrive.
+- Mood: tocchi la casella mood, scegli tra 5 colori.
+- Gomma: la tocchi, poi tocchi il dato da cancellare.
+
+## Quaderno mensile
+
+Due doppie pagine.
+
+### Doppia pagina 1 — sinistra: griglia + grafici
+- Colonna dei giorni 1–31 dall'alto in basso.
+- Colonne in quest'ordine: workout, doccia fredda | reading, screen <3h | 420, alcol, procrast | sex, snowboard | mood.
+- 420: dopo il verde l'app chiede il numero di canne, scritto piccolo nella casella senza coprire il colore.
+- Reading: dopo il verde rotella dei minuti; i minuti non si scrivono nella casella, vanno nelle statistiche del mese.
+- Screen <3h: si colora da solo dallo screen time inserito (< 3 ore = verde).
+- Sex = Sì: apre l'Hoekédex (fase 2).
+- Procrast = sega.
+- Mood: ultima colonna, voto 1–5: 1 rosso, 2 arancio, 3 giallo, 4 verde chiaro, 5 verde scuro.
+- A destra 3 grafici a linea verticali (scendono con i giorni): sonno (ore dormite), peso (giorni fissi 1, 8, 15, 22, 29), screen time (ore e minuti). Tocchi la riga del giorno nel grafico → rotella → la penna disegna punto e linea.
+
+### Doppia pagina 1 — destra
+- Colonna momenti del giorno (una riga per giorno, allineata ai giorni). Testo libero; nella riga l'inizio + "…"; toccando si apre il testo intero e si chiude.
+- Colonna song del giorno: titolo + artista, con suggerimenti delle canzoni già inserite.
+- Colonna spese del giorno: cifra + categoria; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: tabacchi, fumo (canne), bar, ristorante.
+- In alto a destra obiettivi del mese (lista libera con spunta). Sotto resoconto spese del mese diviso per categoria (automatico).
+
+### Doppia pagina 2 — sinistra: statistiche
+- Numeri: canne totali, minuti di lettura, flip (aggiornato a mano), numero volte sex.
+- Medie: sonno, screen time, mood, peso inizio/fine mese.
+- Confronto con il mese prima.
+
+### Doppia pagina 2 — destra: foto
+- Una foto per giorno (massimo 1) con il numero del giorno. Solo foto, niente video.
+- Foto del mese in grande: scelta tra quelle dei giorni oppure caricata nuova.
+- Spazio libero sotto: song del mese (titolo + artista, con suggerimenti) e pensiero del mese (testo libero).
+
+## Quaderno annuale (fase 3)
+
+Riassunto dell'anno, una doppia pagina. Niente voci Sì/No.
+- Sinistra: in alto tracker del mood (12 righe = mesi, caselle dei giorni da sinistra a destra, senza numeri). Sotto: a sinistra tutte le statistiche, a destra il Wrapped (top 5 canzoni apparse più volte come song del giorno o del mese, con il numero di volte, scritto a mano). In fondo grafici sonno, peso, screen time con le medie mensili, orizzontali (Gen→Dic).
+- Destra: in alto a sinistra soldi (totale per categoria + totale speso + classifica dei 12 mesi dal più caro al più economico); in alto a destra obiettivi dell'anno; sotto i 12 pensieri del mese + riquadro del pensiero dell'anno (scritto a fine anno); in fondo 12 foto del mese + foto dell'anno.
+
+## Hoekédex (fase 2)
+
+- Quadernetto piccolo, titolo "Hoekédex", nascosto sulla scrivania.
+- Si apre in automatico quando nel mensile segni Sex = Sì: scegli una scheda esistente (contatore +1) o ne crei una nuova, poi torna da solo al mensile.
+- 1 scheda per pagina (2 per doppia pagina), numerate in ordine cronologico.
+- In alto a sinistra "N° 001" + nome (o nome e cognome). Sotto: bandiera della nazionalità (scelta da elenco), poi la data di ingresso nell'Hoekédex, poi una foto media. Dal lato opposto: foto grande e sotto foto più piccole.
+- Sotto le foto 3 riquadri: ETÀ · AVVISTATA A · CATTURATA A (testo libero). Data e posto = prima volta.
+- Contatore delle volte con le stanghette (4 dritte + quinta in diagonale). Voto. In fondo righe per un pensiero facoltativo.
+
+## Quaderno dei sogni (fase 2)
+
+- Quadernetto nascosto sulla scrivania. Stile appunti: data di oggi + sogno scritto libero, occupa lo spazio che serve.
+
+## Piano a fasi (approvato)
+
+1. **Mensile completo funzionale** — app sulla Home, PIN, dati criptati, backup manuale, tutte e 2 le doppie pagine. Grafica semplice su carta a quadretti.
+2. **Hoekédex e quaderno dei sogni** — funzionanti, collegati al mensile.
+3. **Quaderno annuale** — riassunto automatico.
+4. **Stile realistico** — carta vera, scrittura a mano.
+5. **Scrivania e animazioni**.
+6. **Sicurezza ed extra** — backup automatico su Google Drive, passaggio a Cloudflare.
+
+Ogni fase si prova sull'iPhone prima di passare alla successiva.
+
+## Note tecniche (fase 1)
+
+- File: `index.html`, `style.css`, `app.js`, `sw.js` (offline), `manifest.webmanifest`, icone in `icons/`.
+- Dati in IndexedDB (db `journal`, store `kv`). Ogni record è cifrato con AES-GCM; chiave da PBKDF2(PIN, salt). Senza PIN i dati e i backup sono illeggibili. Se il PIN si dimentica i dati non si recuperano.
+- Record: `meta` (salt, verifica PIN, data ultimo backup), `m:AAAA-MM` (dati del mese), `p:AAAA-MM-GG` (foto del giorno), `p:AAAA-MM-mese` (foto del mese).
+- Backup: file `.json` con i record cifrati; si ripristina solo con lo stesso PIN.
+- Quando aggiorni il codice, aumenta `VERSION` in `sw.js`, altrimenti l'iPhone tiene la versione vecchia.

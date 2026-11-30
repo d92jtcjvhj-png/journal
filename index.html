@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Journal">
+<meta name="theme-color" content="#2b1d12">
+<title>Journal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Blocco PIN -->
+<section id="lock" class="lock">
+  <div class="lock-box">
+    <h1 class="hand">Journal</h1>
+    <p id="lockMsg" class="lock-msg">Inserisci il PIN</p>
+    <div id="dots" class="dots"></div>
+    <div class="keypad" id="keypad"></div>
+    <button id="restoreBtn" class="link-btn" hidden>Ripristina da un backup</button>
+  </div>
+</section>
+
+<!-- App -->
+<section id="app" class="app" hidden>
+  <header class="top">
+    <button class="icon-btn" id="prevM" aria-label="Mese precedente">‹</button>
+    <h2 id="monthTitle" class="hand month-title"></h2>
+    <button class="icon-btn" id="nextM" aria-label="Mese successivo">›</button>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">⋯</button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-p="0" class="on">Griglia</button>
+    <button data-p="1">Momenti</button>
+    <button data-p="2">Statistiche</button>
+    <button data-p="3">Foto</button>
+  </nav>
+
+  <main class="book" id="book">
+    <div class="page" id="p0"></div>
+    <div class="page" id="p1"></div>
+    <div class="page" id="p2"></div>
+    <div class="page" id="p3"></div>
+  </main>
+
+  <!-- Penne e gomma sul tavolo -->
+  <footer class="desk" id="desk">
+    <button class="tool pen black" data-tool="black" aria-label="Penna nera"><span></span></button>
+    <button class="tool pen green" data-tool="green" aria-label="Penna verde"><span></span></button>
+    <button class="tool pen red" data-tool="red" aria-label="Penna rossa"><span></span></button>
+    <button class="tool eraser" data-tool="eraser" aria-label="Gomma"><span></span></button>
+  </footer>
+</section>
+
+<!-- Finestra (rotella, testo, ecc.) -->
+<div id="sheetWrap" class="sheet-wrap" hidden>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<input type="file" id="fileImg" accept="image/*" hidden>
+<input type="file" id="fileBackup" accept=".json,application/json" hidden>
+
+<script src="app.js"></script>
+</body>
+</html>
