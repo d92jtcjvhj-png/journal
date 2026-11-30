@@ -183,7 +183,13 @@ function snapshot(k = mkey(S.y,S.m)){ const copy = JSON.parse(JSON.stringify(mon
 
 // ---------- finestra ----------
 function openSheet(html){ $('#sheet').innerHTML = html; $('#sheetWrap').hidden = false; }
-function closeSheet(){ $('#sheetWrap').hidden = true; $('#sheet').innerHTML=''; }
+function closeSheet(){ $('#sheetWrap').hidden = true; $('#sheet').innerHTML=''; fixViewport(); }
+// iPhone: dopo la tastiera la pagina resta spostata e i tocchi finiscono nel punto sbagliato.
+// Riporta sempre la vista in posizione 0.
+function fixViewport(){ setTimeout(()=>{ if (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) window.scrollTo(0,0); }, 60); }
+document.addEventListener('focusout', fixViewport);
+window.visualViewport?.addEventListener('resize', fixViewport);
+window.addEventListener('scroll', () => { if (window.scrollY || window.scrollX) fixViewport(); }, {passive:true});
 $('#sheetWrap').addEventListener('click', e => { if (e.target.id==='sheetWrap') closeSheet(); });
 const opts = (arr, sel) => arr.map(([v,l]) => `<option value="${v}" ${String(v)===String(sel)?'selected':''}>${l}</option>`).join('');
 const range = (a,b,step=1) => { const r=[]; for(let i=a;i<=b+1e-9;i+=step) r.push(Math.round(i*100)/100); return r; };
