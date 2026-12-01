@@ -1034,7 +1034,6 @@ function renderYear(){
   h = `<div class="ytop"><div class="box"><h4>Thoughts of the month</h4><div class="ymoments">${monthsOf(y).map((mo,m) => `<button class="ymo" data-ymo="${m}"><b>${MESI[m]}</b><span>${esc(mo?.pensiero||'')}</span></button>`).join('')}</div></div>`;
   h += `<div class="ycol"><div class="box"><h4>Yearly Objectives</h4>`;
   h += yd.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-yob="${i}">${o.done?'✓':''}</button><button class="tx" data-yobt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
-  h += `<button class="add" id="addYOb">+ objective (black pen)</button>`;
   h += `<div class="ys-h">Monthly objectives done</div><div class="yrecap">${monthsOf(y).map((mo,m) => { const ob = mo?.obiettivi||[]; return `<span><b>${MESI3[m]}</b> ${ob.length ? ob.filter(o=>o.done).length+'/'+ob.length : '—'}</span>`; }).join('')}</div></div>`;
   h += `<div class="box"><h4>Thought of the year</h4><button class="ypens" id="yPens">${esc(yd.pensiero||'')}</button></div></div></div>`;
   h += `<div class="box yexp"><h4>Expenses of the year</h4><div class="yexp-in"><div>`;
@@ -1058,10 +1057,6 @@ $('#y1').addEventListener('click', async e => {
     if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.obiettivi.splice(i,1); saveYear(); renderAll(); return toast('Objective erased', undo); }
     if (S.tool==='black') return textSheet('Edit objective', o.t, v => { if (v) o.t = v; else yd.obiettivi.splice(i,1); saveYear(); renderAll(); });
     o.done = !o.done; saveYear(); renderAll(); return; }
-  if (e.target.closest('#addYOb')){
-    if (S.tool!=='black') return needTool('Take the black pen to write');
-    return textSheet('New yearly objective', '', v => { if (v){ yd.obiettivi.push({t:v, done:false}); saveYear(); renderAll(); } });
-  }
   const mo = e.target.closest('[data-ymo]');
   if (mo){ const m = +mo.dataset.ymo, t = S.months[mkey(y,m)]?.pensiero;
     if (t) return readSheet(`Thought of ${MESI[m]}`, t);
@@ -1185,7 +1180,8 @@ $('#menuBtn').onclick = () => {
     <button id="mSogni">🌙 Dream journal</button>
     <button id="mYear">📘 Yearly notebook</button>
     <button id="mStyle">🎨 Style</button>
-    <button id="mOb">＋ Add monthly objective (${MESI[S.m]})</button></div>
+    <button id="mOb">＋ Add monthly objective (${MESI[S.m]})</button>
+    <button id="mYOb">＋ Add yearly objective (${S.y})</button></div>
     <p class="small">Last backup: ${ago(S.meta?.lastBackup)}. The backup is encrypted: it only opens with your PIN.</p>
     <div class="btns"><button id="cx">Close</button></div>`);
   $('#cx').onclick = closeSheet;
@@ -1195,6 +1191,7 @@ $('#menuBtn').onclick = () => {
   $('#mHoek').onclick = () => { closeSheet(); setView('hoek'); $('#hoekBook').scrollLeft = 0; };
   $('#mYear').onclick = () => { closeSheet(); setView('year'); };
   $('#mStyle').onclick = themeSheet;
+  $('#mYOb').onclick = () => { const y = S.y; textSheet(`New objective — ${y}`, '', v => { if (v){ year(y).obiettivi.push({t:v, done:false}); saveYear(y); renderAll(); } }); };
   // obiettivo del mese che stai guardando nel mensile
   $('#mOb').onclick = () => { const k = mkey(S.y,S.m); textSheet(`New objective — ${MESI[S.m]} ${S.y}`, '', v => { if (v){ month(k).obiettivi.push({t:v, done:false}); save(k); renderAll(); } }); };
   $('#mSogni').onclick = () => { closeSheet(); setView('sogni'); const b=$('#sogni'); b.firstElementChild.scrollTop = 1e9; };

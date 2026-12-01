@@ -47,7 +47,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - 💾 Back up (save it to Google Drive) · ↩︎ Restore from a backup · 🔒 Lock now
 - 📕 Hoekédex · 🌙 Dream journal · 📘 Yearly notebook
 - 🎨 Style (scelta dello stile dei quaderni, fase 4)
-- ＋ Add monthly objective (aggiunge un obiettivo al mese che stai guardando)
+- ＋ Add monthly objective (aggiunge un obiettivo al mese che stai guardando) · ＋ Add yearly objective (all'anno che stai guardando)
 - Sotto: data dell'ultimo backup.
 
 ## Come si inseriscono i dati
@@ -124,7 +124,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 
 ### Pagina destra
 - In alto a sinistra: Thoughts of the month, 1 colonna da 12 (mese + inizio del testo; tocchi e leggi tutto). Si scrivono nel mensile.
-- In alto a destra: Yearly Objectives (lista libera con spunta; qui c'è ancora il pulsante "+ objective") + riepilogo dei Monthly Objectives completati in ogni mese (es. "Mar 4/6"); sotto il riquadro Thought of the year (pensiero dell'anno, scritto con la penna nera).
+- In alto a destra: Yearly Objectives (lista libera con spunta; si aggiungono dal menu ⋯ "Add yearly objective", nel quaderno non c'è il pulsante) + riepilogo dei Monthly Objectives completati in ogni mese (es. "Mar 4/6"); sotto il riquadro Thought of the year (pensiero dell'anno, scritto con la penna nera).
 - Sotto, su tutta la larghezza, Expenses of the year: a sinistra totale per categoria + totale speso; a destra i 3 mesi più cari (Most expensive months) e i 3 più economici (Cheapest months). Contano solo i mesi in cui c'è almeno una spesa.
 - In fondo: Pics of the month (le 12 foto del mese) + Pic of the year (scelta tra le 12 oppure caricata nuova).
 
