@@ -84,15 +84,24 @@ function month(k = mkey(S.y,S.m)){
   return S.months[k] ??= {days:{}, obiettivi:[], flip:0, songMese:null, pensiero:'', fotoMese:null, photos:{}};
 }
 function day(d, k){ const mo = month(k); return mo.days[d] ??= {yn:{}}; }
-const saveTimers = {};
+// I salvataggi partono con 250 ms di ritardo (più modifiche di fila = un salvataggio solo).
+// Se l'app va in background o si blocca, quelli in attesa partono subito (flushSaves).
+const saveTimers = {}, pendingSaves = {};
+function later(id, fn){
+  clearTimeout(saveTimers[id]); pendingSaves[id] = fn;
+  saveTimers[id] = setTimeout(() => { delete pendingSaves[id]; fn(); }, 250);
+}
+function flushSaves(){
+  for (const [id, fn] of Object.entries(pendingSaves)){ clearTimeout(saveTimers[id]); delete pendingSaves[id]; fn(); }
+}
 function save(k = mkey(S.y,S.m)){
-  clearTimeout(saveTimers[k]);
-  saveTimers[k] = setTimeout(async()=>{ await kvSet('m:'+k, await enc(S.months[k])); }, 250);
+  const mo = S.months[k], key = KEY;
+  later('m:'+k, async()=>{ await kvSet('m:'+k, await enc(mo, key)); });
 }
 async function saveSettings(){ await kvSet('settings', await enc(S.settings)); }
 // Hoekédex (record 'h') e sogni (record 's'): un record cifrato ciascuno, foto a parte.
-function saveHoek(){ clearTimeout(saveTimers.h); saveTimers.h = setTimeout(async()=>{ await kvSet('h', await enc(S.hoek)); }, 250); }
-function saveSogni(){ clearTimeout(saveTimers.s); saveTimers.s = setTimeout(async()=>{ await kvSet('s', await enc(S.sogni)); }, 250); }
+function saveHoek(){ const v = S.hoek, key = KEY; later('h', async()=>{ await kvSet('h', await enc(v, key)); }); }
+function saveSogni(){ const v = S.sogni, key = KEY; later('s', async()=>{ await kvSet('s', await enc(v, key)); }); }
 
 // ---------- PIN ----------
 let pinBuf = '', pinMode = 'unlock', pinFirst = '';
@@ -106,6 +115,7 @@ function lockMsg(t){ $('#lockMsg').textContent = t; }
 function shake(){ const b=$('.lock-box'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
 
 async function showLock(){
+  if (KEY) flushSaves(); // prima di chiudere salva quello che è in attesa
   KEY = null; S.months = {}; S.photoCache = {}; S.hoek = {cards:[]}; S.sogni = {items:{}}; S.years = {}; S.view = 'month';
   $('#app').hidden = true; $('#lock').hidden = false; onSheetClose = null; closeSheet();
   S.meta = await kvGet('meta');
@@ -176,10 +186,11 @@ function translateCats(){
   }
 }
 
+window.addEventListener('pagehide', flushSaves);
 // blocco automatico
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) hiddenAt = Date.now();
+  if (document.hidden){ hiddenAt = Date.now(); flushSaves(); }
   else if (KEY && hiddenAt && Date.now()-hiddenAt > LOCK_AFTER_MS && !pickingFile) showLock();
 });
 
@@ -304,8 +315,8 @@ function renderP1(){
     const dd = mo.days[d] || {};
     const tot = (dd.spese||[]).reduce((a,e)=>a+e.c,0);
     h += `<div class="day ${isToday(d)?'today':''}">${d}</div>
-      <button class="t fit" data-f="momento" data-d="${d}">${esc(dd.momento||'')}</button>
-      <button class="t fit" data-f="song" data-d="${d}" data-st="${esc(dd.song?.t||'')}" data-sa="${esc(dd.song?.a||'')}">${dd.song ? esc(dd.song.t)+(dd.song.a?' – '+esc(dd.song.a):'') : ''}</button>
+      <button class="t fit" data-f="momento" data-d="${d}"><span class="ft">${esc(dd.momento||'')}</span></button>
+      <button class="t fit" data-f="song" data-d="${d}" data-st="${esc(dd.song?.t||'')}" data-sa="${esc(dd.song?.a||'')}"><span class="ft">${dd.song ? esc(dd.song.t)+(dd.song.a?' – '+esc(dd.song.a):'') : ''}</span></button>
       <button class="t e" data-f="spese" data-d="${d}">${tot ? esc((tot/100).toFixed(2).replace('.',',')) : ''}</button>`;
   }
   h += `</div><div class="side"><div class="box"><h4>Monthly Objectives</h4>`;
@@ -403,27 +414,35 @@ async function renderP3(){
 function initials(a){
   return a.split(/[\s\-&]+/).filter(Boolean).map(w => (w.match(/[A-Z]/g)?.length > 1 ? w.match(/[A-Z]/g).join('') : w[0].toUpperCase())).join('');
 }
+// Si misura il testo dentro <span class="ft"> (Safari misura male il testo direttamente nei pulsanti).
 function fitP1(){
   if ($('#sp0').hidden || $('#book').hidden) return;
-  const fits = el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+  const fits = el => {
+    const sp = el.firstElementChild, cs = getComputedStyle(el);
+    const w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return sp.offsetWidth <= w + 0.5 && sp.offsetHeight <= el.clientHeight + 0.5;
+  };
   const sized = (el, two, sizes) => { el.classList.toggle('two', two); for (const z of sizes){ el.style.fontSize = z+'px'; if (fits(el)) return true; } return false; };
   for (const el of $('#p1').querySelectorAll('.t.fit')){
+    const sp = el.firstElementChild;
     el.style.fontSize = ''; el.classList.remove('two');
-    if (!el.textContent || fits(el)) continue;
+    if (el.dataset.f==='song' && el.dataset.st) sp.textContent = el.dataset.st + (el.dataset.sa ? ' – ' + el.dataset.sa : '');
+    if (!sp.textContent || fits(el)) continue;
     if (el.dataset.f==='song'){
-      const t = el.dataset.st, a = el.dataset.sa, full = el.textContent, short = a && initials(a)!==a ? t + ' – ' + initials(a) : null;
+      const t = el.dataset.st, a = el.dataset.sa, full = sp.textContent, short = a && initials(a)!==a ? t + ' – ' + initials(a) : null;
       if (sized(el, false, [17,16])) continue;                                   // 1. intera, appena più piccola
-      if (short){ el.textContent = short; if (sized(el, false, [18,17,16,15,14])) continue; } // 2. artista con le iniziali
-      el.textContent = full; if (sized(el, true, [12,11,10,9])) continue;        // 3. intera su due righe
-      if (short){ el.textContent = short; if (sized(el, true, [12,11,10,9,8])) continue; }   // 4. iniziali su due righe
-      el.textContent = full;
+      if (short){ sp.textContent = short; if (sized(el, false, [18,17,16,15,14])) continue; } // 2. artista con le iniziali
+      sp.textContent = full; if (sized(el, true, [12,11,10,9])) continue;        // 3. intera su due righe
+      if (short){ sp.textContent = short; if (sized(el, true, [12,11,10,9,8])) continue; }   // 4. iniziali su due righe
+      sp.textContent = full;
     } else {
       if (sized(el, false, [16,15])) continue;
-      if (sized(el, true, [12,11,10,9,8,7])) continue;
+      if (sized(el, true, [12,11,10,9,8,7,6])) continue;
     }
-    el.classList.remove('two'); el.style.fontSize = ''; // troppo lungo anche così: resta la riga con "…", tocchi e leggi tutto
   }
 }
+// quando un font finisce di caricarsi le misure cambiano: rifai
+document.fonts?.addEventListener?.('loadingdone', () => fitP1());
 document.fonts?.ready.then(() => fitP1());
 
 // ---------- interazioni pagina 1 (griglia) ----------
@@ -899,7 +918,7 @@ $('#sgPage').addEventListener('click', e => {
 // sono dell'anno: record cifrato 'y:AAAA'. Foto dell'anno: 'p:AAAA-anno'.
 const MESI3 = MESI.map(m => m.slice(0,3));
 function year(y = S.y){ return S.years[y] ??= {obiettivi:[], pensiero:'', fotoAnno:null}; }
-function saveYear(y = S.y){ clearTimeout(saveTimers['y'+y]); saveTimers['y'+y] = setTimeout(async()=>{ await kvSet('y:'+y, await enc(S.years[y])); }, 250); }
+function saveYear(y = S.y){ const v = S.years[y], key = KEY; later('y:'+y, async()=>{ await kvSet('y:'+y, await enc(v, key)); }); }
 function yearSnapshot(y = S.y){ const copy = JSON.parse(JSON.stringify(year(y))); return () => { S.years[y] = copy; saveYear(y); renderAll(); }; }
 const monthsOf = y => Array.from({length:12}, (_,m) => S.months[mkey(y,m)]);
 function yearDays(y){

@@ -375,7 +375,10 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .th-b .gscale,.th-b .dim{font-size:17px}
 
 /* testo lungo nella riga del giorno: su due righe, più piccolo */
-.tbl2 .t.two{white-space:normal;line-height:1.02;display:flex;align-items:center;text-overflow:clip;word-break:break-word}
+.tbl2 .t.fit{text-overflow:clip}
+.tbl2 .t .ft{display:inline-block;white-space:nowrap;vertical-align:middle;line-height:1.2}
+.tbl2 .t.two{display:flex;align-items:center}
+.tbl2 .t.two .ft{white-space:normal;max-width:100%;line-height:1.02;word-break:break-word}
 .tbl2 .t{text-align:left}
 .tbl2 .t.e{text-align:right}
 .tbl2 .t.two{justify-content:flex-start}
