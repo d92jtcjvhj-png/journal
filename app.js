@@ -392,7 +392,7 @@ function renderP2(){
   const goodDown = {w420:true, alcol:true, procrast:true, azzardo:true};
   let h = pageTitle(true) + `<h3>Stats</h3><div class="ycards">`;
   h += cards.slice(0,2).map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
-  h += `<div class="st"><span>Flip</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}<div class="flipbtns"><button id="flipM" aria-label="Minus">−</button><button id="flipP" aria-label="Plus">+</button></div></div>`;
+  h += `<button class="st" id="flipCard"><span>Flip</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}</button>`;
   h += cards.slice(2).map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
   h += `</div><div class="ygreen">`;
   h += YN_COLS.map(c => {
@@ -420,10 +420,9 @@ async function photo(key){
 }
 // Foto come istantanee stampate: cornice bianca (più spessa sotto), colori vintage caldi, nastro adesivo,
 // un po' storte; sul bordo bianco si scrive a pennarello (giorno, mese o anno).
-// Appena aggiunta (S.justAdded) la foto si "sviluppa" dal grigio ai colori e si attacca all'album.
 const tilt = seed => (((seed*37) % 9) - 4) * 0.7;
 function polaroid(src, caption, seed){
-  return `<span class="pol${S.justAdded===src ? ' develop' : ''}" style="--rot:${tilt(seed)}deg"><span class="tape"></span><span class="pimg"><img alt="" data-src="${src}"></span><span class="cap">${caption}</span></span>`;
+  return `<span class="pol" style="--rot:${tilt(seed)}deg"><span class="tape"></span><span class="pimg"><img alt="" data-src="${src}"></span><span class="cap">${caption}</span></span>`;
 }
 async function renderP3(){
   const N = daysIn(S.y,S.m), k = mkey(S.y,S.m), mo = month();
@@ -647,14 +646,24 @@ $('#p2').addEventListener('click', e => {
   if (hk){ setView('hoek'); const b = $('#hoekBook'); b.scrollLeft = +hk.dataset.hkgo * b.clientWidth; return; }
   const sg = e.target.closest('[data-sgread]');
   if (sg) return readSheet(fmtDate(sg.dataset.sgread), S.sogni.items[sg.dataset.sgread]);
-  if (e.target.closest('#flipP')){ month().flip = (month().flip||0)+1; save(); renderP2(); }
-  if (e.target.closest('#flipM')){ month().flip = Math.max(0,(month().flip||0)-1); save(); renderP2(); }
+  if (e.target.closest('#flipCard')) flipSheet();
 });
+
+// Flip: tocchi il riquadro e si apre la finestra con − e +
+function flipSheet(){
+  const k = mkey(S.y,S.m);
+  const draw = () => {
+    openSheet(`<h3>Flip — ${MESI[S.m]}</h3><div class="flipbig"><button id="flipM" aria-label="Minus">−</button><b class="hand">${month(k).flip||0}</b><button id="flipP" aria-label="Plus">+</button></div>
+      <div class="btns"><button class="ok" id="cx">Close</button></div>`);
+    $('#cx').onclick = closeSheet;
+    $('#flipM').onclick = () => { month(k).flip = Math.max(0,(month(k).flip||0)-1); save(k); renderP2(); draw(); };
+    $('#flipP').onclick = () => { month(k).flip = (month(k).flip||0)+1; save(k); renderP2(); draw(); };
+  };
+  draw();
+}
 
 // ---------- foto ----------
 let pickingFile = false, photoTarget = null;
-// l'animazione di sviluppo parte solo per la foto appena aggiunta, poi non si ripete
-function justAdded(key){ S.justAdded = key; clearTimeout(justAdded.t); justAdded.t = setTimeout(() => { S.justAdded = null; }, 6000); }
 async function compress(file){
   const bmp = await createImageBitmap(file);
   const max = 1600, r = Math.min(1, max/Math.max(bmp.width,bmp.height));
@@ -671,7 +680,7 @@ $('#fileImg').addEventListener('change', async () => {
     if (photoTarget.h) return await saveHoekPhoto(await compress(f), photoTarget);
     if (photoTarget.yr) return await saveYearPhoto(await compress(f), photoTarget.yr);
     const data = await compress(f), {k, d} = photoTarget, key = d==='mese' ? `${k}-mese` : `${k}-${pad(d)}`;
-    await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data; justAdded(key);
+    await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
     const mo = month(k); if (d==='mese') mo.fotoMese = 'upload'; else mo.photos[d] = true;
     save(k); renderAll(); toast('Photo saved');
   }catch{ toast("Can't read this photo"); }
@@ -704,7 +713,7 @@ async function onP23(e){
       $('#up').onclick = () => { closeSheet(); pickPhoto({k, d:'mese'}); };
       $('#sheet').querySelectorAll('[data-pk]').forEach(b => b.onclick = async () => {
         const src = await photo(`${k}-${pad(+b.dataset.pk)}`);
-        await kvSet('p:'+key, await enc(src)); S.photoCache[key] = src; justAdded(key); mo.fotoMese = 'day'; closeSheet(); save(); renderAll();
+        await kvSet('p:'+key, await enc(src)); S.photoCache[key] = src; mo.fotoMese = 'day'; closeSheet(); save(); renderAll();
       });
       return;
     }
@@ -1103,7 +1112,7 @@ $('#y1').addEventListener('click', async e => {
       $('#up').onclick = () => { closeSheet(); pickPhoto({yr:y}); };
       $('#sheet').querySelectorAll('[data-pk]').forEach(b => b.onclick = async () => {
         const src = await photo(`${mkey(y,+b.dataset.pk)}-mese`);
-        await kvSet('p:'+key, await enc(src)); S.photoCache[key] = src; justAdded(key); yd.fotoAnno = 'month'; closeSheet(); saveYear(); renderAll();
+        await kvSet('p:'+key, await enc(src)); S.photoCache[key] = src; yd.fotoAnno = 'month'; closeSheet(); saveYear(); renderAll();
       });
       return;
     }
@@ -1113,7 +1122,7 @@ $('#y1').addEventListener('click', async e => {
 });
 async function saveYearPhoto(data, y){
   const key = `${y}-anno`;
-  await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data; justAdded(key);
+  await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
   year(y).fotoAnno = 'upload'; saveYear(y); renderAll(); toast('Photo saved');
 }
 

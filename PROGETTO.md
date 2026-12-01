@@ -100,7 +100,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ### Doppia pagina 2 — sinistra: Stats
 - Stesso aspetto delle Stats dell'annuale (riquadri).
-- Numeri: Joints, Reading minutes, Flip (aggiornato a mano con − / +), Sex, Avg sleep, Avg screen time, Avg mood, Weight start/end of month.
+- Numeri: Joints, Reading minutes, Flip (aggiornato a mano: tocchi il riquadro e si apre la finestra con − e +), Sex, Avg sleep, Avg screen time, Avg mood, Weight start/end of month.
 - Sotto, senza titolo, i giorni verdi di ogni voce come "6/31" con barretta verde.
 - Tutto con confronto con il mese prima ("vs last month").
 - Sotto: Song of the month, scritta a mano sulla stessa riga del titolo (titolo + artista, con suggerimenti).
@@ -110,7 +110,6 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 ### Doppia pagina 2 — destra: Pics of the month
 - Una foto per giorno (massimo 1). Solo foto, niente video.
 - Le foto sono istantanee stampate: quadrate, cornice bianca più spessa sotto, colori vintage caldi, attaccate all'album con un pezzo di nastro adesivo, un po' storte. Sul bordo bianco sotto è scritto a pennarello il numero del giorno (sulla Pic of the month il mese, sulla Pic of the year l'anno). Vale per foto dei giorni, Pic of the month (anche nell'annuale) e Pic of the year; non per l'Hoekédex.
-- Quando aggiungi una foto: arriva, si attacca all'album e si "sviluppa" dal grigio ai colori (circa 5 secondi).
 - I giorni senza foto restano un riquadro vuoto con il numero.
 - Pic of the month in grande in basso a destra: scelta tra quelle dei giorni oppure caricata nuova.
 
@@ -172,6 +171,7 @@ Stato: 5 bozze + lo stile di adesso, si scelgono dal menu ⋯ → "🎨 Style". 
 - Nascosti sulla scrivania (es. in un cassetto), si aprono toccandoli: Hoekédex e quaderno dei sogni.
 - Scena completa a ogni apertura: ti siedi, prendi il quaderno, elastico, apri, sfogli fino alla pagina corrente. "Tocca per saltare" attivabile dalle impostazioni.
 - Quando inserisci un dato parte l'animazione della penna che lo scrive a mano.
+- Foto: quando aggiungi una foto, arriva, si attacca all'album col nastro e si "sviluppa" dal grigio ai colori come un'istantanea (provata e messa da parte: si fa qui con le altre animazioni).
 - Sul tavolo ai lati del quaderno aperto: astuccio di pennarelli colorati (per il mood la mano prende il pennarello del colore esatto) e, fuori dall'astuccio, 3 penne (nera, verde, rossa) e la gomma.
 
 ## Piano a fasi (approvato)

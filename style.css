@@ -101,8 +101,10 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .st .d{font-size:13px;font-weight:600}
 .d.up{color:var(--r)} .d.dn{color:var(--g)} .d.eq{color:var(--ink2)}
 .st.tap{position:relative}
-.flipbtns{display:flex;gap:8px;margin-top:4px}
-.flipbtns button{border:1.5px solid var(--ink);border-radius:6px;width:36px;height:30px;font-size:18px}
+.st#flipCard{text-align:left;width:100%;display:block}
+.flipbig{display:flex;align-items:center;justify-content:center;gap:28px;margin:10px 0 4px}
+.flipbig b{font-size:56px;min-width:70px;text-align:center}
+.flipbig button{width:64px;height:64px;border-radius:50%;background:#e7dfcc;font-size:34px;font-weight:600}
 
 /* Foto */
 .photos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;grid-auto-flow:dense}
@@ -471,13 +473,3 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .tape{position:absolute;z-index:2;top:-5%;left:50%;width:44%;height:11%;transform:translateX(-50%) rotate(-5deg);
   background:rgba(236,226,196,.72);box-shadow:0 1px 1px rgba(0,0,0,.08);
   clip-path:polygon(0 8%,6% 0,10% 12%,90% 4%,95% 14%,100% 6%,98% 92%,93% 100%,88% 90%,8% 98%,3% 88%,0 96%)}
-/* animazione: la foto arriva, si attacca e si sviluppa dal grigio ai colori */
-.pol.develop{animation:stick 1s cubic-bezier(.2,.8,.2,1) both}
-.pol.develop .tape{animation:tape .45s .85s both}
-.pol.develop .pimg img{animation:develop 5.5s .3s ease-out both}
-@keyframes stick{0%{opacity:0;transform:translateY(-26px) rotate(calc(var(--rot,0deg) - 6deg)) scale(1.18);box-shadow:0 22px 30px rgba(0,0,0,.25)}
-  45%{opacity:1}100%{transform:rotate(var(--rot,0deg))}}
-@keyframes tape{from{opacity:0;width:0}to{opacity:1}}
-@keyframes develop{0%{filter:grayscale(1) brightness(1.9) contrast(.35) sepia(.4) blur(1.2px)}
-  35%{filter:grayscale(.75) brightness(1.4) contrast(.6) sepia(.5) blur(.6px)}
-  100%{filter:sepia(.22) saturate(.85) contrast(.92) brightness(1.05)}}
