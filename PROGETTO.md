@@ -136,7 +136,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 
 - Quadernetto piccolo, titolo "Hoekédex", nascosto sulla scrivania (fase 5). Scritto in inglese.
 - Si apre in automatico quando nel mensile segni Sex = Sì: "Sex, day N — who?", scegli una scheda esistente (volte +1) o "＋ New card", poi torna da solo al mensile. "Later" lascia il Sì senza scheda.
-- 1 scheda per pagina (2 per doppia pagina), numerate in ordine cronologico (data di ingresso). Per ora nell'app si vede una scheda per schermata e si sfoglia di lato; la doppia pagina arriva con la scrivania (fase 5).
+- Una scheda per ragazza, una pagina per scheda: si sfogliano di lato una alla volta. Numerate in ordine cronologico (data di ingresso).
 - In alto a sinistra "N° 001" + nome (o nome e cognome). Sotto: bandiera della nazionalità (scelta da elenco), poi "since <data di ingresso>", poi una foto media. Dal lato opposto: foto grande e sotto 2 o 3 foto più piccole, che si adattano a quante ne scegli.
 - Sotto le foto 3 riquadri: AGE · SPOTTED AT · CAUGHT AT (testo libero). Data e posto = prima volta.
 - TIMES: contatore con le stanghette (4 dritte + quinta in diagonale).
