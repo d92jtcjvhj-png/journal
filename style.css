@@ -379,3 +379,5 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .tbl2 .t{text-align:left}
 .tbl2 .t.e{text-align:right}
 .tbl2 .t.two{justify-content:flex-start}
+/* titoli delle colonne della pagina 2 sempre su una riga */
+.tbl2 .h{white-space:nowrap;font-size:17px;overflow:visible}
