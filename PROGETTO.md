@@ -55,6 +55,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - iPhone in verticale: doppia pagina intera rimpicciolita, si ingrandisce con due dita; da ingrandita il dito sposta la vista.
 - Si può girare l'iPhone in orizzontale per vederla più grande (le penne vanno in colonna a destra).
 - Larghezza dei fogli: mensile 600 per foglio, annuale 700 (l'annuale resta più largo).
+- Il mensile ha sempre la stessa dimensione, alto come un mese da 31 giorni: nei mesi più corti resta vuoto sotto.
 - Mensile: si apre sulla doppia pagina 1; colpo di dito di lato (o i pulsanti in alto "Grid · Moments" / "Stats · Pics") per la doppia pagina 2.
 
 ## Quaderno mensile
@@ -79,8 +80,9 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ### Doppia pagina 1 — destra
 - Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno).
-- Moments to remember: testo libero; nella riga l'inizio + "…"; toccando si apre il testo intero.
+- Moments to remember: testo libero; toccando si apre il testo intero.
 - Song del giorno: titolo + artista, con suggerimenti delle canzoni già inserite.
+- Testi sempre interi nella riga del giorno. Song of the day: prima un po' più piccola; se non ci sta l'artista diventa le iniziali (YoungBoy Never Broke Again → YBNBA); poi su due righe più piccola. Moments to remember lunghi: stessa riga, più piccoli su due righe.
 - €: cifra + categoria per ogni spesa; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
 - In alto a destra Monthly Objectives (lista libera con spunta). Sotto Monthly Expenses: resoconto spese del mese per categoria (automatico).
 - In basso a destra, di fianco agli ultimi giorni: Thought of the month (pensiero del mese, testo libero).

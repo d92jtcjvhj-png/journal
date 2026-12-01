@@ -230,6 +230,7 @@ function renderAll(){
   if (S.view==='sogni') return renderSogni();
   if (S.view==='year'){ renderYear(); return layoutZoom(); }
   renderP0(); renderP1(); renderP2(); renderP3();
+  fitP1();
   layoutZoom();
 }
 function setView(v, render=true){
@@ -303,8 +304,8 @@ function renderP1(){
     const dd = mo.days[d] || {};
     const tot = (dd.spese||[]).reduce((a,e)=>a+e.c,0);
     h += `<div class="day ${isToday(d)?'today':''}">${d}</div>
-      <button class="t" data-f="momento" data-d="${d}">${esc(dd.momento||'')}</button>
-      <button class="t" data-f="song" data-d="${d}">${dd.song ? esc(dd.song.t)+(dd.song.a?' – '+esc(dd.song.a):'') : ''}</button>
+      <button class="t fit" data-f="momento" data-d="${d}">${esc(dd.momento||'')}</button>
+      <button class="t fit" data-f="song" data-d="${d}" data-st="${esc(dd.song?.t||'')}" data-sa="${esc(dd.song?.a||'')}">${dd.song ? esc(dd.song.t)+(dd.song.a?' – '+esc(dd.song.a):'') : ''}</button>
       <button class="t e" data-f="spese" data-d="${d}">${tot ? esc((tot/100).toFixed(2).replace('.',',')) : ''}</button>`;
   }
   h += `</div><div class="side"><div class="box"><h4>Monthly Objectives</h4>`;
@@ -394,6 +395,36 @@ async function renderP3(){
   $('#p3').innerHTML = h;
   for (const img of $('#p3').querySelectorAll('img[data-src]')){ const src = await photo(img.dataset.src); if (src) img.src = src; }
 }
+
+// ---------- testi della pagina 2 sempre interi ----------
+// Song of the day: per intero; se non ci sta l'artista diventa le iniziali (Young Boy Never Broke Again → YBNBA),
+// poi la scrittura si rimpicciolisce e al limite va su due righe. Moments to remember: più piccolo e su due righe.
+// Si misura solo quando la pagina è visibile (da nascosta non ha dimensioni).
+function initials(a){
+  return a.split(/[\s\-&]+/).filter(Boolean).map(w => (w.match(/[A-Z]/g)?.length > 1 ? w.match(/[A-Z]/g).join('') : w[0].toUpperCase())).join('');
+}
+function fitP1(){
+  if ($('#sp0').hidden || $('#book').hidden) return;
+  const fits = el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1;
+  const sized = (el, two, sizes) => { el.classList.toggle('two', two); for (const z of sizes){ el.style.fontSize = z+'px'; if (fits(el)) return true; } return false; };
+  for (const el of $('#p1').querySelectorAll('.t.fit')){
+    el.style.fontSize = ''; el.classList.remove('two');
+    if (!el.textContent || fits(el)) continue;
+    if (el.dataset.f==='song'){
+      const t = el.dataset.st, a = el.dataset.sa, full = el.textContent, short = a && initials(a)!==a ? t + ' – ' + initials(a) : null;
+      if (sized(el, false, [17,16])) continue;                                   // 1. intera, appena più piccola
+      if (short){ el.textContent = short; if (sized(el, false, [18,17,16,15,14])) continue; } // 2. artista con le iniziali
+      el.textContent = full; if (sized(el, true, [12,11,10,9])) continue;        // 3. intera su due righe
+      if (short){ el.textContent = short; if (sized(el, true, [12,11,10,9,8])) continue; }   // 4. iniziali su due righe
+      el.textContent = full;
+    } else {
+      if (sized(el, false, [16,15])) continue;
+      if (sized(el, true, [12,11,10,9,8,7])) continue;
+    }
+    el.classList.remove('two'); el.style.fontSize = ''; // troppo lungo anche così: resta la riga con "…", tocchi e leggi tutto
+  }
+}
+document.fonts?.ready.then(() => fitP1());
 
 // ---------- interazioni pagina 1 (griglia) ----------
 $('#p0').addEventListener('click', e => {
@@ -1064,6 +1095,7 @@ function showSpread(i, dir){
   if (S.view!=='month' || i<0 || i>1 || i===Z.spread) return;
   Z.spread = i;
   $('#sp0').hidden = i!==0; $('#sp1').hidden = i!==1;
+  if (i===0) fitP1();
   document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on', i===j));
   book.scrollTo(0,0);
   layoutZoom(true);
