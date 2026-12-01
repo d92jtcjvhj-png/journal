@@ -90,7 +90,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
   - Tocchi la riga del giorno nel grafico → rotella → punto e linea.
 
 ### Doppia pagina 1 — destra
-- In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera con spunta; si aggiungono dal menu ⋯ "Add monthly objective", nel quaderno non c'è il pulsante) · Monthly Expenses (resoconto spese del mese per categoria + totale, automatico) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, dentro il riquadro si scorre col dito.
+- In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera con spunta; si aggiungono dal menu ⋯ "Add monthly objective", nel quaderno non c'è il pulsante) · Monthly Expenses (resoconto spese del mese per categoria + totale, automatico) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, la scrittura si rimpicciolisce da sola per starci tutta (mai scorrevole).
 - Sotto, la tabella dei giorni a tutta larghezza del foglio, con le righe allineate alla griglia della pagina 1.
 - Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno). Colonne: Moments un po' più stretta di Song, € a destra. Titoli delle colonne su una riga, con spazio tra Moments e Song.
 - Moments to remember: testo libero; toccando si apre il testo intero.
@@ -108,7 +108,10 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 - In fondo, solo se quel mese c'è qualcosa (tutto automatico dai quadernetti): "Hoekédex: new entries" (N°, nome, bandiera, giorno; tocchi e apri la scheda) e "Dreams" (data + inizio del sogno; tocchi e lo leggi).
 
 ### Doppia pagina 2 — destra: Pics of the month
-- Una foto per giorno (massimo 1) con il numero del giorno. Solo foto, niente video.
+- Una foto per giorno (massimo 1). Solo foto, niente video.
+- Le foto sono istantanee stampate: quadrate, cornice bianca più spessa sotto, colori vintage caldi, attaccate all'album con un pezzo di nastro adesivo, un po' storte. Sul bordo bianco sotto è scritto a pennarello il numero del giorno (sulla Pic of the month il mese, sulla Pic of the year l'anno). Vale per foto dei giorni, Pic of the month (anche nell'annuale) e Pic of the year; non per l'Hoekédex.
+- Quando aggiungi una foto: arriva, si attacca all'album e si "sviluppa" dal grigio ai colori (circa 5 secondi).
+- I giorni senza foto restano un riquadro vuoto con il numero.
 - Pic of the month in grande in basso a destra: scelta tra quelle dei giorni oppure caricata nuova.
 
 ## Quaderno annuale (fase 3)

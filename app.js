@@ -332,7 +332,7 @@ function renderP1(){
   let h = `<div class="p1top">${pageTitle(false)}<div class="p1boxes"><div class="box"><h4>Monthly Objectives</h4><div class="bx">`;
   h += mo.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-ob="${i}">${o.done?'✓':''}</button><button class="tx" data-obt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
   h += `</div></div><div class="box"><h4>Monthly Expenses</h4><div class="bx">${speseRecap(mo)}</div></div>
-    <div class="box"><h4>Thought of the month</h4><button class="ypens bx" id="pensiero">${esc(mo.pensiero||'')}</button></div></div></div>`;
+    <div class="box"><h4>Thought of the month</h4><button class="ypens bx" id="pensiero"><span>${esc(mo.pensiero||'')}</span></button></div></div></div>`;
   h += `<div class="tbl2"><div class="h"></div><div class="h">Moments to remember</div><div class="h">Song of the day</div><div class="h" style="justify-content:flex-end">€</div>`;
   for (let d=1; d<=N; d++){
     const dd = mo.days[d] || {};
@@ -418,11 +418,18 @@ async function photo(key){
   if (rec) try{ v = await dec(rec); }catch{}
   return S.photoCache[key] = v;
 }
+// Foto come istantanee stampate: cornice bianca (più spessa sotto), colori vintage caldi, nastro adesivo,
+// un po' storte; sul bordo bianco si scrive a pennarello (giorno, mese o anno).
+// Appena aggiunta (S.justAdded) la foto si "sviluppa" dal grigio ai colori e si attacca all'album.
+const tilt = seed => (((seed*37) % 9) - 4) * 0.7;
+function polaroid(src, caption, seed){
+  return `<span class="pol${S.justAdded===src ? ' develop' : ''}" style="--rot:${tilt(seed)}deg"><span class="tape"></span><span class="pimg"><img alt="" data-src="${src}"></span><span class="cap">${caption}</span></span>`;
+}
 async function renderP3(){
   const N = daysIn(S.y,S.m), k = mkey(S.y,S.m), mo = month();
   let h = pageTitle(false) + `<h3>Pics of the month</h3><div class="photos">`;
-  for (let d=1; d<=N; d++) h += `<button class="ph" data-ph="${d}"><em>${d}</em>${mo.photos[d] ? `<img alt="" data-src="${k}-${pad(d)}">` : ''}</button>`;
-  h += `<button class="big" id="bigPh">${mo.fotoMese ? `<img alt="" data-src="${k}-mese">` : '<span>pic of the month</span>'}</button></div>`;
+  for (let d=1; d<=N; d++) h += mo.photos[d] ? `<button class="ph has" data-ph="${d}">${polaroid(`${k}-${pad(d)}`, d, d)}</button>` : `<button class="ph" data-ph="${d}"><em>${d}</em></button>`;
+  h += `<button class="big ${mo.fotoMese ? 'has' : ''}" id="bigPh">${mo.fotoMese ? polaroid(`${k}-mese`, MESI[S.m], S.m+40) : '<span>pic of the month</span>'}</button></div>`;
   $('#p3').innerHTML = h;
   for (const img of $('#p3').querySelectorAll('img[data-src]')){ const src = await photo(img.dataset.src); if (src) img.src = src; }
 }
@@ -437,6 +444,7 @@ function initials(a){
 // Si misura il testo dentro <span class="ft"> (Safari misura male il testo direttamente nei pulsanti).
 function fitP1(){
   if ($('#sp0').hidden || $('#book').hidden) return;
+  fitBoxes();
   const fits = el => {
     const sp = el.firstElementChild, cs = getComputedStyle(el);
     const w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
@@ -459,6 +467,15 @@ function fitP1(){
       if (sized(el, false, [16,15])) continue;
       if (sized(el, true, [12,11,10,9,8,7,6])) continue;
     }
+  }
+}
+// riquadri in alto della pagina 2: se il contenuto non ci sta, la scrittura si rimpicciolisce (mai scorrevole)
+function fitBoxes(){
+  const fits = el => el.tagName==='BUTTON' ? el.firstElementChild.offsetHeight <= el.clientHeight + 0.5 : el.scrollHeight <= el.clientHeight + 1;
+  for (const el of $('#p1').querySelectorAll('.p1boxes .bx')){
+    el.style.removeProperty('--bxf');
+    if (fits(el)) continue;
+    for (const z of [15,14,13,12,11,10,9,8]){ el.style.setProperty('--bxf', z+'px'); if (fits(el)) break; }
   }
 }
 // quando un font finisce di caricarsi le misure cambiano: rifai
@@ -636,6 +653,8 @@ $('#p2').addEventListener('click', e => {
 
 // ---------- foto ----------
 let pickingFile = false, photoTarget = null;
+// l'animazione di sviluppo parte solo per la foto appena aggiunta, poi non si ripete
+function justAdded(key){ S.justAdded = key; clearTimeout(justAdded.t); justAdded.t = setTimeout(() => { S.justAdded = null; }, 6000); }
 async function compress(file){
   const bmp = await createImageBitmap(file);
   const max = 1600, r = Math.min(1, max/Math.max(bmp.width,bmp.height));
@@ -652,7 +671,7 @@ $('#fileImg').addEventListener('change', async () => {
     if (photoTarget.h) return await saveHoekPhoto(await compress(f), photoTarget);
     if (photoTarget.yr) return await saveYearPhoto(await compress(f), photoTarget.yr);
     const data = await compress(f), {k, d} = photoTarget, key = d==='mese' ? `${k}-mese` : `${k}-${pad(d)}`;
-    await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
+    await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data; justAdded(key);
     const mo = month(k); if (d==='mese') mo.fotoMese = 'upload'; else mo.photos[d] = true;
     save(k); renderAll(); toast('Photo saved');
   }catch{ toast("Can't read this photo"); }
@@ -685,7 +704,7 @@ async function onP23(e){
       $('#up').onclick = () => { closeSheet(); pickPhoto({k, d:'mese'}); };
       $('#sheet').querySelectorAll('[data-pk]').forEach(b => b.onclick = async () => {
         const src = await photo(`${k}-${pad(+b.dataset.pk)}`);
-        await kvSet('p:'+key, await enc(src)); S.photoCache[key] = src; mo.fotoMese = 'day'; closeSheet(); save(); renderAll();
+        await kvSet('p:'+key, await enc(src)); S.photoCache[key] = src; justAdded(key); mo.fotoMese = 'day'; closeSheet(); save(); renderAll();
       });
       return;
     }
@@ -1040,8 +1059,8 @@ function renderYear(){
   h += cats.length ? cats.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>` : `<p class="dim">No expenses</p>`;
   h += `</div><div><div class="ys-h">Most expensive months</div>${most.length ? `<ol class="rank">${most.map(mrow).join('')}</ol>` : '<p class="dim">—</p>'}
     <div class="ys-h">Cheapest months</div>${least.length ? `<ol class="rank">${least.map(mrow).join('')}</ol>` : '<p class="dim">—</p>'}</div></div></div>`;
-  h += `<h3>Pics of the month</h3><div class="ypics"><div class="ypm">${monthsOf(y).map((mo,m) => `<button class="ph" data-ypm="${m}"><em>${MESI3[m]}</em>${mo?.fotoMese ? `<img alt="" data-src="${mkey(y,m)}-mese">` : ''}</button>`).join('')}</div>
-    <button class="big" id="yPic">${yd.fotoAnno ? `<img alt="" data-src="${y}-anno">` : '<span>pic of the year</span>'}</button></div>`;
+  h += `<h3>Pics of the month</h3><div class="ypics"><div class="ypm">${monthsOf(y).map((mo,m) => mo?.fotoMese ? `<button class="ph has" data-ypm="${m}">${polaroid(`${mkey(y,m)}-mese`, MESI3[m], m+3)}</button>` : `<button class="ph" data-ypm="${m}"><em>${MESI3[m]}</em></button>`).join('')}</div>
+    <button class="big ${yd.fotoAnno ? 'has' : ''}" id="yPic">${yd.fotoAnno ? polaroid(`${y}-anno`, y, y) : '<span>pic of the year</span>'}</button></div>`;
   $('#y1').innerHTML = h;
   (async () => { for (const img of $('#y1').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; } })();
 }
@@ -1084,7 +1103,7 @@ $('#y1').addEventListener('click', async e => {
       $('#up').onclick = () => { closeSheet(); pickPhoto({yr:y}); };
       $('#sheet').querySelectorAll('[data-pk]').forEach(b => b.onclick = async () => {
         const src = await photo(`${mkey(y,+b.dataset.pk)}-mese`);
-        await kvSet('p:'+key, await enc(src)); S.photoCache[key] = src; yd.fotoAnno = 'month'; closeSheet(); saveYear(); renderAll();
+        await kvSet('p:'+key, await enc(src)); S.photoCache[key] = src; justAdded(key); yd.fotoAnno = 'month'; closeSheet(); saveYear(); renderAll();
       });
       return;
     }
@@ -1094,7 +1113,7 @@ $('#y1').addEventListener('click', async e => {
 });
 async function saveYearPhoto(data, y){
   const key = `${y}-anno`;
-  await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
+  await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data; justAdded(key);
   year(y).fotoAnno = 'upload'; saveYear(y); renderAll(); toast('Photo saved');
 }
 
