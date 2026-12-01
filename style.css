@@ -390,3 +390,21 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .th-c .tbl2 .h{font-size:15px}
 .th-c .tbl2 .t.e{font-size:14px}
 .th-a .tbl2 .t.e{font-size:16px}
+
+/* ---- pagina 2: riquadri in alto, tabella dei giorni a tutta larghezza ----
+   --ptop = fascia del titolo grande in pagina 1; in pagina 2 la fascia in alto è più alta
+   perché la tabella ha un'intestazione bassa (30px): così le righe dei giorni restano allineate. */
+:root{--ptop:150px}
+#p0 .ptitle{height:var(--ptop)}
+.spread:not(.year){min-height:calc(52px + var(--ptop) + var(--hd) + var(--row)*31)}
+.p1top{height:calc(var(--ptop) + var(--hd) - 30px);display:flex;flex-direction:column}
+.p1top .ptitle{height:40px;flex:none}
+.p1boxes{flex:1;min-height:0;display:grid;grid-template-columns:1.05fr 1fr 1.1fr;gap:10px;padding-bottom:10px}
+.p1boxes .box{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.p1boxes .bx{flex:1;min-height:0;overflow:auto}
+.p1boxes .ypens{min-height:0;height:100%}
+#p1 .tbl2{grid-template-rows:30px;grid-template-columns:24px minmax(0,1.3fr) minmax(0,1.35fr) 54px}
+.p1boxes .ob{font-size:17px;padding:1px 0;line-height:1.15}
+.p1boxes .ob .ck{width:15px;height:15px;margin-top:2px;font-size:15px}
+.p1boxes .add{font-size:16px;padding:2px 0}
+.p1boxes .sp{font-size:17px}

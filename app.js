@@ -310,7 +310,13 @@ function graphSvg(g, mo, N){
 
 function renderP1(){
   const N = daysIn(S.y,S.m), mo = month();
-  let h = pageTitle(false) + `<div class="p1wrap"><div class="tbl2"><div class="h"></div><div class="h">Moments to remember</div><div class="h">Song of the day</div><div class="h" style="justify-content:flex-end">€</div>`;
+  // in alto: Monthly Objectives · Monthly Expenses · Thought of the month, uno accanto all'altro;
+  // sotto la tabella dei giorni a tutta larghezza (righe allineate con la griglia della pagina 1)
+  let h = `<div class="p1top">${pageTitle(false)}<div class="p1boxes"><div class="box"><h4>Monthly Objectives</h4><div class="bx">`;
+  h += mo.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-ob="${i}">${o.done?'✓':''}</button><button class="tx" data-obt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
+  h += `<button class="add" id="addOb">+ objective (black pen)</button></div></div><div class="box"><h4>Monthly Expenses</h4><div class="bx">${speseRecap(mo)}</div></div>
+    <div class="box"><h4>Thought of the month</h4><button class="ypens bx" id="pensiero">${esc(mo.pensiero||'')}</button></div></div></div>`;
+  h += `<div class="tbl2"><div class="h"></div><div class="h">Moments to remember</div><div class="h">Song of the day</div><div class="h" style="justify-content:flex-end">€</div>`;
   for (let d=1; d<=N; d++){
     const dd = mo.days[d] || {};
     const tot = (dd.spese||[]).reduce((a,e)=>a+e.c,0);
@@ -319,10 +325,7 @@ function renderP1(){
       <button class="t fit" data-f="song" data-d="${d}" data-st="${esc(dd.song?.t||'')}" data-sa="${esc(dd.song?.a||'')}"><span class="ft">${dd.song ? esc(dd.song.t)+(dd.song.a?' – '+esc(dd.song.a):'') : ''}</span></button>
       <button class="t e" data-f="spese" data-d="${d}">${tot ? esc((tot/100).toFixed(2).replace('.',',')) : ''}</button>`;
   }
-  h += `</div><div class="side"><div class="box"><h4>Monthly Objectives</h4>`;
-  h += mo.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-ob="${i}">${o.done?'✓':''}</button><button class="tx" data-obt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
-  h += `<button class="add" id="addOb">+ objective (black pen)</button></div><div class="box"><h4>Monthly Expenses</h4>${speseRecap(mo)}</div>
-    <div class="box thought"><h4>Thought of the month</h4><button class="ypens" id="pensiero">${esc(mo.pensiero||'')}</button></div></div></div>`;
+  h += `</div>`;
   $('#p1').innerHTML = h;
 }
 function speseRecap(mo){
