@@ -1,6 +1,6 @@
 // Service worker: fa funzionare l'app anche senza internet.
 // Quando cambi il codice, aumenta VERSION.
-const VERSION = 'v14';
+const VERSION = 'v15';
 const CACHE = 'journal-' + VERSION;
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 

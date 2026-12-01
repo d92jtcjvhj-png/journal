@@ -250,10 +250,11 @@ function cellClass(c, dd){
   if (c.k==='screen3') return dd?.screen==null ? '' : (dd.screen < 180 ? 'y' : 'n');
   const v = dd?.yn?.[c.k]; return v===true ? 'y' : v===false ? 'n' : '';
 }
+const pageTitle = big => `<div class="ptitle ${big ? 'lg' : ''}">${MESI[S.m].toUpperCase()} ${S.y}</div>`;
 function renderP0(){
   const N = daysIn(S.y,S.m), mo = month();
   const cols = `24px repeat(${COLS.length}, var(--cell))`;
-  let h = `<div style="display:flex;align-items:flex-start"><div class="grid1" style="grid-template-columns:${cols}">`;
+  let h = pageTitle(true) + `<div style="display:flex;align-items:flex-start"><div class="grid1" style="grid-template-columns:${cols}">`;
   h += `<div class="hd"></div>` + COLS.map(c=>`<div class="hd ${c.sep?'sep':''}"><span>${esc(c.l)}</span></div>`).join('');
   for (let d=1; d<=N; d++){
     const dd = mo.days[d];
@@ -297,7 +298,7 @@ function graphSvg(g, mo, N){
 
 function renderP1(){
   const N = daysIn(S.y,S.m), mo = month();
-  let h = `<div class="p1wrap"><div class="tbl2"><div class="h"></div><div class="h">Moments to remember</div><div class="h">Song</div><div class="h" style="justify-content:flex-end">€</div>`;
+  let h = pageTitle(false) + `<div class="p1wrap"><div class="tbl2"><div class="h"></div><div class="h">Moments to remember</div><div class="h">Song of the day</div><div class="h" style="justify-content:flex-end">€</div>`;
   for (let d=1; d<=N; d++){
     const dd = mo.days[d] || {};
     const tot = (dd.spese||[]).reduce((a,e)=>a+e.c,0);
@@ -357,7 +358,7 @@ function renderP2(){
   // stessi riquadri delle stats dell'annuale; i giorni verdi su quanti giorni ha il mese
   const N = daysIn(S.y,S.m), ds = Object.values(mo.days), pmo = S.months[mkey(pd.getFullYear(),pd.getMonth())];
   const goodDown = {w420:true, alcol:true, procrast:true, azzardo:true};
-  let h = `<h3>Stats</h3><div class="ycards">`;
+  let h = pageTitle(true) + `<h3>Stats</h3><div class="ycards">`;
   h += cards.slice(0,2).map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
   h += `<div class="st"><span>Flip</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}<div class="flipbtns"><button id="flipM" aria-label="Minus">−</button><button id="flipP" aria-label="Plus">+</button></div></div>`;
   h += cards.slice(2).map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
@@ -369,6 +370,11 @@ function renderP2(){
   h += `</div><h3>Song of the month</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button>`;
   const top = topSongs(ds.map(x => x.song), 3);
   h += `<h3>Top songs</h3><div class="wrap-wide">${top.length ? `<ol class="wrap">${top.map(s => `<li><span>${esc(s.t)}${s.a ? `<em>${esc(s.a)}</em>` : ''}</span><b>×${s.n}</b></li>`).join('')}</ol>` : `<p class="dim">No songs yet</p>`}</div>`;
+  const kp = mkey(S.y,S.m) + '-';
+  const news = sortedCards().map((c,i) => [c,i]).filter(([c]) => c.entry.startsWith(kp));
+  const dreams = Object.keys(S.sogni.items).filter(d => d.startsWith(kp)).sort();
+  h += `<div class="p3extra"><div class="box"><h4>Hoekédex: new entries</h4>${news.length ? news.map(([c,i]) => `<button class="nx" data-hkgo="${i}"><b>N° ${pad(i+1).padStart(3,'0')}</b> ${esc(c.name)} ${flag(c.nat)}<em>${+c.entry.slice(8)} ${MESI3[S.m]}</em></button>`).join('') : '<p class="dim">No new entries</p>'}</div>
+    <div class="box"><h4>Dreams</h4>${dreams.length ? dreams.map(d => `<button class="nx" data-sgread="${d}"><b>${+d.slice(8)} ${MESI3[S.m]}</b> ${esc(S.sogni.items[d])}</button>`).join('') : '<p class="dim">No dreams</p>'}</div></div>`;
   $('#p2').innerHTML = h;
 }
 
@@ -380,7 +386,7 @@ async function photo(key){
 }
 async function renderP3(){
   const N = daysIn(S.y,S.m), k = mkey(S.y,S.m), mo = month();
-  let h = `<h3>Pics of the month</h3><div class="photos">`;
+  let h = pageTitle(false) + `<h3>Pics of the month</h3><div class="photos">`;
   for (let d=1; d<=N; d++) h += `<button class="ph" data-ph="${d}"><em>${d}</em>${mo.photos[d] ? `<img alt="" data-src="${k}-${pad(d)}">` : ''}</button>`;
   h += `<button class="big" id="bigPh">${mo.fotoMese ? `<img alt="" data-src="${k}-mese">` : '<span>pic of the month</span>'}</button></div>`;
   $('#p3').innerHTML = h;
@@ -552,6 +558,10 @@ function speseSheet(d){
 
 // ---------- statistiche ----------
 $('#p2').addEventListener('click', e => {
+  const hk = e.target.closest('[data-hkgo]');
+  if (hk){ setView('hoek'); const b = $('#hoekBook'); b.scrollLeft = +hk.dataset.hkgo * b.clientWidth; return; }
+  const sg = e.target.closest('[data-sgread]');
+  if (sg) return readSheet(fmtDate(sg.dataset.sgread), S.sogni.items[sg.dataset.sgread]);
   if (e.target.closest('#flipP')){ month().flip = (month().flip||0)+1; save(); renderP2(); }
   if (e.target.closest('#flipM')){ month().flip = Math.max(0,(month().flip||0)-1); save(); renderP2(); }
 });
@@ -813,13 +823,20 @@ function renderSogni(){
     ds.map(d => `<button class="sg-e" data-sg="${d}"><span class="sg-d">${fmtDate(d)}</span><span class="sg-t">${esc(S.sogni.items[d])}</span></button>`).join('') +
     `<button class="add" id="addSogno">+ dream (black pen)</button>`;
 }
-function sognoSheet(date){
-  const orig = S.sogni.items[date]!=null ? date : null;
+// editing = aperto toccando un sogno esistente: cambiando data il sogno si sposta.
+// Con "+ dream" cambiare data passa solo a quel giorno (carica il suo sogno o pagina vuota).
+function sognoSheet(date, editing){
+  const orig = editing ? date : null;
+  let loaded = S.sogni.items[date] || '';
   openSheet(`<h3>Dream</h3><input type="date" id="sgDate" value="${date}" max="${todayIso()}">
     <div style="height:8px"></div><textarea id="tx" placeholder="What did you dream?">${esc(S.sogni.items[date]||'')}</textarea>
     <div class="btns"><button id="cx">Cancel</button><button class="ok" id="okT">Confirm</button></div>`);
   const di = $('#sgDate');
-  di.onchange = () => { const t = S.sogni.items[di.value]; if (t != null) $('#tx').value = t; };
+  di.onchange = () => {
+    if (editing) return;
+    const tx = $('#tx');
+    if (tx.value === loaded){ loaded = S.sogni.items[di.value] || ''; tx.value = loaded; } // testo non toccato: mostra il sogno di quel giorno
+  };
   $('#cx').onclick = closeSheet;
   $('#okT').onclick = () => {
     const d = di.value || date, v = $('#tx').value.trim();
@@ -835,7 +852,7 @@ $('#sgPage').addEventListener('click', e => {
     const d = en.dataset.sg;
     if (S.tool==='eraser'){ const copy = {...S.sogni.items}; delete S.sogni.items[d]; saveSogni(); renderSogni();
       return toast('Dream erased', () => { S.sogni.items = copy; saveSogni(); renderSogni(); }); }
-    if (S.tool==='black') return sognoSheet(d);
+    if (S.tool==='black') return sognoSheet(d, true);
     return;
   }
   if (e.target.closest('#addSogno')){

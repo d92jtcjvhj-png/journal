@@ -299,3 +299,16 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .side .thought .ypens{min-height:170px}
 .ygreen + h3{margin-top:16px}
 .ypens{display:flex;align-items:flex-start}
+
+/* titolo del mese sulle pagine del mensile: grande a sinistra, piccolo a destra, stessa altezza */
+.ptitle{height:64px;display:flex;align-items:flex-end;font-family:Caveat,cursive;font-weight:700;line-height:1;letter-spacing:.02em;
+  font-size:28px;color:var(--ink2);padding:0 2px 6px}
+.ptitle.lg{font-size:56px;color:var(--ink)}
+.spread .page:last-child .ptitle{justify-content:flex-end}
+/* pagina 3: hoekédex e sogni del mese */
+.p3extra{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;align-items:start}
+.nx{display:block;width:100%;text-align:left;font-family:Caveat,cursive;font-size:19px;padding:3px 0;border-bottom:1px dashed rgba(29,27,25,.25);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx b{color:var(--r);margin-right:4px}
+.nx em{float:right;font-style:normal;font-size:16px;color:var(--ink2)}
+.nx[data-sgread] b{color:var(--ink)}
