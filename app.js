@@ -3,7 +3,7 @@
 'use strict';
 {
 // ---------- costanti ----------
-const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
+const MESI = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 // Colonne della griglia, nell'ordine deciso: corpo | mente | vizi | svago | mood
 const COLS = [
   {k:'workout', l:'Workout'}, {k:'doccia', l:'Cold shower'},
@@ -289,14 +289,14 @@ function renderP1(){
   }
   h += `</div><div class="side"><div class="box"><h4>Monthly Objectives</h4>`;
   h += mo.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-ob="${i}">${o.done?'✓':''}</button><button class="tx" data-obt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
-  h += `<button class="add" id="addOb">+ obiettivo (penna nera)</button></div><div class="box"><h4>Monthly Expenses</h4>${speseRecap(mo)}</div></div></div>`;
+  h += `<button class="add" id="addOb">+ objective (black pen)</button></div><div class="box"><h4>Monthly Expenses</h4>${speseRecap(mo)}</div></div></div>`;
   $('#p1').innerHTML = h;
 }
 function speseRecap(mo){
   const by = {}; let tot = 0;
   for (const dd of Object.values(mo.days)) for (const e of dd.spese||[]){ by[e.cat]=(by[e.cat]||0)+e.c; tot+=e.c; }
   const rows = Object.entries(by).sort((a,b)=>b[1]-a[1]);
-  if (!rows.length) return `<p class="dim">Nessuna spesa</p>`;
+  if (!rows.length) return `<p class="dim">No expenses</p>`;
   return rows.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Totale</span><span>${fmtEur(tot)}</span></div>`;
 }
 
@@ -317,29 +317,29 @@ function monthStats(k){
 }
 function delta(cur, prev, fmt, goodDown){
   if (cur==null || prev==null) return '';
-  const dv = cur-prev; if (Math.abs(dv) < 1e-9) return `<span class="d eq">= mese scorso</span>`;
+  const dv = cur-prev; if (Math.abs(dv) < 1e-9) return `<span class="d eq">= last month</span>`;
   const cls = goodDown==null ? 'eq' : ((dv<0)===goodDown ? 'dn' : 'up');
-  return `<span class="d ${cls}">${dv>0?'+':'−'}${fmt(Math.abs(dv))} vs mese scorso</span>`;
+  return `<span class="d ${cls}">${dv>0?'+':'−'}${fmt(Math.abs(dv))} vs last month</span>`;
 }
 function renderP2(){
   const k = mkey(S.y,S.m), mo = month(), pd = new Date(S.y, S.m-1, 1), st = monthStats(k) || {}, pv = monthStats(mkey(pd.getFullYear(),pd.getMonth())) || {};
   const n = v => v==null ? '—' : v, f1 = v => (Math.round(v*10)/10).toString().replace('.',',');
   const cards = [
-    ['Canne totali', n(st.canne), delta(st.canne,pv.canne,v=>v,true)],
-    ['Minuti di lettura', n(st.lettura), delta(st.lettura,pv.lettura,v=>v,false)],
-    ['Sex (volte)', n(st.sex), delta(st.sex,pv.sex,v=>v,null)],
-    ['Sonno medio', st.sonno!=null?fmtHM(Math.round(st.sonno)):'—', delta(st.sonno,pv.sonno,v=>fmtHM(Math.round(v)),false)],
-    ['Screen time medio', st.screen!=null?fmtHM(Math.round(st.screen)):'—', delta(st.screen,pv.screen,v=>fmtHM(Math.round(v)),true)],
-    ['Mood medio', st.mood!=null?f1(st.mood):'—', delta(st.mood,pv.mood,f1,false)],
-    ['Peso inizio mese', st.pesoIn!=null?f1(st.pesoIn)+' kg':'—', ''],
-    ['Peso fine mese', st.pesoFin!=null?f1(st.pesoFin)+' kg':'—', delta(st.pesoFin,pv.pesoFin,v=>f1(v)+' kg',null)],
+    ['Joints', n(st.canne), delta(st.canne,pv.canne,v=>v,true)],
+    ['Reading minutes', n(st.lettura), delta(st.lettura,pv.lettura,v=>v,false)],
+    ['Sex', n(st.sex), delta(st.sex,pv.sex,v=>v,null)],
+    ['Avg sleep', st.sonno!=null?fmtHM(Math.round(st.sonno)):'—', delta(st.sonno,pv.sonno,v=>fmtHM(Math.round(v)),false)],
+    ['Avg screen time', st.screen!=null?fmtHM(Math.round(st.screen)):'—', delta(st.screen,pv.screen,v=>fmtHM(Math.round(v)),true)],
+    ['Avg mood', st.mood!=null?f1(st.mood):'—', delta(st.mood,pv.mood,f1,false)],
+    ['Weight, start of month', st.pesoIn!=null?f1(st.pesoIn)+' kg':'—', ''],
+    ['Weight, end of month', st.pesoFin!=null?f1(st.pesoFin)+' kg':'—', delta(st.pesoFin,pv.pesoFin,v=>f1(v)+' kg',null)],
   ];
-  let h = `<h3>Statistiche</h3><div class="stats">`;
+  let h = `<h3>Stats</h3><div class="stats">`;
   h += cards.map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
-  h += `<div class="st"><span>Flip (a mano)</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}<div class="flipbtns"><button id="flipM" aria-label="Meno">−</button><button id="flipP" aria-label="Più">+</button></div></div>`;
+  h += `<div class="st"><span>Flip</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}<div class="flipbtns"><button id="flipM" aria-label="Meno">−</button><button id="flipP" aria-label="Più">+</button></div></div>`;
   h += `</div>
-    <div class="free"><div><h3>Song del mese</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button></div>
-    <div><h3>Pensiero del mese</h3><button class="line" id="pensiero">${esc(mo.pensiero||'')}</button></div></div>`;
+    <div class="free"><div><h3>Song of the month</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button></div>
+    <div><h3>Moment of the month</h3><button class="line" id="pensiero">${esc(mo.pensiero||'')}</button></div></div>`;
   $('#p2').innerHTML = h;
 }
 
@@ -351,9 +351,9 @@ async function photo(key){
 }
 async function renderP3(){
   const N = daysIn(S.y,S.m), k = mkey(S.y,S.m), mo = month();
-  let h = `<h3>Foto</h3><div class="photos">`;
+  let h = `<h3>Pics of the month</h3><div class="photos">`;
   for (let d=1; d<=N; d++) h += `<button class="ph" data-ph="${d}"><em>${d}</em>${mo.photos[d] ? `<img alt="" data-src="${k}-${pad(d)}">` : ''}</button>`;
-  h += `<button class="big" id="bigPh">${mo.fotoMese ? `<img alt="" data-src="${k}-mese">` : '<span>foto del mese</span>'}</button></div>`;
+  h += `<button class="big" id="bigPh">${mo.fotoMese ? `<img alt="" data-src="${k}-mese">` : '<span>pic of the month</span>'}</button></div>`;
   $('#p3').innerHTML = h;
   for (const img of $('#p3').querySelectorAll('img[data-src]')){ const src = await photo(img.dataset.src); if (src) img.src = src; }
 }
@@ -372,8 +372,8 @@ function tapCell(d, k){
     save(); renderAll(); return toast('Cancellato', undo);
   }
   if (k==='mood'){
-    openSheet(`<h3>Mood del giorno ${d}</h3><div class="moods">${[1,2,3,4,5].map(i=>`<button data-m="${i}" class="${dd.mood===i?'sel':''}" style="background:var(--m${i})">${i}</button>`).join('')}</div>
-      <p class="small">1 = giornata pessima · 5 = top</p><div class="btns"><button id="cx">Annulla</button></div>`);
+    openSheet(`<h3>Mood, day ${d}</h3><div class="moods">${[1,2,3,4,5].map(i=>`<button data-m="${i}" class="${dd.mood===i?'sel':''}" style="background:var(--m${i})">${i}</button>`).join('')}</div>
+      <p class="small">1 = awful day · 5 = top</p><div class="btns"><button id="cx">Annulla</button></div>`);
     $('#cx').onclick = closeSheet;
     $('#sheet').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { dd.mood = +b.dataset.m; closeSheet(); save(); renderAll(); pop(d,'mood'); });
     return;
@@ -383,9 +383,9 @@ function tapCell(d, k){
   dd.yn[k] = yes;
   if (!yes){ if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex') delete dd.hoek; }
   save(); renderAll(); pop(d,k);
-  if (yes && k==='w420') wheelSheet(`Canne il giorno ${d}`, [{label:'Canne', values:range(1,30).map(v=>[v,v]), sel:dd.canne||1}], ([v]) => { dd.canne=+v; save(keyM); renderAll(); });
+  if (yes && k==='w420') wheelSheet(`Joints, day ${d}`, [{label:'Joints', values:range(1,30).map(v=>[v,v]), sel:dd.canne||1}], ([v]) => { dd.canne=+v; save(keyM); renderAll(); });
   if (yes && k==='sex') hoekPick(keyM, d);
-  if (yes && k==='reading') wheelSheet(`Minuti di lettura il giorno ${d}`, [{label:'Minuti', values:range(5,300,5).map(v=>[v,v+' min']), sel:dd.readMin||30}], ([v]) => { dd.readMin=+v; save(keyM); renderAll(); });
+  if (yes && k==='reading') wheelSheet(`Reading minutes, day ${d}`, [{label:'Minutes', values:range(5,300,5).map(v=>[v,v+' min']), sel:dd.readMin||30}], ([v]) => { dd.readMin=+v; save(keyM); renderAll(); });
 }
 function pop(d,k){ const el = $(`#p0 .c[data-d="${d}"][data-c="${k}"]`); el?.classList.add('pop'); }
 
@@ -395,14 +395,14 @@ function tapGraph(g, d){
   if (g==='peso' && !PESO_DAYS.includes(d)) return toast('Il peso si segna i giorni 1, 8, 15, 22, 29');
   if (g==='sonno'){
     const cur = dd.sonno ?? 450;
-    return wheelSheet(`Sonno il giorno ${d}`, [
+    return wheelSheet(`Sleep, day ${d}`, [
       {label:'Ore', values:range(0,16).map(v=>[v,v+' h']), sel:Math.floor(cur/60)},
       {label:'Minuti', values:[0,15,30,45].map(v=>[v,pad(v)+' min']), sel:cur%60 - cur%15}
     ], ([h,m]) => { dd.sonno = +h*60 + +m; save(); renderAll(); });
   }
   if (g==='screen'){
     const cur = dd.screen ?? 180;
-    return wheelSheet(`Screen time il giorno ${d}`, [
+    return wheelSheet(`Screen time, day ${d}`, [
       {label:'Ore', values:range(0,18).map(v=>[v,v+' h']), sel:Math.floor(cur/60)},
       {label:'Minuti', values:range(0,55,5).map(v=>[v,pad(v)+' min']), sel:cur%60 - cur%5}
     ], ([h,m]) => { dd.screen = +h*60 + +m; save(); renderAll(); });
@@ -410,7 +410,7 @@ function tapGraph(g, d){
   if (g==='peso'){
     const last = lastPeso() ?? 75;
     const cur = dd.peso ?? last;
-    return wheelSheet(`Peso il giorno ${d}`, [
+    return wheelSheet(`Weight, day ${d}`, [
       {label:'Kg', values:range(35,180).map(v=>[v,v+' kg']), sel:Math.floor(cur)},
       {label:'Decimi', values:range(0,9).map(v=>[v,','+v]), sel:Math.round((cur%1)*10)%10}
     ], ([kg,dc]) => { dd.peso = +kg + dc/10; save(); renderAll(); });
@@ -467,13 +467,13 @@ $('#p1').addEventListener('click', e => {
       save(); renderAll(); return toast('Cancellato', undo);
     }
     if (f==='momento'){
-      if (S.tool==='black') return textSheet(`Momento del giorno ${d}`, dd.momento, v => { if (v) dd.momento=v; else delete dd.momento; save(); renderAll(); });
-      if (dd.momento) return readSheet(`Giorno ${d}`, dd.momento);
+      if (S.tool==='black') return textSheet(`Moment to remember, day ${d}`, dd.momento, v => { if (v) dd.momento=v; else delete dd.momento; save(); renderAll(); });
+      if (dd.momento) return readSheet(`Day ${d}`, dd.momento);
       return needTool('Prendi la penna nera per scrivere');
     }
     if (f==='song'){
-      if (S.tool==='black') return songSheet(`Song del giorno ${d}`, dd.song, v => { if (v) dd.song=v; else delete dd.song; save(); renderAll(); });
-      if (dd.song) return readSheet(`Song del giorno ${d}`, dd.song.t + (dd.song.a ? ' – '+dd.song.a : ''));
+      if (S.tool==='black') return songSheet(`Song of the day ${d}`, dd.song, v => { if (v) dd.song=v; else delete dd.song; save(); renderAll(); });
+      if (dd.song) return readSheet(`Song of the day ${d}`, dd.song.t + (dd.song.a ? ' – '+dd.song.a : ''));
       return needTool('Prendi la penna nera per scrivere');
     }
     if (f==='spese') return speseSheet(d);
@@ -485,11 +485,11 @@ $('#p1').addEventListener('click', e => {
   const ot = e.target.closest('[data-obt]');
   if (ot){ const i = +ot.dataset.obt, o = month().obiettivi[i];
     if (S.tool==='eraser'){ const undo=snapshot(); month().obiettivi.splice(i,1); save(); renderAll(); return toast('Obiettivo cancellato', undo); }
-    if (S.tool==='black') return textSheet('Modifica obiettivo', o.t, v => { if (v) o.t=v; else month().obiettivi.splice(i,1); save(); renderAll(); });
+    if (S.tool==='black') return textSheet('Edit objective', o.t, v => { if (v) o.t=v; else month().obiettivi.splice(i,1); save(); renderAll(); });
     o.done = !o.done; save(); renderAll(); return; }
   if (e.target.closest('#addOb')){
     if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
-    return textSheet('Nuovo obiettivo del mese', '', v => { if (v){ month().obiettivi.push({t:v, done:false}); save(); renderAll(); } });
+    return textSheet('New monthly objective', '', v => { if (v){ month().obiettivi.push({t:v, done:false}); save(); renderAll(); } });
   }
 });
 function speseSheet(d){
@@ -497,8 +497,8 @@ function speseSheet(d){
   const canAdd = S.tool==='black';
   const draw = () => {
     const tot = list.reduce((a,e)=>a+e.c,0);
-    openSheet(`<h3>Spese del giorno ${d}</h3>
-      <div class="exp-list">${list.map((e,i)=>`<div class="exp"><span>${esc(e.cat)}</span><span>${fmtEur(e.c)} ${canAdd?`<button data-del="${i}">elimina</button>`:''}</span></div>`).join('') || '<p class="dim">Nessuna spesa</p>'}</div>
+    openSheet(`<h3>Expenses, day ${d}</h3>
+      <div class="exp-list">${list.map((e,i)=>`<div class="exp"><span>${esc(e.cat)}</span><span>${fmtEur(e.c)} ${canAdd?`<button data-del="${i}">elimina</button>`:''}</span></div>`).join('') || '<p class="dim">No expenses</p>'}</div>
       <p><b>Totale: ${fmtEur(tot)}</b></p>
       ${canAdd ? `<div class="row"><select id="eu" aria-label="Euro">${opts(range(0,500).map(v=>[v,v+' €']),0)}</select><select id="ce" aria-label="Centesimi">${opts(range(0,99).map(v=>[v,','+pad(v)]),0)}</select></div>
       <div class="row"><select id="cat" aria-label="Categoria">${opts(S.settings.cats.map(c=>[esc(c),esc(c)]),S.settings.cats[0])}<option value="__new">+ Nuova categoria…</option></select></div>
@@ -561,7 +561,7 @@ async function onP23(e){
       await kvDel('p:'+key); delete S.photoCache[key]; delete mo.photos[d]; save(); renderAll(); return toast('Foto cancellata');
     }
     if (S.tool==='black') return pickPhoto({k, d});
-    if (mo.photos[d]){ const src = await photo(key); return openSheet(`<h3>Giorno ${d}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`), $('#cx').onclick = closeSheet; }
+    if (mo.photos[d]){ const src = await photo(key); return openSheet(`<h3>Day ${d}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`), $('#cx').onclick = closeSheet; }
     return needTool('Prendi la penna nera per aggiungere la foto');
   }
   if (e.target.closest('#bigPh')){
@@ -569,7 +569,7 @@ async function onP23(e){
     if (S.tool==='eraser' && mo.fotoMese){ if (!confirmDel()) return; await kvDel('p:'+key); delete S.photoCache[key]; mo.fotoMese=null; save(); renderAll(); return toast('Foto del mese cancellata'); }
     if (S.tool==='black'){
       const days = Object.keys(mo.photos).map(Number).sort((a,b)=>a-b);
-      openSheet(`<h3>Foto del mese</h3><p class="small">Scegli tra le foto dei giorni o caricane una nuova.</p>
+      openSheet(`<h3>Pic of the month</h3><p class="small">Pick one of the daily pics or upload a new one.</p>
         <div class="pick">${days.map(d=>`<button data-pk="${d}"><img alt="" data-src="${k}-${pad(d)}"></button>`).join('')}</div>
         <div class="btns"><button id="cx">Annulla</button><button class="ok" id="up">Carica nuova</button></div>`);
       for (const img of $('#sheet').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; }
@@ -581,18 +581,18 @@ async function onP23(e){
       });
       return;
     }
-    if (mo.fotoMese){ const src = await photo(key); openSheet(`<h3>Foto del mese</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`); $('#cx').onclick = closeSheet; return; }
+    if (mo.fotoMese){ const src = await photo(key); openSheet(`<h3>Pic of the month</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`); $('#cx').onclick = closeSheet; return; }
     return needTool('Prendi la penna nera');
   }
   if (e.target.closest('#songMese')){
     if (S.tool==='eraser'){ const undo=snapshot(); mo.songMese=null; save(); renderAll(); return toast('Cancellato', undo); }
     if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
-    return songSheet('Song del mese', mo.songMese, v => { mo.songMese = v; save(); renderAll(); });
+    return songSheet('Song of the month', mo.songMese, v => { mo.songMese = v; save(); renderAll(); });
   }
   if (e.target.closest('#pensiero')){
     if (S.tool==='eraser'){ const undo=snapshot(); mo.pensiero=''; save(); renderAll(); return toast('Cancellato', undo); }
-    if (S.tool==='black') return textSheet('Pensiero del mese', mo.pensiero, v => { mo.pensiero = v; save(); renderAll(); });
-    if (mo.pensiero) return readSheet('Pensiero del mese', mo.pensiero);
+    if (S.tool==='black') return textSheet('Moment of the month', mo.pensiero, v => { mo.pensiero = v; save(); renderAll(); });
+    if (mo.pensiero) return readSheet('Moment of the month', mo.pensiero);
     return needTool('Prendi la penna nera per scrivere');
   }
 }

@@ -51,7 +51,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 
 ## Quaderno mensile
 
-Nomi scritti nel quaderno (decisi da Nicolò): Cold shower, Procrastination, Gambling, Sleep, Weight, Moments to remember, Monthly Objectives, Monthly Expenses.
+Nomi scritti nel quaderno (decisi da Nicolò): Cold shower, Procrastination, Gambling, Sleep, Weight, Moments to remember, Monthly Objectives, Monthly Expenses, Stats, Song of the month, Moment of the month (= pensiero del mese), Pics of the month. Tutto il quaderno mensile è scritto in inglese (anche i mesi); menu, avvisi, Hoekédex e sogni restano in italiano.
 
 Due doppie pagine. Si apre sulla doppia pagina 1 (quaderno aperto, sinistra + destra insieme) e si sfoglia per la doppia pagina 2.
 - iPhone in verticale: si vede la doppia pagina intera, si ingrandisce con due dita. Si può girare l'iPhone in orizzontale per vederla più grande.
