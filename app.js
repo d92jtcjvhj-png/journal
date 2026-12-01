@@ -609,9 +609,9 @@ const NAZ = ('IT AL AD AT BE BY BA BG HR CY CZ DK EE FI FR DE GR HU IS IE XK LV 
   'DZ AO BJ BW BF BI CM CV CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW '+
   'AU NZ FJ PG WS TO').split(' ');
 let natName = c => c;
-try{ const dn = new Intl.DisplayNames(['it'], {type:'region'}); natName = c => { try{ return dn.of(c) || c; }catch{ return c; } }; }catch{}
+try{ const dn = new Intl.DisplayNames(['en'], {type:'region'}); natName = c => { try{ return dn.of(c) || c; }catch{ return c; } }; }catch{}
 const flag = c => c ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '';
-const fmtDate = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}); };
+const fmtDate = (iso, loc='it-IT') => { const [y,m,d] = iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(loc,{day:'numeric',month:'long',year:'numeric'}); };
 const isoDay = (k,d) => `${k}-${pad(d)}`;
 const todayIso = () => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`; };
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
@@ -631,20 +631,20 @@ function hoekPick(k, d){
   setView('hoek');
   onSheetClose = () => setView('month');
   const dd = month(k).days[d], cards = sortedCards();
-  openSheet(`<h3>Sex il giorno ${d} — chi?</h3>
+  openSheet(`<h3>Sex, day ${d} — who?</h3>
     <div class="menu-list">${cards.map(c => `<button data-hk="${c.id}" class="${dd.hoek===c.id?'sel':''}">N° ${cardNum(c.id)} · ${esc(c.name)} ${flag(c.nat)} <span class="dim">(${hoekCount(c.id)})</span></button>`).join('')}
-    <button id="hkNew">＋ Nuova scheda</button></div>
-    <div class="btns"><button id="cx">Più tardi</button></div>`);
+    <button id="hkNew">＋ New card</button></div>
+    <div class="btns"><button id="cx">Later</button></div>`);
   const done = id => {
     dd.hoek = id; save(k);
     const c = S.hoek.cards.find(x => x.id===id);
     closeSheet();
-    toast(`${c.name}: ${hoekCount(id)} ${hoekCount(id)===1 ? 'volta' : 'volte'}`);
+    toast(`${c.name}: ${hoekCount(id)} ${hoekCount(id)===1 ? 'time' : 'times'}`);
   };
   $('#cx').onclick = closeSheet;
   $('#sheet').querySelectorAll('[data-hk]').forEach(b => b.onclick = () => done(b.dataset.hk));
   $('#hkNew').onclick = () => {
-    inputSheet('Nuova scheda — nome', '', 'Nome (o nome e cognome)', v => {
+    inputSheet('New card — name', '', 'Name (or full name)', v => {
       if (!v) return closeSheet();
       const c = {id:newId(), created:Date.now(), name:v, entry:isoDay(k,d), piccole:[]};
       S.hoek.cards.push(c); saveHoek(); done(c.id);
@@ -676,7 +676,7 @@ const fmtHalf = v => String(v).replace('.',',');
 
 function renderHoek(){
   const cards = sortedCards(), pen = S.tool==='black';
-  if (!cards.length){ $('#hoekBook').innerHTML = `<div class="page hk"><h3>Hoekédex</h3><p class="hand hk-empty">Ancora nessuna scheda.<br>Si crea quando nel mensile segni Sex = Sì con la penna verde.</p></div>`; return; }
+  if (!cards.length){ $('#hoekBook').innerHTML = `<div class="page hk"><h3>Hoekédex</h3><p class="hand hk-empty">No cards yet.<br>A card is created when you mark Sex = Yes with the green pen in the monthly notebook.</p></div>`; return; }
   $('#hoekBook').innerHTML = cards.map((c,i) => {
     const n = hoekCount(c.id), pic = c.piccole||[];
     const ph = (slot, cls, label) => `<button class="hk-ph ${cls}" data-slot="${slot}">${c[slot] ? `<img alt="" data-src="h:${c.id}:${slot}">` : `<span>${label}</span>`}</button>`;
@@ -685,24 +685,24 @@ function renderHoek(){
       <div class="hk-top">
         <div class="hk-left">
           <button class="hk-name" data-f="name"><span class="hk-num">N° ${pad(i+1).padStart(3,'0')}</span><b>${esc(c.name)}</b></button>
-          <button class="hk-flag" data-f="nat">${c.nat ? `<span class="fl">${flag(c.nat)}</span> ${esc(natName(c.nat))}` : '<span class="dim">bandiera…</span>'}</button>
-          <div class="hk-date">dal ${fmtDate(c.entry)}</div>
-          ${ph('media','med','foto')}
+          <button class="hk-flag" data-f="nat">${c.nat ? `<span class="fl">${flag(c.nat)}</span> ${esc(natName(c.nat))}` : '<span class="dim">flag…</span>'}</button>
+          <div class="hk-date">since ${fmtDate(c.entry,'en-GB')}</div>
+          ${ph('media','med','photo')}
         </div>
         <div class="hk-right">
-          ${ph('grande','big','foto grande')}
+          ${ph('grande','big','big photo')}
           ${smallCols ? `<div class="hk-small" style="grid-template-columns:repeat(${smallCols},1fr)">
             ${pic.map(id => `<button class="hk-ph sm" data-slot="${id}"><img alt="" data-src="h:${c.id}:${id}"></button>`).join('')}
             ${pen && pic.length<3 ? `<button class="hk-ph sm add" data-slot="new"><span>+</span></button>` : ''}</div>` : ''}
         </div>
       </div>
       <div class="hk-boxes">
-        ${[['eta','Età'],['avv','Avvistata a'],['catt','Catturata a']].map(([f,l]) => `<button class="hk-box" data-f="${f}"><span>${l}</span><b>${esc(c[f]||'')}</b></button>`).join('')}
+        ${[['eta','Age'],['avv','Spotted at'],['catt','Caught at']].map(([f,l]) => `<button class="hk-box" data-f="${f}"><span>${l}</span><b>${esc(c[f]||'')}</b></button>`).join('')}
       </div>
-      <div class="hk-row"><span class="hk-lbl">Volte</span><div class="hk-tally">${n ? tallySvg(n) : '<span class="dim">—</span>'}</div></div>
+      <div class="hk-row"><span class="hk-lbl">Times</span><div class="hk-tally">${n ? tallySvg(n) : '<span class="dim">—</span>'}</div></div>
       <div class="hk-row">
         <button class="hk-vote" data-f="look"><span class="hk-lbl">Look</span>${stars(c.look)}${c.look ? `<i>${fmtHalf(c.look)}</i>` : ''}</button>
-        <button class="hk-vote" data-f="voto"><span class="hk-lbl">Voto</span><b class="hand">${c.voto ? c.voto+'/10' : '—'}</b></button>
+        <button class="hk-vote" data-f="voto"><span class="hk-lbl">Rating</span><b class="hand">${c.voto ? c.voto+'/10' : '—'}</b></button>
       </div>
       <button class="hk-lines" data-f="pensiero">${esc(c.pensiero||'')}</button>
       <p class="hk-pg">${i+1} / ${cards.length}</p>
@@ -721,7 +721,7 @@ $('#hoekBook').addEventListener('click', async e => {
   if (f==='name'){
     if (S.tool==='eraser') return deleteCard(c);
     if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
-    return inputSheet('Nome', c.name, 'Nome (o nome e cognome)', v => { if (v){ c.name = v; upd(); } });
+    return inputSheet('Name', c.name, 'Name (or full name)', v => { if (v){ c.name = v; upd(); } });
   }
   if (S.tool==='eraser'){
     if (!c[f]) return;
@@ -732,13 +732,13 @@ $('#hoekBook').addEventListener('click', async e => {
     return needTool('Prendi la penna nera per scrivere');
   }
   if (f==='nat'){
-    const list = NAZ.map(k => [k, natName(k)]).sort((a,b) => a[1].localeCompare(b[1],'it'));
-    return wheelSheet('Nazionalità', [{label:'Nazionalità', values:list.map(([k,l]) => [k, `${flag(k)} ${esc(l)}`]), sel:c.nat||'IT'}], ([v]) => { c.nat = v; upd(); });
+    const list = NAZ.map(k => [k, natName(k)]).sort((a,b) => a[1].localeCompare(b[1],'en'));
+    return wheelSheet('Nationality', [{label:'Nationality', values:list.map(([k,l]) => [k, `${flag(k)} ${esc(l)}`]), sel:c.nat||'IT'}], ([v]) => { c.nat = v; upd(); });
   }
-  if (f==='look') return wheelSheet('Look', [{label:'Stelle', values:range(0.5,5,0.5).map(v => [v, '★'.repeat(Math.floor(v)) + (v%1 ? '½' : '') + ' ' + fmtHalf(v)]), sel:c.look||3}], ([v]) => { c.look = +v; upd(); });
-  if (f==='voto') return wheelSheet('Voto personale', [{label:'Voto', values:range(1,10).map(v => [v, v+'/10']), sel:c.voto||6}], ([v]) => { c.voto = +v; upd(); });
-  if (f==='pensiero') return textSheet(`Pensiero su ${c.name}`, c.pensiero, v => { if (v) c.pensiero = v; else delete c.pensiero; upd(); });
-  const label = {eta:'Età', avv:'Avvistata a', catt:'Catturata a'}[f];
+  if (f==='look') return wheelSheet('Look', [{label:'Stars', values:range(0.5,5,0.5).map(v => [v, '★'.repeat(Math.floor(v)) + (v%1 ? '½' : '') + ' ' + fmtHalf(v)]), sel:c.look||3}], ([v]) => { c.look = +v; upd(); });
+  if (f==='voto') return wheelSheet('Personal rating', [{label:'Rating', values:range(1,10).map(v => [v, v+'/10']), sel:c.voto||6}], ([v]) => { c.voto = +v; upd(); });
+  if (f==='pensiero') return textSheet(`Thoughts on ${c.name}`, c.pensiero, v => { if (v) c.pensiero = v; else delete c.pensiero; upd(); });
+  const label = {eta:'Age', avv:'Spotted at', catt:'Caught at'}[f];
   return inputSheet(label, c[f], label, v => { if (v) c[f] = v; else delete c[f]; upd(); });
 });
 
