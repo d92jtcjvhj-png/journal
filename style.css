@@ -154,3 +154,46 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
   padding:10px 14px;border-radius:12px;font-size:15px;z-index:20;display:flex;gap:12px;align-items:center;max-width:92vw}
 .toast button{color:#ffd76a;font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- Fase 2: Hoekédex ---------- */
+.menu-list button.sel{outline:2px solid var(--ink)}
+.hk{display:flex;flex-direction:column;gap:10px;padding:14px 12px 24px}
+.hk-empty{font-size:22px;text-align:center;margin-top:40px;color:var(--ink2)}
+.hk-top{display:grid;grid-template-columns:42% 1fr;gap:10px}
+.hk-left,.hk-right{display:flex;flex-direction:column;gap:6px}
+.hk-name{text-align:left;font-family:Caveat,cursive;line-height:1}
+.hk-num{display:block;font-size:20px;color:var(--r);font-weight:700}
+.hk-name b{display:block;font-size:30px;word-break:break-word}
+.hk-flag{text-align:left;font-family:Caveat,cursive;font-size:19px;display:flex;align-items:center;gap:6px}
+.hk-flag .fl{font-size:26px;line-height:1}
+.hk-date{font-family:Caveat,cursive;font-size:18px;color:var(--ink2)}
+.hk-ph{border:1.5px solid var(--ink);border-radius:3px;overflow:hidden;background:rgba(255,255,255,.4);padding:0;
+  display:grid;place-items:center;font-family:Caveat,cursive;font-size:18px;color:var(--ink2)}
+.hk-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.hk-ph.med{aspect-ratio:1}
+.hk-ph.big{aspect-ratio:3/4;border-width:2.5px}
+.hk-small{display:grid;gap:5px}
+.hk-ph.sm{aspect-ratio:1}
+.hk-ph.add{border-style:dashed;font-size:28px}
+.hk-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.hk-box{border:2px solid var(--ink);border-radius:4px 6px 3px 5px;padding:4px 6px;min-height:58px;text-align:left;
+  display:flex;flex-direction:column;background:rgba(255,255,255,.35)}
+.hk-box span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.hk-box b{font-family:Caveat,cursive;font-size:21px;line-height:1.05;word-break:break-word}
+.hk-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hk-lbl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin-right:6px}
+.hk-tally{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.tally{width:40px;height:30px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;fill:none}
+.hk-vote{display:flex;align-items:center;gap:4px}
+.hk-vote b{font-size:28px}
+.hk-vote i{font-style:normal;font-family:Caveat,cursive;font-size:18px;color:var(--ink2)}
+.stars{position:relative;display:inline-block;font-size:22px;line-height:1;color:rgba(29,27,25,.2);letter-spacing:1px}
+.stars .fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#d9a21b}
+.hk-lines{width:100%;min-height:120px;text-align:left;font-family:Caveat,cursive;font-size:21px;white-space:pre-wrap;
+  line-height:30px;padding:0 2px;background:repeating-linear-gradient(transparent 0 29px,rgba(29,27,25,.45) 29px 30px)}
+.hk-pg{margin:0;text-align:center;font-family:Caveat,cursive;font-size:17px;color:var(--ink2)}
+
+/* ---------- Fase 2: quaderno dei sogni ---------- */
+.sg-e{display:block;width:100%;text-align:left;padding:6px 2px 10px;border-bottom:1px dashed rgba(29,27,25,.35)}
+.sg-d{display:block;font-family:Caveat,cursive;font-size:19px;font-weight:700;text-decoration:underline}
+.sg-t{display:block;font-family:Caveat,cursive;font-size:21px;line-height:1.25;white-space:pre-wrap}

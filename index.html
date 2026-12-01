@@ -32,6 +32,7 @@
 <!-- App -->
 <section id="app" class="app" hidden>
   <header class="top">
+    <button class="icon-btn" id="backBtn" aria-label="Torna al mensile" hidden>‹</button>
     <button class="icon-btn" id="prevM" aria-label="Mese precedente">‹</button>
     <h2 id="monthTitle" class="hand month-title"></h2>
     <button class="icon-btn" id="nextM" aria-label="Mese successivo">›</button>
@@ -51,6 +52,12 @@
     <div class="page" id="p2"></div>
     <div class="page" id="p3"></div>
   </main>
+
+  <!-- Hoekédex: una scheda per pagina -->
+  <main class="book" id="hoekBook" hidden></main>
+
+  <!-- Quaderno dei sogni -->
+  <main class="book" id="sogni" hidden><div class="page sg" id="sgPage"></div></main>
 
   <!-- Penne e gomma sul tavolo -->
   <footer class="desk" id="desk">

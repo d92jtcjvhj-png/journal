@@ -76,7 +76,8 @@ async function dec(rec, key=KEY){
 }
 
 // ---------- stato ----------
-const S = { months:{}, settings:{cats:[...CAT_INIZIALI]}, y:0, m:0, tool:null, meta:null, photoCache:{} };
+const S = { months:{}, settings:{cats:[...CAT_INIZIALI]}, y:0, m:0, tool:null, meta:null, photoCache:{},
+  view:'month', hoek:{cards:[]}, sogni:{items:{}} };
 function month(k = mkey(S.y,S.m)){
   return S.months[k] ??= {days:{}, obiettivi:[], flip:0, songMese:null, pensiero:'', fotoMese:null, photos:{}};
 }
@@ -87,6 +88,9 @@ function save(k = mkey(S.y,S.m)){
   saveTimers[k] = setTimeout(async()=>{ await kvSet('m:'+k, await enc(S.months[k])); }, 250);
 }
 async function saveSettings(){ await kvSet('settings', await enc(S.settings)); }
+// Hoekédex (record 'h') e sogni (record 's'): un record cifrato ciascuno, foto a parte.
+function saveHoek(){ clearTimeout(saveTimers.h); saveTimers.h = setTimeout(async()=>{ await kvSet('h', await enc(S.hoek)); }, 250); }
+function saveSogni(){ clearTimeout(saveTimers.s); saveTimers.s = setTimeout(async()=>{ await kvSet('s', await enc(S.sogni)); }, 250); }
 
 // ---------- PIN ----------
 let pinBuf = '', pinMode = 'unlock', pinFirst = '';
@@ -100,8 +104,8 @@ function lockMsg(t){ $('#lockMsg').textContent = t; }
 function shake(){ const b=$('.lock-box'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
 
 async function showLock(){
-  KEY = null; S.months = {}; S.photoCache = {};
-  $('#app').hidden = true; $('#lock').hidden = false; closeSheet();
+  KEY = null; S.months = {}; S.photoCache = {}; S.hoek = {cards:[]}; S.sogni = {items:{}}; S.view = 'month';
+  $('#app').hidden = true; $('#lock').hidden = false; onSheetClose = null; closeSheet();
   S.meta = await kvGet('meta');
   pinBuf=''; pinFirst='';
   if (!S.meta){ pinMode='setup1'; lockMsg('Crea un PIN (4–8 cifre)'); $('#restoreBtn').hidden=false; }
@@ -148,9 +152,11 @@ async function openApp(){
   for (const [k,v] of await kvAll()){
     if (k.startsWith('m:')) { try{ S.months[k.slice(2)] = await dec(v); }catch{} }
     if (k==='settings') { try{ S.settings = await dec(v); }catch{} }
+    if (k==='h') { try{ S.hoek = await dec(v); }catch{} }
+    if (k==='s') { try{ S.sogni = await dec(v); }catch{} }
   }
   const now = new Date(); S.y = now.getFullYear(); S.m = now.getMonth();
-  $('#lock').hidden = true; $('#app').hidden = false; pinBuf='';
+  $('#lock').hidden = true; $('#app').hidden = false; pinBuf=''; setView('month', false);
   if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
   renderAll();
 }
@@ -167,6 +173,7 @@ $('#desk').addEventListener('click', e => {
   const b = e.target.closest('.tool'); if (!b) return;
   S.tool = S.tool===b.dataset.tool ? null : b.dataset.tool;
   document.querySelectorAll('.tool').forEach(t => t.classList.toggle('on', t.dataset.tool===S.tool));
+  if (S.view==='hoek') renderHoek(); // la casella "+ foto" compare solo con la penna nera
 });
 function needTool(msg){ toast(msg); }
 
@@ -182,8 +189,9 @@ function toast(msg, undo){
 function snapshot(k = mkey(S.y,S.m)){ const copy = JSON.parse(JSON.stringify(month(k))); return () => { S.months[k] = copy; save(k); renderAll(); }; }
 
 // ---------- finestra ----------
+let onSheetClose = null; // azione da fare quando la finestra si chiude (es. tornare al mensile)
 function openSheet(html){ $('#sheet').innerHTML = html; $('#sheetWrap').hidden = false; }
-function closeSheet(){ $('#sheetWrap').hidden = true; $('#sheet').innerHTML=''; fixViewport(); }
+function closeSheet(){ $('#sheetWrap').hidden = true; $('#sheet').innerHTML=''; fixViewport(); const f = onSheetClose; onSheetClose = null; f?.(); }
 // iPhone: dopo la tastiera la pagina resta spostata e i tocchi finiscono nel punto sbagliato.
 // Riporta sempre la vista in posizione 0.
 function fixViewport(){ setTimeout(()=>{ if (!document.activeElement || !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) window.scrollTo(0,0); }, 60); }
@@ -202,8 +210,17 @@ function wheelSheet(title, selects, onOk){
 
 // ---------- render ----------
 function renderAll(){
-  $('#monthTitle').textContent = `${MESI[S.m]} ${S.y}`;
+  $('#monthTitle').textContent = S.view==='hoek' ? 'Hoekédex' : S.view==='sogni' ? 'Sogni' : `${MESI[S.m]} ${S.y}`;
+  if (S.view==='hoek') return renderHoek();
+  if (S.view==='sogni') return renderSogni();
   renderP0(); renderP1(); renderP2(); renderP3();
+}
+function setView(v, render=true){
+  S.view = v;
+  $('#book').hidden = v!=='month'; $('#hoekBook').hidden = v!=='hoek'; $('#sogni').hidden = v!=='sogni';
+  $('#tabs').hidden = $('#prevM').hidden = $('#nextM').hidden = v!=='month';
+  $('#backBtn').hidden = v==='month';
+  if (render) renderAll();
 }
 function isToday(d){ const n=new Date(); return n.getFullYear()===S.y && n.getMonth()===S.m && n.getDate()===d; }
 
@@ -348,7 +365,7 @@ function tapCell(d, k){
   if (k==='screen3') return toast('Si colora da solo: inserisci lo screen time nel grafico');
   if (S.tool==='eraser'){
     const undo = snapshot();
-    if (k==='mood') delete dd.mood; else { delete dd.yn[k]; if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; }
+    if (k==='mood') delete dd.mood; else { delete dd.yn[k]; if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex') delete dd.hoek; }
     save(); renderAll(); return toast('Cancellato', undo);
   }
   if (k==='mood'){
@@ -361,9 +378,10 @@ function tapCell(d, k){
   if (S.tool!=='green' && S.tool!=='red') return needTool('Prendi la penna verde (Sì) o rossa (No)');
   const yes = S.tool==='green';
   dd.yn[k] = yes;
-  if (!yes){ if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; }
+  if (!yes){ if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex') delete dd.hoek; }
   save(); renderAll(); pop(d,k);
   if (yes && k==='w420') wheelSheet(`Canne il giorno ${d}`, [{label:'Canne', values:range(1,30).map(v=>[v,v]), sel:dd.canne||1}], ([v]) => { dd.canne=+v; save(keyM); renderAll(); });
+  if (yes && k==='sex') hoekPick(keyM, d);
   if (yes && k==='reading') wheelSheet(`Minuti di lettura il giorno ${d}`, [{label:'Minuti', values:range(5,300,5).map(v=>[v,v+' min']), sel:dd.readMin||30}], ([v]) => { dd.readMin=+v; save(keyM); renderAll(); });
 }
 function pop(d,k){ const el = $(`#p0 .c[data-d="${d}"][data-c="${k}"]`); el?.classList.add('pop'); }
@@ -521,6 +539,7 @@ $('#fileImg').addEventListener('change', async () => {
   const f = $('#fileImg').files[0]; if (!f || !photoTarget) return;
   toast('Salvo la foto…');
   try{
+    if (photoTarget.h) return await saveHoekPhoto(await compress(f), photoTarget);
     const data = await compress(f), {k, d} = photoTarget, key = d==='mese' ? `${k}-mese` : `${k}-${pad(d)}`;
     await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
     const mo = month(k); if (d==='mese') mo.fotoMese = 'upload'; else mo.photos[d] = true;
@@ -576,6 +595,219 @@ $('#p3').addEventListener('click', async e => {
 });
 function confirmDel(){ return window.confirm ? window.confirm('Cancellare la foto?') : true; }
 
+// ---------- Hoekédex ----------
+// Scheda: {id, name, nat, entry:'AAAA-MM-GG', eta, avv, catt, look (0,5–5), voto (1–10), pensiero, media, grande, piccole:[id]}
+// Le volte si contano dai giorni del mensile con Sex = Sì collegati alla scheda (dd.hoek = id).
+const NAZ = ('IT AL AD AT BE BY BA BG HR CY CZ DK EE FI FR DE GR HU IS IE XK LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH TR UA GB VA '+
+  'AR BO BR CA CL CO CR CU DO EC SV GT HT HN JM MX NI PA PY PE PR TT US UY VE '+
+  'AF AM AZ BH BD BT KH CN GE HK IN ID IR IQ IL JP JO KZ KW KG LA LB MO MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TW TJ TH TL TM AE UZ VN YE '+
+  'DZ AO BJ BW BF BI CM CV CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW '+
+  'AU NZ FJ PG WS TO').split(' ');
+let natName = c => c;
+try{ const dn = new Intl.DisplayNames(['it'], {type:'region'}); natName = c => { try{ return dn.of(c) || c; }catch{ return c; } }; }catch{}
+const flag = c => c ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '';
+const fmtDate = iso => { const [y,m,d] = iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'}); };
+const isoDay = (k,d) => `${k}-${pad(d)}`;
+const todayIso = () => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`; };
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+
+// ordine cronologico: data di ingresso, poi ordine di creazione
+const sortedCards = () => S.hoek.cards.slice().sort((a,b) => a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : a.created - b.created);
+const cardNum = id => pad(sortedCards().findIndex(c => c.id===id) + 1).padStart(3,'0');
+function hoekCount(id){
+  let n = 0;
+  for (const mo of Object.values(S.months)) for (const dd of Object.values(mo.days)) if (dd.yn?.sex===true && dd.hoek===id) n++;
+  return n;
+}
+function hoekSnapshot(){ const copy = JSON.parse(JSON.stringify(S.hoek)); return () => { S.hoek = copy; saveHoek(); renderAll(); }; }
+
+// Sex = Sì nel mensile: si apre l'Hoekédex, scegli la scheda o ne crei una nuova, poi torna al mensile.
+function hoekPick(k, d){
+  setView('hoek');
+  onSheetClose = () => setView('month');
+  const dd = month(k).days[d], cards = sortedCards();
+  openSheet(`<h3>Sex il giorno ${d} — chi?</h3>
+    <div class="menu-list">${cards.map(c => `<button data-hk="${c.id}" class="${dd.hoek===c.id?'sel':''}">N° ${cardNum(c.id)} · ${esc(c.name)} ${flag(c.nat)} <span class="dim">(${hoekCount(c.id)})</span></button>`).join('')}
+    <button id="hkNew">＋ Nuova scheda</button></div>
+    <div class="btns"><button id="cx">Più tardi</button></div>`);
+  const done = id => {
+    dd.hoek = id; save(k);
+    const c = S.hoek.cards.find(x => x.id===id);
+    closeSheet();
+    toast(`${c.name}: ${hoekCount(id)} ${hoekCount(id)===1 ? 'volta' : 'volte'}`);
+  };
+  $('#cx').onclick = closeSheet;
+  $('#sheet').querySelectorAll('[data-hk]').forEach(b => b.onclick = () => done(b.dataset.hk));
+  $('#hkNew').onclick = () => {
+    inputSheet('Nuova scheda — nome', '', 'Nome (o nome e cognome)', v => {
+      if (!v) return closeSheet();
+      const c = {id:newId(), created:Date.now(), name:v, entry:isoDay(k,d), piccole:[]};
+      S.hoek.cards.push(c); saveHoek(); done(c.id);
+    }, true);
+  };
+}
+// keepOpen: la finestra resta aperta (la chiude chi la usa)
+function inputSheet(title, cur, ph, onOk, keepOpen){
+  openSheet(`<h3>${esc(title)}</h3><input id="inp" placeholder="${esc(ph)}" value="${esc(cur||'')}" autocomplete="off">
+    <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okI">Conferma</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#okI').onclick = () => { const v = $('#inp').value.trim(); if (!keepOpen) closeSheet(); onOk(v); };
+  setTimeout(()=>$('#inp').focus(), 50);
+}
+
+const tallySvg = n => {
+  let s = '';
+  for (let g=0; g<Math.ceil(n/5); g++){
+    const k = Math.min(5, n-g*5);
+    s += `<svg class="tally" viewBox="0 0 40 30" aria-hidden="true">`;
+    for (let i=0; i<Math.min(4,k); i++) s += `<line x1="${6+i*8}" y1="3" x2="${5+i*8}" y2="27"/>`;
+    if (k===5) s += `<line x1="1" y1="24" x2="35" y2="6"/>`;
+    s += `</svg>`;
+  }
+  return s;
+};
+const stars = v => `<span class="stars"><span>★★★★★</span><span class="fg" style="width:${(v||0)/5*100}%">★★★★★</span></span>`;
+const fmtHalf = v => String(v).replace('.',',');
+
+function renderHoek(){
+  const cards = sortedCards(), pen = S.tool==='black';
+  if (!cards.length){ $('#hoekBook').innerHTML = `<div class="page hk"><h3>Hoekédex</h3><p class="hand hk-empty">Ancora nessuna scheda.<br>Si crea quando nel mensile segni Sex = Sì con la penna verde.</p></div>`; return; }
+  $('#hoekBook').innerHTML = cards.map((c,i) => {
+    const n = hoekCount(c.id), pic = c.piccole||[];
+    const ph = (slot, cls, label) => `<button class="hk-ph ${cls}" data-slot="${slot}">${c[slot] ? `<img alt="" data-src="h:${c.id}:${slot}">` : `<span>${label}</span>`}</button>`;
+    const smallCols = pic.length + (pen && pic.length<3 ? 1 : 0);
+    return `<div class="page hk" data-id="${c.id}">
+      <div class="hk-top">
+        <div class="hk-left">
+          <button class="hk-name" data-f="name"><span class="hk-num">N° ${pad(i+1).padStart(3,'0')}</span><b>${esc(c.name)}</b></button>
+          <button class="hk-flag" data-f="nat">${c.nat ? `<span class="fl">${flag(c.nat)}</span> ${esc(natName(c.nat))}` : '<span class="dim">bandiera…</span>'}</button>
+          <div class="hk-date">dal ${fmtDate(c.entry)}</div>
+          ${ph('media','med','foto')}
+        </div>
+        <div class="hk-right">
+          ${ph('grande','big','foto grande')}
+          ${smallCols ? `<div class="hk-small" style="grid-template-columns:repeat(${smallCols},1fr)">
+            ${pic.map(id => `<button class="hk-ph sm" data-slot="${id}"><img alt="" data-src="h:${c.id}:${id}"></button>`).join('')}
+            ${pen && pic.length<3 ? `<button class="hk-ph sm add" data-slot="new"><span>+</span></button>` : ''}</div>` : ''}
+        </div>
+      </div>
+      <div class="hk-boxes">
+        ${[['eta','Età'],['avv','Avvistata a'],['catt','Catturata a']].map(([f,l]) => `<button class="hk-box" data-f="${f}"><span>${l}</span><b>${esc(c[f]||'')}</b></button>`).join('')}
+      </div>
+      <div class="hk-row"><span class="hk-lbl">Volte</span><div class="hk-tally">${n ? tallySvg(n) : '<span class="dim">—</span>'}</div></div>
+      <div class="hk-row">
+        <button class="hk-vote" data-f="look"><span class="hk-lbl">Look</span>${stars(c.look)}${c.look ? `<i>${fmtHalf(c.look)}</i>` : ''}</button>
+        <button class="hk-vote" data-f="voto"><span class="hk-lbl">Voto</span><b class="hand">${c.voto ? c.voto+'/10' : '—'}</b></button>
+      </div>
+      <button class="hk-lines" data-f="pensiero">${esc(c.pensiero||'')}</button>
+      <p class="hk-pg">${i+1} / ${cards.length}</p>
+    </div>`;
+  }).join('');
+  (async () => { for (const img of $('#hoekBook').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; } })();
+}
+
+$('#hoekBook').addEventListener('click', async e => {
+  const page = e.target.closest('.hk[data-id]'); if (!page) return;
+  const c = S.hoek.cards.find(x => x.id===page.dataset.id); if (!c) return;
+  const slotEl = e.target.closest('[data-slot]');
+  if (slotEl) return hoekPhotoTap(c, slotEl.dataset.slot);
+  const f = e.target.closest('[data-f]')?.dataset.f; if (!f) return;
+  const upd = () => { saveHoek(); renderHoek(); };
+  if (f==='name'){
+    if (S.tool==='eraser') return deleteCard(c);
+    if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
+    return inputSheet('Nome', c.name, 'Nome (o nome e cognome)', v => { if (v){ c.name = v; upd(); } });
+  }
+  if (S.tool==='eraser'){
+    if (!c[f]) return;
+    const undo = hoekSnapshot(); delete c[f]; upd(); return toast('Cancellato', undo);
+  }
+  if (S.tool!=='black'){
+    if (f==='pensiero' && c.pensiero) return readSheet(c.name, c.pensiero);
+    return needTool('Prendi la penna nera per scrivere');
+  }
+  if (f==='nat'){
+    const list = NAZ.map(k => [k, natName(k)]).sort((a,b) => a[1].localeCompare(b[1],'it'));
+    return wheelSheet('Nazionalità', [{label:'Nazionalità', values:list.map(([k,l]) => [k, `${flag(k)} ${esc(l)}`]), sel:c.nat||'IT'}], ([v]) => { c.nat = v; upd(); });
+  }
+  if (f==='look') return wheelSheet('Look', [{label:'Stelle', values:range(0.5,5,0.5).map(v => [v, '★'.repeat(Math.floor(v)) + (v%1 ? '½' : '') + ' ' + fmtHalf(v)]), sel:c.look||3}], ([v]) => { c.look = +v; upd(); });
+  if (f==='voto') return wheelSheet('Voto personale', [{label:'Voto', values:range(1,10).map(v => [v, v+'/10']), sel:c.voto||6}], ([v]) => { c.voto = +v; upd(); });
+  if (f==='pensiero') return textSheet(`Pensiero su ${c.name}`, c.pensiero, v => { if (v) c.pensiero = v; else delete c.pensiero; upd(); });
+  const label = {eta:'Età', avv:'Avvistata a', catt:'Catturata a'}[f];
+  return inputSheet(label, c[f], label, v => { if (v) c[f] = v; else delete c[f]; upd(); });
+});
+
+async function hoekPhotoTap(c, slot){
+  const has = slot==='new' ? false : slot==='media' || slot==='grande' ? !!c[slot] : true;
+  const key = `h:${c.id}:${slot}`;
+  if (S.tool==='eraser'){
+    if (!has || !confirmDel()) return;
+    await kvDel('p:'+key); delete S.photoCache[key];
+    if (slot==='media' || slot==='grande') delete c[slot]; else c.piccole = c.piccole.filter(x => x!==slot);
+    saveHoek(); renderHoek(); return toast('Foto cancellata');
+  }
+  if (S.tool==='black') return pickPhoto({h:c.id, slot});
+  if (has){ const src = await photo(key); openSheet(`<h3>${esc(c.name)}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`); $('#cx').onclick = closeSheet; return; }
+  needTool('Prendi la penna nera per aggiungere la foto');
+}
+async function saveHoekPhoto(data, {h, slot}){
+  const c = S.hoek.cards.find(x => x.id===h); if (!c) return;
+  if (slot==='new'){ if ((c.piccole||=[]).length >= 3) return; slot = newId(); c.piccole.push(slot); }
+  const key = `h:${h}:${slot}`;
+  await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
+  if (slot==='media' || slot==='grande') c[slot] = true;
+  saveHoek(); renderHoek(); toast('Foto salvata');
+}
+async function deleteCard(c){
+  if (!window.confirm(`Cancellare tutta la scheda di ${c.name}? Le foto della scheda vanno perse. I Sì nel mensile restano.`)) return;
+  for (const slot of ['media','grande', ...(c.piccole||[])]){ await kvDel(`p:h:${c.id}:${slot}`); delete S.photoCache[`h:${c.id}:${slot}`]; }
+  for (const [k,mo] of Object.entries(S.months)){
+    let ch = false;
+    for (const dd of Object.values(mo.days)) if (dd.hoek===c.id){ delete dd.hoek; ch = true; }
+    if (ch) save(k);
+  }
+  S.hoek.cards = S.hoek.cards.filter(x => x!==c); saveHoek(); renderHoek(); toast('Scheda cancellata');
+}
+
+// ---------- quaderno dei sogni ----------
+// S.sogni.items = {'AAAA-MM-GG': testo}. Un sogno per notte.
+function renderSogni(){
+  const ds = Object.keys(S.sogni.items).sort();
+  $('#sgPage').innerHTML = `<h3>Sogni</h3>` + (ds.length ? '' : `<p class="hand hk-empty">Nessun sogno ancora.</p>`) +
+    ds.map(d => `<button class="sg-e" data-sg="${d}"><span class="sg-d">${fmtDate(d)}</span><span class="sg-t">${esc(S.sogni.items[d])}</span></button>`).join('') +
+    `<button class="add" id="addSogno">+ sogno (penna nera)</button>`;
+}
+function sognoSheet(date){
+  const orig = S.sogni.items[date]!=null ? date : null;
+  openSheet(`<h3>Sogno</h3><input type="date" id="sgDate" value="${date}" max="${todayIso()}">
+    <div style="height:8px"></div><textarea id="tx" placeholder="Cosa hai sognato?">${esc(S.sogni.items[date]||'')}</textarea>
+    <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okT">Conferma</button></div>`);
+  const di = $('#sgDate');
+  di.onchange = () => { const t = S.sogni.items[di.value]; if (t != null) $('#tx').value = t; };
+  $('#cx').onclick = closeSheet;
+  $('#okT').onclick = () => {
+    const d = di.value || date, v = $('#tx').value.trim();
+    if (v) S.sogni.items[d] = v; else delete S.sogni.items[d];
+    if (orig && d!==orig) delete S.sogni.items[orig]; // data cambiata: sposto il sogno
+    closeSheet(); saveSogni(); renderSogni();
+  };
+  if (!S.sogni.items[date]) setTimeout(()=>$('#tx').focus(), 50);
+}
+$('#sgPage').addEventListener('click', e => {
+  const en = e.target.closest('[data-sg]');
+  if (en){
+    const d = en.dataset.sg;
+    if (S.tool==='eraser'){ const copy = {...S.sogni.items}; delete S.sogni.items[d]; saveSogni(); renderSogni();
+      return toast('Sogno cancellato', () => { S.sogni.items = copy; saveSogni(); renderSogni(); }); }
+    if (S.tool==='black') return sognoSheet(d);
+    return;
+  }
+  if (e.target.closest('#addSogno')){
+    if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
+    sognoSheet(todayIso());
+  }
+});
+
 // ---------- mesi e pagine ----------
 $('#prevM').onclick = () => { if (--S.m < 0){ S.m=11; S.y--; } renderAll(); };
 $('#nextM').onclick = () => { if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
@@ -592,14 +824,19 @@ $('#menuBtn').onclick = () => {
   openSheet(`<h3>Menu</h3><div class="menu-list">
     <button id="mBackup">💾 Fai il backup (salvalo su Google Drive)</button>
     <button id="mRestore">↩︎ Ripristina da un backup</button>
-    <button id="mLock">🔒 Blocca adesso</button></div>
+    <button id="mLock">🔒 Blocca adesso</button>
+    <button id="mHoek">📕 Hoekédex</button>
+    <button id="mSogni">🌙 Quaderno dei sogni</button></div>
     <p class="small">Ultimo backup: ${ago(S.meta?.lastBackup)}. Il backup è cifrato: si apre solo con il tuo PIN.</p>
     <div class="btns"><button id="cx">Chiudi</button></div>`);
   $('#cx').onclick = closeSheet;
   $('#mBackup').onclick = doBackup;
   $('#mRestore').onclick = () => { closeSheet(); startRestore(); };
   $('#mLock').onclick = showLock;
+  $('#mHoek').onclick = () => { closeSheet(); setView('hoek'); $('#hoekBook').scrollLeft = 0; };
+  $('#mSogni').onclick = () => { closeSheet(); setView('sogni'); const b=$('#sogni'); b.firstElementChild.scrollTop = 1e9; };
 };
+$('#backBtn').onclick = () => setView('month');
 async function doBackup(){
   const all = await kvAll();
   const data = {app:'journal', v:1, exported:Date.now(), records:all.filter(([k])=>k!=='meta'), meta:{salt:S.meta.salt, check:S.meta.check, created:S.meta.created}};
