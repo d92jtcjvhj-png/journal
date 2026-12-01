@@ -139,9 +139,9 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 - Una pagina per ragazza. Aprendo l'Hoekédex si vede una doppia pagina con due ragazze affiancate (una a sinistra, una a destra); sfogliando si passa alle due successive. Schede numerate in ordine cronologico (data di ingresso).
 - Si vede come il mensile: doppia pagina intera rimpicciolita, zoom con due dita, si sfoglia con un colpo di dito di lato o con le frecce in alto. Numero di pagina in fondo a ogni pagina; se le ragazze sono dispari l'ultima pagina a destra resta bianca. Le righe del pensiero arrivano fino in fondo alla pagina.
 - Disposizione della pagina (dallo schizzo di Nicolò), dall'alto:
-  - A sinistra "N° 001" + nome (o nome e cognome), "since <data di ingresso>", poi la bandiera della nazionalità in grande (riquadro quadrato, con il nome del paese sotto; tocchi con la penna nera e la scegli da elenco). A destra la foto grande, alta dal nome fino in fondo alla bandiera.
-  - Fila di altre foto: la prima più grande (quadrata, a sinistra) e a destra le piccole, due per riga; all'inizio 2 piccole, se ne possono aggiungere fino a 6 (con la penna nera compare il riquadro "+").
-  - Poi i dati: 3 riquadri AGE · SPOTTED AT · CAUGHT AT (testo libero; data e posto = prima volta), TIMES, LOOK, RATING.
+  - A sinistra "N° 001" + nome (o nome e cognome), "since <data di ingresso>", poi la bandiera della nazionalità in grande: bandiera vera, rettangolare, senza riquadro attorno (no stile emoji), con il nome del paese scritto piccolo sotto; tocchi con la penna nera e la scegli da elenco. A destra la foto grande, alta dal nome fino in fondo alla bandiera.
+  - Fila di altre foto: la prima più grande (quadrata, a sinistra) e a destra le piccole, due per riga; all'inizio 2 piccole, se ne possono aggiungere fino a 4 (con la penna nera compare il riquadro "+"). Massimo 6 foto in tutto: grande + media + 4 piccole.
+  - Poi i dati: 3 riquadri AGE · SPOTTED AT · CAUGHT AT (testo libero; data e posto = prima volta); poi sulla stessa riga INSTAGRAM (nome utente, testo libero, scritto con @) e TIMES; poi LOOK e RATING.
   - In fondo le righe per il pensiero, fino al fondo della pagina.
 - TIMES: contatore con le stanghette (4 dritte + quinta in diagonale).
 - LOOK: stelle da 1 a 5 (anche mezze). RATING: voto personale da 1 a 10.
@@ -222,7 +222,9 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
   - `m:AAAA-MM`: dati del mese (giorni, obiettivi, flip, song del mese, pensiero = Thought of the month).
   - `y:AAAA`: dati propri dell'anno (`obiettivi`, `pensiero` = Thought of the year, `fotoAnno`).
   - `h`: Hoekédex `{cards:[…]}`. `s`: sogni `{items:{'AAAA-MM-GG': testo}}`.
-  - Foto (ognuna un record cifrato): `p:AAAA-MM-GG` (giorno), `p:AAAA-MM-mese` (mese), `p:AAAA-anno` (anno), `p:h:<id scheda>:media|grande|<id foto piccola>` (Hoekédex: `grande` = foto grande in alto, `media` = prima foto della fila, più grande; le piccole fino a 6).
+  - Foto (ognuna un record cifrato): `p:AAAA-MM-GG` (giorno), `p:AAAA-MM-mese` (mese), `p:AAAA-anno` (anno), `p:h:<id scheda>:media|grande|<id foto piccola>` (Hoekédex: `grande` = foto grande in alto, `media` = prima foto della fila, più grande; le piccole fino a 4).
+- Bandiere: file SVG in `flags/` (uno per paese dell'elenco, dal pacchetto flag-icons, licenza MIT in `flags/LICENSE-flag-icons.txt`). Sono dentro l'app: nessuna richiesta esterna, funzionano offline. L'emoji della bandiera resta solo nell'elenco di scelta (le liste di sistema non mostrano immagini).
+- Scheda Hoekédex: campo `ig` = Instagram.
 - Le chiavi interne dei dati restano in italiano anche se le scritte sono in inglese (es. `procrast`, `doccia`, `azzardo`, `sonno`, `peso`): non rinominarle, altrimenti si perdono i dati già inseriti.
 - Backup: file `.json` con tutti i record cifrati; si ripristina solo con lo stesso PIN.
 - Salvataggio: ogni modifica si salva da sola dopo 250 ms; se l'app va in background, si chiude o si blocca, quello che è in attesa si salva subito (`flushSaves()`).

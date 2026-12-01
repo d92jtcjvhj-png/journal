@@ -407,7 +407,7 @@ function renderP2(){
   const news = sortedCards().map((c,i) => [c,i]).filter(([c]) => c.entry.startsWith(kp));
   const dreams = Object.keys(S.sogni.items).filter(d => d.startsWith(kp)).sort();
   const boxes = [];
-  if (news.length) boxes.push(`<div class="box"><h4>Hoekédex: new entries</h4>${news.map(([c,i]) => `<button class="nx" data-hkgo="${i}"><b>N° ${pad(i+1).padStart(3,'0')}</b> ${esc(c.name)} ${flag(c.nat)}<em>${+c.entry.slice(8)} ${MESI3[S.m]}</em></button>`).join('')}</div>`);
+  if (news.length) boxes.push(`<div class="box"><h4>Hoekédex: new entries</h4>${news.map(([c,i]) => `<button class="nx" data-hkgo="${i}"><b>N° ${pad(i+1).padStart(3,'0')}</b> ${esc(c.name)} ${flagImg(c.nat,'flagmini')}<em>${+c.entry.slice(8)} ${MESI3[S.m]}</em></button>`).join('')}</div>`);
   if (dreams.length) boxes.push(`<div class="box"><h4>Dreams</h4>${dreams.map(d => `<button class="nx" data-sgread="${d}"><b>${+d.slice(8)} ${MESI3[S.m]}</b> ${esc(S.sogni.items[d])}</button>`).join('')}</div>`);
   if (boxes.length) h += `<div class="p3extra">${boxes.join('')}</div>`;
   $('#p2').innerHTML = h;
@@ -766,7 +766,9 @@ const NAZ = ('IT AL AD AT BE BY BA BG HR CY CZ DK EE FI FR DE GR HU IS IE XK LV 
   'AU NZ FJ PG WS TO').split(' ');
 let natName = c => c;
 try{ const dn = new Intl.DisplayNames(['en'], {type:'region'}); natName = c => { try{ return dn.of(c) || c; }catch{ return c; } }; }catch{}
-const flag = c => c ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '';
+const flag = c => c ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : ''; // solo nell'elenco di scelta (le <select> non mostrano immagini)
+// bandiera rettangolare disegnata (file in flags/, da flag-icons, MIT)
+const flagImg = (c, cls='flagimg') => c ? `<img class="${cls}" src="flags/${c.toLowerCase()}.svg" alt="">` : '';
 const fmtDate = (iso, loc='en-GB') => { const [y,m,d] = iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(loc,{day:'numeric',month:'long',year:'numeric'}); };
 const isoDay = (k,d) => `${k}-${pad(d)}`;
 const todayIso = () => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`; };
@@ -788,7 +790,7 @@ function hoekPick(k, d){
   onSheetClose = () => setView('month');
   const dd = month(k).days[d], cards = sortedCards();
   openSheet(`<h3>Sex, day ${d} — who?</h3>
-    <div class="menu-list">${cards.map(c => `<button data-hk="${c.id}" class="${dd.hoek===c.id?'sel':''}">N° ${cardNum(c.id)} · ${esc(c.name)} ${flag(c.nat)} <span class="dim">(${hoekCount(c.id)})</span></button>`).join('')}
+    <div class="menu-list">${cards.map(c => `<button data-hk="${c.id}" class="${dd.hoek===c.id?'sel':''}">N° ${cardNum(c.id)} · ${esc(c.name)} ${flagImg(c.nat,'flagmini')} <span class="dim">(${hoekCount(c.id)})</span></button>`).join('')}
     <button id="hkNew">＋ New card</button></div>
     <div class="btns"><button id="cx">Later</button></div>`);
   const done = id => {
@@ -834,7 +836,7 @@ const fmtHalf = v => String(v).replace('.',',');
 // Scheda: in alto nome + data; sotto a sinistra la bandiera grande (tocchi = nazionalità), a destra la foto grande.
 // Poi una fila di altre foto: la prima più grande ('media') e le piccole a destra, due per riga (fino a HK_SMALL).
 // Poi i dati (Age · Spotted at · Caught at, Times, Look, Rating) e le righe del pensiero.
-const HK_SMALL = 6;
+const HK_SMALL = 4; // grande + prima della fila + 4 piccole = 6 foto
 function hoekCardHtml(c, i, total, pen){
   const n = hoekCount(c.id), pic = c.piccole||[];
   const ph = (slot, cls, label) => `<button class="hk-ph ${cls}" data-slot="${slot}">${c[slot] ? `<img alt="" data-src="h:${c.id}:${slot}">` : `<span>${label}</span>`}</button>`;
@@ -846,7 +848,7 @@ function hoekCardHtml(c, i, total, pen){
         <div class="hk-left">
           <button class="hk-name" data-f="name"><span class="hk-num">N° ${pad(i+1).padStart(3,'0')}</span><b>${esc(c.name)}</b></button>
           <div class="hk-date">since ${fmtDate(c.entry,'en-GB')}</div>
-          <button class="hk-flagbig" data-f="nat">${c.nat ? `<span class="fl">${flag(c.nat)}</span><span class="cn">${esc(natName(c.nat))}</span>` : '<span class="dim">flag</span>'}</button>
+          <button class="hk-flagbig" data-f="nat">${c.nat ? `${flagImg(c.nat)}<span class="cn">${esc(natName(c.nat))}</span>` : '<span class="dim">flag</span>'}</button>
         </div>
         <div class="hk-right">${ph('grande','big','big photo')}</div>
       </div>
@@ -857,7 +859,10 @@ function hoekCardHtml(c, i, total, pen){
       <div class="hk-boxes">
         ${[['eta','Age'],['avv','Spotted at'],['catt','Caught at']].map(([f,l]) => `<button class="hk-box" data-f="${f}"><span>${l}</span><b>${esc(c[f]||'')}</b></button>`).join('')}
       </div>
-      <div class="hk-row"><span class="hk-lbl">Times</span><div class="hk-tally">${n ? tallySvg(n) : '<span class="dim">—</span>'}</div></div>
+      <div class="hk-row">
+        <button class="hk-ig" data-f="ig"><span class="hk-lbl">Instagram</span><b>${c.ig ? esc(c.ig.startsWith('@') ? c.ig : '@'+c.ig) : '—'}</b></button>
+        <span class="hk-lbl">Times</span><div class="hk-tally">${n ? tallySvg(n) : '<span class="dim">—</span>'}</div>
+      </div>
       <div class="hk-row">
         <button class="hk-vote" data-f="look"><span class="hk-lbl">Look</span>${stars(c.look)}${c.look ? `<i>${fmtHalf(c.look)}</i>` : ''}</button>
         <button class="hk-vote" data-f="voto"><span class="hk-lbl">Rating</span><b class="hand">${c.voto ? c.voto+'/10' : '—'}</b></button>
@@ -912,7 +917,7 @@ $('#sp3').addEventListener('click', async e => {
   if (f==='look') return wheelSheet('Look', [{label:'Stars', values:range(0.5,5,0.5).map(v => [v, '★'.repeat(Math.floor(v)) + (v%1 ? '½' : '') + ' ' + fmtHalf(v)]), sel:c.look||3}], ([v]) => { c.look = +v; upd(); });
   if (f==='voto') return wheelSheet('Personal rating', [{label:'Rating', values:range(1,10).map(v => [v, v+'/10']), sel:c.voto||6}], ([v]) => { c.voto = +v; upd(); });
   if (f==='pensiero') return textSheet(`Thoughts on ${c.name}`, c.pensiero, v => { if (v) c.pensiero = v; else delete c.pensiero; upd(); });
-  const label = {eta:'Age', avv:'Spotted at', catt:'Caught at'}[f];
+  const label = {eta:'Age', avv:'Spotted at', catt:'Caught at', ig:'Instagram'}[f];
   return inputSheet(label, c[f], label, v => { if (v) c[f] = v; else delete c[f]; upd(); });
 });
 
