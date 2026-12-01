@@ -214,6 +214,7 @@ function renderAll(){
   if (S.view==='hoek') return renderHoek();
   if (S.view==='sogni') return renderSogni();
   renderP0(); renderP1(); renderP2(); renderP3();
+  layoutZoom();
 }
 function setView(v, render=true){
   S.view = v;
@@ -221,6 +222,7 @@ function setView(v, render=true){
   $('#tabs').hidden = $('#prevM').hidden = $('#nextM').hidden = v!=='month';
   $('#backBtn').hidden = v==='month';
   if (render) renderAll();
+  if (v==='month') requestAnimationFrame(()=>layoutZoom(true));
 }
 function isToday(d){ const n=new Date(); return n.getFullYear()===S.y && n.getMonth()===S.m && n.getDate()===d; }
 
@@ -275,7 +277,7 @@ function graphSvg(g, mo, N){
 
 function renderP1(){
   const N = daysIn(S.y,S.m), mo = month();
-  let h = `<div class="tbl2"><div class="h"></div><div class="h">Momenti</div><div class="h">Song</div><div class="h" style="justify-content:flex-end">€</div>`;
+  let h = `<div class="p1wrap"><div class="tbl2"><div class="h"></div><div class="h">Momenti</div><div class="h">Song</div><div class="h" style="justify-content:flex-end">€</div>`;
   for (let d=1; d<=N; d++){
     const dd = mo.days[d] || {};
     const tot = (dd.spese||[]).reduce((a,e)=>a+e.c,0);
@@ -284,9 +286,9 @@ function renderP1(){
       <button class="t" data-f="song" data-d="${d}">${dd.song ? esc(dd.song.t)+(dd.song.a?' – '+esc(dd.song.a):'') : ''}</button>
       <button class="t e" data-f="spese" data-d="${d}">${tot ? esc((tot/100).toFixed(2).replace('.',',')) : ''}</button>`;
   }
-  h += `</div><div class="boxes"><div class="box"><h4>Obiettivi</h4>`;
+  h += `</div><div class="side"><div class="box"><h4>Obiettivi</h4>`;
   h += mo.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-ob="${i}">${o.done?'✓':''}</button><button class="tx" data-obt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
-  h += `<button class="add" id="addOb">+ obiettivo (penna nera)</button></div><div class="box"><h4>Spese</h4>${speseRecap(mo)}</div></div>`;
+  h += `<button class="add" id="addOb">+ obiettivo (penna nera)</button></div><div class="box"><h4>Spese</h4>${speseRecap(mo)}</div></div></div>`;
   $('#p1').innerHTML = h;
 }
 function speseRecap(mo){
@@ -319,7 +321,7 @@ function delta(cur, prev, fmt, goodDown){
   return `<span class="d ${cls}">${dv>0?'+':'−'}${fmt(Math.abs(dv))} vs mese scorso</span>`;
 }
 function renderP2(){
-  const k = mkey(S.y,S.m), pd = new Date(S.y, S.m-1, 1), st = monthStats(k) || {}, pv = monthStats(mkey(pd.getFullYear(),pd.getMonth())) || {};
+  const k = mkey(S.y,S.m), mo = month(), pd = new Date(S.y, S.m-1, 1), st = monthStats(k) || {}, pv = monthStats(mkey(pd.getFullYear(),pd.getMonth())) || {};
   const n = v => v==null ? '—' : v, f1 = v => (Math.round(v*10)/10).toString().replace('.',',');
   const cards = [
     ['Canne totali', n(st.canne), delta(st.canne,pv.canne,v=>v,true)],
@@ -334,7 +336,9 @@ function renderP2(){
   let h = `<h3>Statistiche</h3><div class="stats">`;
   h += cards.map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
   h += `<div class="st"><span>Flip (a mano)</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}<div class="flipbtns"><button id="flipM" aria-label="Meno">−</button><button id="flipP" aria-label="Più">+</button></div></div>`;
-  h += `</div>`;
+  h += `</div>
+    <div class="free"><div><h3>Song del mese</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button></div>
+    <div><h3>Pensiero del mese</h3><button class="line" id="pensiero">${esc(mo.pensiero||'')}</button></div></div>`;
   $('#p2').innerHTML = h;
 }
 
@@ -346,11 +350,9 @@ async function photo(key){
 }
 async function renderP3(){
   const N = daysIn(S.y,S.m), k = mkey(S.y,S.m), mo = month();
-  let h = `<h3>Foto del giorno</h3><div class="photos">`;
+  let h = `<h3>Foto</h3><div class="photos">`;
   for (let d=1; d<=N; d++) h += `<button class="ph" data-ph="${d}"><em>${d}</em>${mo.photos[d] ? `<img alt="" data-src="${k}-${pad(d)}">` : ''}</button>`;
-  h += `</div><h3 style="margin-top:14px">Foto del mese</h3><button class="big" id="bigPh">${mo.fotoMese ? `<img alt="" data-src="${k}-mese">` : 'tocca con la penna nera'}</button>
-    <div class="free"><div><h3>Song del mese</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button></div>
-    <div><h3>Pensiero del mese</h3><button class="line" id="pensiero">${esc(mo.pensiero||'')}</button></div></div>`;
+  h += `<button class="big" id="bigPh">${mo.fotoMese ? `<img alt="" data-src="${k}-mese">` : '<span>foto del mese</span>'}</button></div>`;
   $('#p3').innerHTML = h;
   for (const img of $('#p3').querySelectorAll('img[data-src]')){ const src = await photo(img.dataset.src); if (src) img.src = src; }
 }
@@ -441,14 +443,14 @@ function songSheet(title, cur, onOk){
   t.addEventListener('change', () => { const f = songs.find(s=>s.t.toLowerCase().trim()===t.value.toLowerCase().trim()); if (f){ t.value=f.t; if (!a.value) a.value=f.a||''; } });
   $('#cx').onclick = closeSheet;
   $('#okS').onclick = () => { const v = {t:t.value.trim(), a:a.value.trim()}; closeSheet(); onOk(v.t ? v : null); };
-  setTimeout(()=>t.focus(), 50);
+  setTimeout(()=>$('#sT')?.focus(), 50);
 }
 function textSheet(title, cur, onOk){
   openSheet(`<h3>${esc(title)}</h3><textarea id="tx">${esc(cur||'')}</textarea>
     <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okT">Conferma</button></div>`);
   $('#cx').onclick = closeSheet;
   $('#okT').onclick = () => { const v = $('#tx').value.trim(); closeSheet(); onOk(v); };
-  setTimeout(()=>$('#tx').focus(), 50);
+  setTimeout(()=>$('#tx')?.focus(), 50);
 }
 function readSheet(title, text){
   openSheet(`<h3>${esc(title)}</h3><p class="read">${esc(text)}</p><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`);
@@ -548,7 +550,7 @@ $('#fileImg').addEventListener('change', async () => {
 });
 window.addEventListener('focus', () => { setTimeout(()=>{ pickingFile = false; }, 1500); });
 
-$('#p3').addEventListener('click', async e => {
+async function onP23(e){
   const k = mkey(S.y,S.m), mo = month();
   const ph = e.target.closest('[data-ph]');
   if (ph){
@@ -592,7 +594,9 @@ $('#p3').addEventListener('click', async e => {
     if (mo.pensiero) return readSheet('Pensiero del mese', mo.pensiero);
     return needTool('Prendi la penna nera per scrivere');
   }
-});
+}
+$('#p2').addEventListener('click', onP23);
+$('#p3').addEventListener('click', onP23);
 function confirmDel(){ return window.confirm ? window.confirm('Cancellare la foto?') : true; }
 
 // ---------- Hoekédex ----------
@@ -652,7 +656,7 @@ function inputSheet(title, cur, ph, onOk, keepOpen){
     <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okI">Conferma</button></div>`);
   $('#cx').onclick = closeSheet;
   $('#okI').onclick = () => { const v = $('#inp').value.trim(); if (!keepOpen) closeSheet(); onOk(v); };
-  setTimeout(()=>$('#inp').focus(), 50);
+  setTimeout(()=>$('#inp')?.focus(), 50);
 }
 
 const tallySvg = n => {
@@ -791,7 +795,7 @@ function sognoSheet(date){
     if (orig && d!==orig) delete S.sogni.items[orig]; // data cambiata: sposto il sogno
     closeSheet(); saveSogni(); renderSogni();
   };
-  if (!S.sogni.items[date]) setTimeout(()=>$('#tx').focus(), 50);
+  if (!S.sogni.items[date]) setTimeout(()=>$('#tx')?.focus(), 50);
 }
 $('#sgPage').addEventListener('click', e => {
   const en = e.target.closest('[data-sg]');
@@ -811,12 +815,71 @@ $('#sgPage').addEventListener('click', e => {
 // ---------- mesi e pagine ----------
 $('#prevM').onclick = () => { if (--S.m < 0){ S.m=11; S.y--; } renderAll(); };
 $('#nextM').onclick = () => { if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
-const book = $('#book');
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) book.children[+b.dataset.p].scrollIntoView({behavior:'smooth', inline:'start', block:'nearest'}); });
-book.addEventListener('scroll', () => {
-  const i = Math.round(book.scrollLeft / book.clientWidth);
+// La doppia pagina è disegnata a grandezza fissa (SPREAD_W) e rimpicciolita per stare nello schermo.
+// Due dita: ingrandisci. Un dito: ti sposti. Quando non è ingrandita, scorri di lato per girare pagina.
+const SPREAD_W = 1000, ZMAX = 3;
+const book = $('#book'), sizer = $('#sizer'), spreads = $('#spreads');
+const Z = {s:1, fit:1, spread:0};
+function applyZoom(){
+  spreads.style.transform = `scale(${Z.s})`;
+  sizer.style.width = SPREAD_W*Z.s + 'px';
+  sizer.style.height = spreads.offsetHeight*Z.s + 'px';
+}
+function layoutZoom(reset){
+  if (S.view!=='month' || book.hidden) return;
+  const was = Z.fit;
+  Z.fit = Math.min(1.2, (book.clientWidth - 8) / SPREAD_W);
+  if (reset || Math.abs(Z.s - was) < 1e-3) Z.s = Z.fit; // se non era ingrandita resta "intera"
+  Z.s = Math.max(Z.fit, Math.min(ZMAX, Z.s));
+  applyZoom();
+}
+const zoomed = () => Z.s > Z.fit * 1.03;
+function showSpread(i, dir){
+  if (i<0 || i>1 || i===Z.spread) return;
+  Z.spread = i;
+  $('#sp0').hidden = i!==0; $('#sp1').hidden = i!==1;
   document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on', i===j));
+  book.scrollTo(0,0);
+  layoutZoom(true);
+  spreads.classList.remove('turnL','turnR'); void spreads.offsetWidth;
+  spreads.classList.add(dir>0 ? 'turnL' : 'turnR');
+}
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showSpread(+b.dataset.s, +b.dataset.s - Z.spread); });
+
+let pinch = null, swipe = null;
+const dist = (a,b) => Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY);
+book.addEventListener('touchstart', e => {
+  if (e.touches.length===2){
+    const [a,b] = e.touches, r = book.getBoundingClientRect();
+    const mx = (a.clientX+b.clientX)/2 - r.left, my = (a.clientY+b.clientY)/2 - r.top;
+    pinch = {d:dist(a,b), s:Z.s, cx:(book.scrollLeft+mx)/Z.s, cy:(book.scrollTop+my)/Z.s};
+    swipe = null;
+  } else if (e.touches.length===1 && !zoomed()){
+    swipe = {x:e.touches[0].clientX, y:e.touches[0].clientY};
+  }
 }, {passive:true});
+book.addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length!==2) return;
+  e.preventDefault();
+  const [a,b] = e.touches, r = book.getBoundingClientRect();
+  const mx = (a.clientX+b.clientX)/2 - r.left, my = (a.clientY+b.clientY)/2 - r.top;
+  Z.s = Math.max(Z.fit, Math.min(ZMAX, pinch.s * dist(a,b) / pinch.d));
+  applyZoom();
+  book.scrollLeft = pinch.cx*Z.s - mx; book.scrollTop = pinch.cy*Z.s - my;
+}, {passive:false});
+book.addEventListener('touchend', e => {
+  if (pinch && e.touches.length<2){ pinch = null; if (Z.s < Z.fit*1.05){ Z.s = Z.fit; applyZoom(); } return; }
+  if (swipe && e.changedTouches.length){
+    const t = e.changedTouches[0], dx = t.clientX-swipe.x, dy = t.clientY-swipe.y;
+    if (Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx)*0.6) showSpread(Z.spread + (dx<0 ? 1 : -1), dx<0 ? 1 : -1);
+  }
+  swipe = null;
+});
+// iPhone: niente zoom di sistema (lo gestiamo noi solo sul quaderno)
+document.addEventListener('gesturestart', e => e.preventDefault());
+window.addEventListener('resize', () => layoutZoom(true));
+window.addEventListener('orientationchange', () => setTimeout(()=>layoutZoom(true), 300));
+
 
 // ---------- menu: backup ----------
 function ago(ts){ if (!ts) return 'mai'; const d = Math.floor((Date.now()-ts)/86400000); return d===0 ? 'oggi' : d===1 ? 'ieri' : `${d} giorni fa`; }

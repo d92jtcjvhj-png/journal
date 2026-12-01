@@ -40,17 +40,18 @@
   </header>
 
   <nav class="tabs" id="tabs">
-    <button data-p="0" class="on">Griglia</button>
-    <button data-p="1">Momenti</button>
-    <button data-p="2">Statistiche</button>
-    <button data-p="3">Foto</button>
+    <button data-s="0" class="on">Griglia · Momenti</button>
+    <button data-s="1">Statistiche · Foto</button>
   </nav>
 
-  <main class="book" id="book">
-    <div class="page" id="p0"></div>
-    <div class="page" id="p1"></div>
-    <div class="page" id="p2"></div>
-    <div class="page" id="p3"></div>
+  <!-- Quaderno mensile: due doppie pagine, si vede il quaderno aperto intero e si ingrandisce con due dita -->
+  <main class="zoom" id="book">
+    <div class="sizer" id="sizer">
+      <div class="spreads" id="spreads">
+        <div class="spread" id="sp0"><div class="page" id="p0"></div><div class="page" id="p1"></div></div>
+        <div class="spread" id="sp1" hidden><div class="page" id="p2"></div><div class="page" id="p3"></div></div>
+      </div>
+    </div>
   </main>
 
   <!-- Hoekédex: una scheda per pagina -->

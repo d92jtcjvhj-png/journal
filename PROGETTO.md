@@ -51,7 +51,9 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 
 ## Quaderno mensile
 
-Due doppie pagine.
+Due doppie pagine. Si apre sulla doppia pagina 1 (quaderno aperto, sinistra + destra insieme) e si sfoglia per la doppia pagina 2.
+- iPhone in verticale: si vede la doppia pagina intera, si ingrandisce con due dita. Si può girare l'iPhone in orizzontale per vederla più grande.
+- Disposizione dallo sketch di Nicolò: pag. 1 griglia a caselle + subito dopo i 3 grafici; pag. 2 momenti · song · € del giorno (stessa riga del giorno), in alto a destra obiettivi e sotto spese per categoria; pag. 3 statistiche + song del mese + pensiero del mese; pag. 4 foto dei giorni + foto del mese (grande, in basso a destra).
 
 ### Doppia pagina 1 — sinistra: griglia + grafici
 - Colonna dei giorni 1–31 dall'alto in basso.
@@ -78,7 +80,7 @@ Due doppie pagine.
 ### Doppia pagina 2 — destra: foto
 - Una foto per giorno (massimo 1) con il numero del giorno. Solo foto, niente video.
 - Foto del mese in grande: scelta tra quelle dei giorni oppure caricata nuova.
-- Spazio libero sotto: song del mese (titolo + artista, con suggerimenti) e pensiero del mese (testo libero).
+- Song del mese e pensiero del mese: spostati sotto le statistiche (pagina 3).
 
 ## Quaderno annuale (fase 3)
 
@@ -131,3 +133,9 @@ Ogni fase si prova sull'iPhone prima di passare alla successiva.
 - Il giorno del mensile con Sex = Sì tiene `hoek: <id scheda>`. Le volte della scheda si contano da questi giorni (non c'è un contatore a parte): se cancelli il Sì o lo metti rosso, la scheda scende di 1.
 - Numero della scheda (N° 001…) = ordine per data di ingresso.
 - Cancellare una scheda: gomma sul nome (chiede conferma). I Sì nel mensile restano, scollegati.
+
+## Note tecniche (doppia pagina)
+
+- La doppia pagina è disegnata larga 1000 px (`SPREAD_W` in `app.js`) e rimpicciolita con `transform: scale` per stare nello schermo. Zoom con due dita gestito a mano (lo zoom di sistema di Safari è bloccato).
+- Quando non è ingrandita, un colpo di dito di lato gira la doppia pagina; da ingrandita il dito sposta la vista.
+- In orizzontale le penne vanno in colonna a destra.
