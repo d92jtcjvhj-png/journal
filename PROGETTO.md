@@ -13,8 +13,9 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 | 1 | Mensile completo funzionale | ✅ fatta, provata su iPhone |
 | 2 | Hoekédex e quaderno dei sogni | ✅ fatta, provata su iPhone |
 | — | Ristrutturazione mensile a doppia pagina (sketch di Nicolò) + nomi in inglese | ✅ fatta, provata su iPhone |
-| 3 | Quaderno annuale | ✅ fatta, layout approvato (da provare su iPhone) |
-| 4 | Stile realistico | da fare |
+| 3 | Quaderno annuale | ✅ fatta, provata su iPhone |
+| — | Ritocchi mensile: pagina 3 come l'annuale, titoli del mese, riquadri in alto in pagina 2, testi sempre interi | ✅ fatti |
+| 4 | Stile realistico | 🟡 in corso: 5 bozze provabili dal menu "🎨 Style" |
 | 5 | Scrivania e animazioni | da fare |
 | 6 | Sicurezza ed extra | da fare |
 
@@ -40,6 +41,14 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Tutto il testo dentro i quaderni è scritto a mano (anche etichette piccole, intestazioni e scale dei grafici).
 - Lingua: tutta l'app è in inglese (quaderni, Hoekédex, quaderno dei sogni, menu, avvisi, pulsanti, PIN, nomi dei mesi). Anche le categorie di spesa: Tobacco, Hash (= fumo/canne), Bar, Restaurant (i vecchi nomi italiani vengono convertiti da soli all'apertura). Le risposte a Nicolò in chat restano in italiano.
 - Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni ("Dream journal") e quaderno annuale ("Yearly notebook") si aprono dal menu ⋯.
+
+## Menu ⋯
+
+- 💾 Back up (save it to Google Drive) · ↩︎ Restore from a backup · 🔒 Lock now
+- 📕 Hoekédex · 🌙 Dream journal · 📘 Yearly notebook
+- 🎨 Style (scelta dello stile dei quaderni, fase 4)
+- ＋ Add monthly objective (aggiunge un obiettivo al mese che stai guardando)
+- Sotto: data dell'ultimo backup.
 
 ## Come si inseriscono i dati
 
@@ -104,7 +113,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ## Quaderno annuale (fase 3)
 
-Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente voci Sì/No da compilare. Si apre dal menu ⋯ ("Quaderno annuale"), titolo "Year 2026", frecce in alto per cambiare anno.
+Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente voci Sì/No da compilare. Si apre dal menu ⋯ ("Yearly notebook"), titolo "Year 2026", frecce in alto per cambiare anno.
 
 ### Pagina sinistra
 - Mood tracker: 12 righe (mesi), caselle dei giorni da sinistra a destra, senza numeri, colorate col mood.
@@ -115,7 +124,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 
 ### Pagina destra
 - In alto a sinistra: Thoughts of the month, 1 colonna da 12 (mese + inizio del testo; tocchi e leggi tutto). Si scrivono nel mensile.
-- In alto a destra: Yearly Objectives (lista libera con spunta) + riepilogo dei Monthly Objectives completati in ogni mese (es. "Mar 4/6"); sotto il riquadro Thought of the year (pensiero dell'anno, scritto con la penna nera).
+- In alto a destra: Yearly Objectives (lista libera con spunta; qui c'è ancora il pulsante "+ objective") + riepilogo dei Monthly Objectives completati in ogni mese (es. "Mar 4/6"); sotto il riquadro Thought of the year (pensiero dell'anno, scritto con la penna nera).
 - Sotto, su tutta la larghezza, Expenses of the year: a sinistra totale per categoria + totale speso; a destra i 3 mesi più cari (Most expensive months) e i 3 più economici (Cheapest months). Contano solo i mesi in cui c'è almeno una spesa.
 - In fondo: Pics of the month (le 12 foto del mese) + Pic of the year (scelta tra le 12 oppure caricata nuova).
 
@@ -137,13 +146,21 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 
 ## Stile (fase 4)
 
-- Stato: 5 bozze di stile, scelta dal menu ⋯ → "🎨 Style" (Classic = stile di adesso, 1 Minimal ink, 2 Elegant lettering, 3 Pastel, 4 Vintage fountain pen, 5 Marker pop). Nicolò le prova per qualche giorno sull'iPhone, poi si decide lo stile definitivo (o si costruisce pezzo per pezzo: carta, inchiostro, colori, ecc.). La scelta è salvata nelle impostazioni cifrate (`settings.theme`) e vale per tutti i quaderni; nel codice ogni stile è una classe `th-1`…`th-5` su `<body>`.
-
+Direzione decisa da Nicolò:
 - Realistico. Interno: carta vera, tutto scritto a mano, molto artistico.
 - Riferimenti: post Instagram di bullet journal (priyanshuforreal, kuoyin_, thepageofprogress, dominic.hartt).
 - Carta a quadretti in mensile e annuale.
 - Penne: scrittura nera, verde = Sì, rosso = No. Caselle della griglia piene, colorate verde o rosso.
 - Hoekédex e quaderno dei sogni: stessa struttura (rigidi con elastico, carta vera, scritto a mano), copertina di un altro colore (colore da decidere).
+
+Stato: 5 bozze + lo stile di adesso, si scelgono dal menu ⋯ → "🎨 Style". Nicolò le prova per qualche giorno sull'iPhone, poi si decide lo stile definitivo; se nessuna convince si costruisce insieme pezzo per pezzo (carta, inchiostro, scrittura, colori delle caselle, riquadri, titoli…).
+- Classic: lo stile di adesso (carta crema, scrittura Caveat).
+- 1 · Minimal ink: carta bianca, pennarello nero fine, titoli alti e stretti in maiuscolo, colori smorzati, caselle con bordo nero, riquadri squadrati.
+- 2 · Elegant lettering: carta avorio, titoli in corsivo calligrafico (non tutto maiuscolo), colori profondi, riquadri chiusi solo da una riga sopra e sotto.
+- 3 · Pastel: carta bianca morbida, colori tenui, caselle arrotondate, nastro adesivo a righe pastello sui titoli, riquadri con angoli tondi.
+- 4 · Vintage fountain pen: carta crema invecchiata con bordi scuri, inchiostro marrone-nero, caselle ad acquerello, riquadri storti fatti a mano, titoli sottolineati a onda.
+- 5 · Marker pop: carta bianca con quadretti azzurri, titoli a pennarello grosso con evidenziatore, caselle a tratteggio, nastro adesivo azzurro sui titoli.
+- Lo stile vale per tutti i quaderni (mensile, annuale, Hoekédex, sogni). Menu, finestre e penne non cambiano: cambieranno con la scrivania (fase 5).
 
 ## Scrivania e animazioni (fase 5)
 
@@ -177,17 +194,23 @@ Ogni fase si prova sull'iPhone prima di passare alla successiva.
 - Safari: niente Promise/await dentro le transazioni IndexedDB (le chiude prima di Chrome). Usare gli onsuccess come in `tx()` in `app.js`.
 - Record:
   - `meta`: salt, verifica PIN, data ultimo backup (non cifrato).
-  - `settings`: categorie di spesa.
+  - `settings`: categorie di spesa, stile scelto (`theme`: '' = Classic, `th-1`…`th-5`).
   - `m:AAAA-MM`: dati del mese (giorni, obiettivi, flip, song del mese, pensiero = Thought of the month).
   - `y:AAAA`: dati propri dell'anno (`obiettivi`, `pensiero` = Thought of the year, `fotoAnno`).
   - `h`: Hoekédex `{cards:[…]}`. `s`: sogni `{items:{'AAAA-MM-GG': testo}}`.
   - Foto (ognuna un record cifrato): `p:AAAA-MM-GG` (giorno), `p:AAAA-MM-mese` (mese), `p:AAAA-anno` (anno), `p:h:<id scheda>:media|grande|<id foto piccola>` (Hoekédex).
 - Le chiavi interne dei dati restano in italiano anche se le scritte sono in inglese (es. `procrast`, `doccia`, `azzardo`, `sonno`, `peso`): non rinominarle, altrimenti si perdono i dati già inseriti.
 - Backup: file `.json` con tutti i record cifrati; si ripristina solo con lo stesso PIN.
+- Salvataggio: ogni modifica si salva da sola dopo 250 ms; se l'app va in background, si chiude o si blocca, quello che è in attesa si salva subito (`flushSaves()`).
 
 ### Doppia pagina e zoom
 - Mensile (`#sp0`, `#sp1`) e annuale (`#sp2`) stanno nello stesso contenitore con lo zoom. Larghezza fissa: 1200 px il mensile (600 per foglio), 1400 px l'annuale (700 per foglio) (`spreadW()` in `app.js`), rimpicciolita con `transform: scale` per stare nello schermo.
 - Zoom con due dita gestito a mano (lo zoom di sistema di Safari è bloccato). Il colpo di dito di lato gira pagina solo nel mensile e solo quando non è ingrandito.
+
+### Stili e testi
+- Font scritti a mano tramite variabili CSS: `--ht` (titoli) e `--hb` (tutto il resto); ogni stile le cambia. I font arrivano da Google Fonts.
+- Ogni stile è una classe `th-1`…`th-5` su `<body>` (in `style.css`, sezione "FASE 4"); il colore delle caselle piene è in `--cc`.
+- Testi sempre interi nelle righe dei giorni: `fitP1()` misura il testo dentro `<span class="ft">` (Safari misura male il testo direttamente nei pulsanti) e rifà la misura quando un font finisce di caricarsi.
 
 ### Collegamenti tra quaderni
 - Il giorno del mensile con Sex = Sì tiene `hoek: <id scheda>`. Le volte della scheda si contano da questi giorni (non c'è un contatore a parte): se cancelli il Sì o lo metti rosso, la scheda scende di 1.
