@@ -186,6 +186,18 @@ In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (
 
 Ogni fase si prova sull'iPhone prima di passare alla successiva.
 
+## Controlli prima di ogni pubblicazione su `main`
+
+Regole decise da Nicolò che non devono mai rompersi. Ricontrollarle tutte (meglio con dati lunghi) prima di ogni push su `main`:
+1. Monthly Objectives, Monthly Expenses, Thought of the month: se il contenuto è tanto la scrittura si rimpicciolisce e si vede tutto. Mai scorrevole, mai tagliato.
+2. Moments to remember: sempre interi nella riga del loro giorno (più piccoli, al limite su due righe). Mai "…".
+3. Song of the day: sempre intera (prima più piccola, poi iniziali dell'artista, poi due righe). Mai "…".
+4. Titoli delle colonne (Moments to remember · Song of the day · €) su una riga, con spazio tra Moments e Song.
+5. Il mensile è sempre alto come un mese da 31 giorni, anche a febbraio; le righe dei giorni di pagina 1 e pagina 2 sono allineate.
+6. Funziona con tutti gli stili del menu "🎨 Style" (font diversi = misure diverse).
+7. Le misure vanno verificate anche quando i font arrivano in ritardo (prima apertura su iPhone): Safari si comporta diversamente da Chrome.
+8. Aumentare `VERSION` in `sw.js`.
+
 ## Note tecniche
 
 ### File e pubblicazione
@@ -214,7 +226,7 @@ Ogni fase si prova sull'iPhone prima di passare alla successiva.
 ### Stili e testi
 - Font scritti a mano tramite variabili CSS: `--ht` (titoli) e `--hb` (tutto il resto); ogni stile le cambia. I font arrivano da Google Fonts.
 - Ogni stile è una classe `th-1`…`th-5` su `<body>` (in `style.css`, sezione "FASE 4"); il colore delle caselle piene è in `--cc`.
-- Testi sempre interi nelle righe dei giorni: `fitP1()` misura il testo dentro `<span class="ft">` (Safari misura male il testo direttamente nei pulsanti) e rifà la misura quando un font finisce di caricarsi.
+- Testi sempre interi: `fitP1()` (righe dei giorni) e `fitBoxes()` (riquadri in alto) misurano con le posizioni reali sullo schermo (`getBoundingClientRect` diviso lo zoom) contro misure fisse (altezza riga `--row`, bordo del riquadro). Non usare `scrollHeight`/`offsetWidth` dei pulsanti: su Safari sbagliano. Si rimisura quando i font sono pronti e comunque dopo 0,4 / 1,5 / 3,5 secondi da ogni aggiornamento (`refitSoon()`), perché Safari non sempre avvisa quando un font è caricato.
 
 ### Collegamenti tra quaderni
 - Il giorno del mensile con Sex = Sì tiene `hoek: <id scheda>`. Le volte della scheda si contano da questi giorni (non c'è un contatore a parte): se cancelli il Sì o lo metti rosso, la scheda scende di 1.

@@ -258,7 +258,7 @@ function renderAll(){
   if (S.view==='sogni') return renderSogni();
   if (S.view==='year'){ renderYear(); return layoutZoom(); }
   renderP0(); renderP1(); renderP2(); renderP3();
-  fitP1();
+  fitP1(); refitSoon();
   layoutZoom();
 }
 function setView(v, render=true){
@@ -440,14 +440,20 @@ async function renderP3(){
 function initials(a){
   return a.split(/[\s\-&]+/).filter(Boolean).map(w => (w.match(/[A-Z]/g)?.length > 1 ? w.match(/[A-Z]/g).join('') : w[0].toUpperCase())).join('');
 }
-// Si misura il testo dentro <span class="ft"> (Safari misura male il testo direttamente nei pulsanti).
+// Misure fatte con le posizioni reali sullo schermo (getBoundingClientRect), divise per lo zoom del quaderno,
+// e confrontate con misure fisse (riga = --row, riquadro = il suo bordo): così Safari e Chrome danno lo stesso risultato.
+// Il testo sta dentro <span class="ft"> (Safari misura male il testo direttamente nei pulsanti).
+const ROW = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--row')) || 24;
+const zoomOf = el => { const r = el.getBoundingClientRect().width; return (r && el.offsetWidth) ? r / el.offsetWidth : 1; };
 function fitP1(){
   if ($('#sp0').hidden || $('#book').hidden) return;
   fitBoxes();
+  const rowH = ROW() - 1; // la riga ha un bordo sotto di 1px
   const fits = el => {
-    const sp = el.firstElementChild, cs = getComputedStyle(el);
-    const w = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    return sp.offsetWidth <= w + 0.5 && sp.offsetHeight <= el.clientHeight + 0.5;
+    const z = zoomOf(el), cs = getComputedStyle(el);
+    const cell = el.getBoundingClientRect(), t = el.firstElementChild.getBoundingClientRect();
+    const w = cell.width / z - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    return t.width / z <= w + 0.5 && t.height / z <= rowH + 0.5;
   };
   const sized = (el, two, sizes) => { el.classList.toggle('two', two); for (const z of sizes){ el.style.fontSize = z+'px'; if (fits(el)) return true; } return false; };
   for (const el of $('#p1').querySelectorAll('.t.fit')){
@@ -470,16 +476,28 @@ function fitP1(){
 }
 // riquadri in alto della pagina 2: se il contenuto non ci sta, la scrittura si rimpicciolisce (mai scorrevole)
 function fitBoxes(){
-  const fits = el => el.tagName==='BUTTON' ? el.firstElementChild.offsetHeight <= el.clientHeight + 0.5 : el.scrollHeight <= el.clientHeight + 1;
+  // il contenuto deve finire prima del bordo inferiore del riquadro (non ci si fida di scrollHeight: Safari a volte allunga il contenitore)
+  const fits = el => {
+    const box = el.closest('.box'), z = zoomOf(box), bottom = box.getBoundingClientRect().bottom - 4 * z;
+    const kids = el.tagName==='BUTTON' ? [el.firstElementChild] : [...el.children];
+    return kids.every(k => k.getBoundingClientRect().bottom <= bottom + 0.5);
+  };
   for (const el of $('#p1').querySelectorAll('.p1boxes .bx')){
     el.style.removeProperty('--bxf');
     if (fits(el)) continue;
     for (const z of [15,14,13,12,11,10,9,8]){ el.style.setProperty('--bxf', z+'px'); if (fits(el)) break; }
   }
 }
-// quando un font finisce di caricarsi le misure cambiano: rifai
+// Le misure cambiano quando arriva il font vero: rifai quando i font sono pronti e, per sicurezza
+// (Safari non sempre avvisa), anche dopo un attimo da ogni aggiornamento della pagina.
 document.fonts?.addEventListener?.('loadingdone', () => fitP1());
 document.fonts?.ready.then(() => fitP1());
+let refitT = [];
+function refitSoon(){
+  refitT.forEach(clearTimeout);
+  refitT = [400, 1500, 3500].map(ms => setTimeout(fitP1, ms));
+  if (document.fonts?.status === 'loading') document.fonts.ready.then(() => fitP1());
+}
 
 // ---------- interazioni pagina 1 (griglia) ----------
 $('#p0').addEventListener('click', e => {
@@ -1153,7 +1171,7 @@ function showSpread(i, dir){
   if (S.view!=='month' || i<0 || i>1 || i===Z.spread) return;
   Z.spread = i;
   $('#sp0').hidden = i!==0; $('#sp1').hidden = i!==1;
-  if (i===0) fitP1();
+  if (i===0){ fitP1(); refitSoon(); }
   document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on', i===j));
   book.scrollTo(0,0);
   layoutZoom(true);
