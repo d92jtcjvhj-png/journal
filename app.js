@@ -262,7 +262,7 @@ function cellClass(c, dd){
   if (c.k==='screen3') return dd?.screen==null ? '' : (dd.screen < 180 ? 'y' : 'n');
   const v = dd?.yn?.[c.k]; return v===true ? 'y' : v===false ? 'n' : '';
 }
-const pageTitle = big => `<div class="ptitle ${big ? 'lg' : ''}">${MESI[S.m].toUpperCase()} ${S.y}</div>`;
+const pageTitle = big => `<div class="ptitle ${big ? 'lg' : ''}">${MESI[S.m]} ${S.y}</div>`; // maiuscolo via CSS (uno stile può scriverlo in corsivo normale)
 function renderP0(){
   const N = daysIn(S.y,S.m), mo = month();
   const cols = `24px repeat(${COLS.length}, var(--cell))`;

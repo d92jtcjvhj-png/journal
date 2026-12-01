@@ -56,7 +56,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - iPhone in verticale: doppia pagina intera rimpicciolita, si ingrandisce con due dita; da ingrandita il dito sposta la vista.
 - Si può girare l'iPhone in orizzontale per vederla più grande (le penne vanno in colonna a destra).
 - Larghezza dei fogli: mensile 600 per foglio (doppia pagina 1200), annuale 700 per foglio (doppia pagina 1400).
-- Il mensile ha sempre la stessa dimensione, alto come un mese da 31 giorni (~1036 px): nei mesi più corti resta vuoto sotto. Tutte e due le doppie pagine del mensile hanno la stessa altezza.
+- Il mensile ha sempre la stessa dimensione, alto come un mese da 31 giorni (1062 px): nei mesi più corti resta vuoto sotto. Tutte e due le doppie pagine del mensile hanno la stessa altezza.
 - Mensile: si apre sulla doppia pagina 1; colpo di dito di lato (o i pulsanti in alto "Grid · Moments" / "Stats · Pics") per la doppia pagina 2.
 
 ## Quaderno mensile

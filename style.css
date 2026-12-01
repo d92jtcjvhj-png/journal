@@ -324,55 +324,10 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .songrow h3{margin:0;white-space:nowrap}
 .songrow .line{flex:1;min-height:30px}
 
-/* ================= FASE 4: prove di stile (A, B, C) ================= */
+/* fase 4: colore di ogni casella piena in --cc (lo usano gli stili) */
 .c.y{--cc:var(--g)} .c.n{--cc:var(--r)} .c.m1{--cc:var(--m1)} .c.m2{--cc:var(--m2)} .c.m3{--cc:var(--m3)} .c.m4{--cc:var(--m4)} .c.m5{--cc:var(--m5)}
 .ymood i.m1{--cc:var(--m1)} .ymood i.m2{--cc:var(--m2)} .ymood i.m3{--cc:var(--m3)} .ymood i.m4{--cc:var(--m4)} .ymood i.m5{--cc:var(--m5)}
 .yg-d u{--cc:var(--g)}
-
-/* ---- A: bullet journal pulito ---- */
-.th-a{--paper:#fbfaf6;--grid:rgba(60,70,95,.10);--ink:#1b1c21;--ink2:#5d5f66;--g:#4f9a5c;--r:#cf5448;
-  --m1:#cf5448;--m2:#e48c45;--m3:#e8c447;--m4:#93c477;--m5:#3f8a4b;--ht:'Patrick Hand SC',cursive;--hb:'Patrick Hand',cursive}
-.th-a .page{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.3%20%200%200%200%200%200.25%20%200%200%200%200%200.15%20%200%200%200%20.06%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:220px 220px,14px 14px,14px 14px}
-.th-a .c:is(.y,.n,.m1,.m2,.m3,.m4,.m5),.th-a .ymood i:is(.m1,.m2,.m3,.m4,.m5),.th-a .yg-d u{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%271.2%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.22%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),var(--cc);background-size:60px 60px,auto;border-color:color-mix(in srgb,var(--cc) 70%,#000);border-radius:3px 2px 4px 2px}
-.th-a .box,.th-a .st,.th-a .yg-d,.th-a .hk-box{background:transparent;border-width:1.5px;border-radius:3px}
-.th-a .page h3,.th-a .box h4{text-decoration:none;border-bottom:1.5px solid var(--ink);display:inline-block;letter-spacing:.04em}
-.th-a .ptitle.lg{letter-spacing:.08em;font-size:52px}
-.th-a .st span,.th-a .yg-d span,.th-a .hk-box span,.th-a .hk-lbl{font-size:15px}
-
-/* ---- B: quaderno vintage ---- */
-.th-b{--paper:#f0e3c6;--grid:rgba(115,80,40,.17);--ink:#2b2016;--ink2:#6b5a45;--g:#5f9455;--r:#c0533f;
-  --m1:#c0533f;--m2:#d98a3d;--m3:#d9b44a;--m4:#9cbd6c;--m5:#4e7f45;--ht:'Covered By Your Grace',cursive;--hb:'Nanum Pen Script',cursive}
-.th-b .page{font-size-adjust:.5;background-image:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(110,70,25,.20)),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.7%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.35%20%200%200%200%200%200.25%20%200%200%200%200%200.1%20%200%200%200%20.16%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),
-  linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 100%,220px 220px,13px 13px,13px 13px}
-.th-b .c:is(.y,.n,.m1,.m2,.m3,.m4,.m5),.th-b .ymood i:is(.m1,.m2,.m3,.m4,.m5),.th-b .yg-d u{border-color:transparent;border-radius:38% 30% 42% 34%/34% 42% 30% 38%;
-  background:radial-gradient(ellipse at 38% 32%,color-mix(in srgb,var(--cc) 40%,#fff6e0) 0,var(--cc) 62%,color-mix(in srgb,var(--cc) 75%,#2b2016) 100%);opacity:.92}
-.th-b .box,.th-b .st,.th-b .yg-d,.th-b .hk-box{position:relative;border-color:transparent;background:transparent}
-.th-b .box::after,.th-b .st::after,.th-b .yg-d::after,.th-b .hk-box::after{content:"";position:absolute;inset:-1px;border:2px solid var(--ink);border-radius:6px 3px 7px 4px;
-  filter:url(#rough);pointer-events:none;opacity:.85}
-.th-b .page h3,.th-b .box h4{text-decoration:underline 1.5px wavy;text-underline-offset:4px}
-.th-b .ptitle.lg{font-size:58px}
-
-/* ---- C: artistico a pennarelli ---- */
-.th-c{--paper:#fffefa;--grid:rgba(70,140,205,.15);--ink:#141414;--ink2:#555;--g:#3fae5b;--r:#ea4a3f;
-  --m1:#ea4a3f;--m2:#f5953b;--m3:#f7cf3c;--m4:#9fd46a;--m5:#2f9a4e;--ht:'Permanent Marker',cursive;--hb:'Kalam',cursive}
-.th-c .page{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.3%20%200%200%200%200%200.25%20%200%200%200%200%200.15%20%200%200%200%20.04%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
-  background-size:220px 220px,14px 14px,14px 14px}
-.th-c .c:is(.y,.n,.m1,.m2,.m3,.m4,.m5),.th-c .ymood i:is(.m1,.m2,.m3,.m4,.m5),.th-c .yg-d u{border-color:transparent;border-radius:2px;
-  background:repeating-linear-gradient(-58deg,var(--cc) 0 3.2px,color-mix(in srgb,var(--cc) 62%,#fff) 3.2px 4.6px);box-shadow:0 0 0 1px color-mix(in srgb,var(--cc) 85%,#fff)}
-.th-c .page h3{position:relative;z-index:0;display:inline-block;text-decoration:none;padding:0 8px;font-size:24px}
-.th-c .page h3::before{content:"";position:absolute;z-index:-1;inset:7px -2px 1px;background:rgba(255,196,70,.55);transform:rotate(-1.6deg);border-radius:2px}
-.th-c .box h4{position:relative;z-index:0;display:inline-block;text-decoration:none;padding:0 6px;font-size:19px}
-.th-c .box h4::before{content:"";position:absolute;z-index:-1;inset:6px -2px 0;background:rgba(120,200,230,.5);transform:rotate(1.2deg)}
-.th-c .box{position:relative;border-width:2px;border-radius:6px;background:rgba(255,255,255,.6)}
-.th-c .box::after{content:"";position:absolute;top:-9px;left:50%;width:54px;height:16px;margin-left:-27px;background:rgba(240,140,170,.45);transform:rotate(-3deg)}
-.th-c .st,.th-c .yg-d,.th-c .hk-box{border-width:2px;border-radius:6px}
-.th-c .ptitle.lg{font-size:50px;position:relative;z-index:0}
-.th-c .ptitle.lg::after{content:"";position:absolute;z-index:-1;left:0;right:30%;bottom:8px;height:16px;background:rgba(255,196,70,.6);transform:rotate(-1deg)}
-.th-c .st span,.th-c .yg-d span,.th-c .hk-box span,.th-c .hk-lbl{font-size:14px}
-.th-c .ymo,.th-c .nx,.th-c .sp,.th-c .wrap,.th-c .rank{font-size:16px}
-.th-b .st span,.th-b .yg-d span,.th-b .hk-box span,.th-b .hk-lbl{font-size:19px}
-.th-b .gscale,.th-b .dim{font-size:17px}
 
 /* testo lungo nella riga del giorno: su due righe, più piccolo */
 .tbl2 .t.fit{text-overflow:clip}
@@ -386,10 +341,6 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .tbl2 .h{white-space:nowrap;font-size:17px;overflow:visible}
 /* più spazio tra Moments to remember e Song of the day */
 .tbl2 .h:nth-child(3),.tbl2 .t[data-f="song"]{padding-left:14px}
-/* stili: intestazioni e importi più stretti con i font larghi */
-.th-c .tbl2 .h{font-size:15px}
-.th-c .tbl2 .t.e{font-size:14px}
-.th-a .tbl2 .t.e{font-size:16px}
 
 /* ---- pagina 2: riquadri in alto, tabella dei giorni a tutta larghezza ----
    --ptop = fascia del titolo grande in pagina 1; in pagina 2 la fascia in alto è più alta
@@ -410,3 +361,84 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .p1boxes .sp{font-size:17px}
 /* titolo grande della pagina 1 in cima alla pagina */
 #p0 .ptitle{align-items:flex-start;padding-top:6px}
+
+/* ================= FASE 4: 5 bozze di stile (classe su <body>: th-1 … th-5) ================= */
+.ptitle{text-transform:uppercase}
+
+/* ---- 1. Inchiostro minimal ---- */
+.th-1{--paper:#fdfcf9;--grid:rgba(0,0,0,.075);--ink:#111;--ink2:#6a6a6a;--g:#6a9b6e;--r:#c8584c;
+  --m1:#c8584c;--m2:#df9655;--m3:#e6c45b;--m4:#9cc285;--m5:#5b8f60;--ht:'Amatic SC',cursive;--hb:'Patrick Hand',cursive}
+.th-1 .page{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.3%20%200%200%200%200%200.25%20%200%200%200%200%200.15%20%200%200%200%20.04%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:220px 220px,14px 14px,14px 14px}
+.th-1 .c:is(.y,.n,.m1,.m2,.m3,.m4,.m5),.th-1 .ymood i:is(.m1,.m2,.m3,.m4,.m5),.th-1 .yg-d u{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2760%27%20height%3D%2760%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%271.1%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.25%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),var(--cc);background-size:60px 60px,auto;border:1.2px solid #111;border-radius:1px}
+.th-1 .box,.th-1 .st,.th-1 .yg-d,.th-1 .hk-box{background:transparent;border:1.2px solid #111;border-radius:0}
+.th-1 .page h3{font-weight:700;font-size:32px;letter-spacing:.06em;text-decoration:none;border-bottom:2px solid #111;display:inline-block;line-height:1}
+.th-1 .box h4{font-weight:700;font-size:25px;letter-spacing:.05em;text-decoration:none}
+.th-1 .ptitle{font-weight:700;letter-spacing:.08em;font-size:34px}
+.th-1 .ptitle.lg{font-size:76px;color:#111}
+.th-1 .tbl2 .h{font-family:var(--ht);font-weight:700;font-size:21px;letter-spacing:.04em}
+
+/* ---- 2. Lettering elegante ---- */
+.th-2{--paper:#f8f3e8;--grid:rgba(90,70,40,.085);--ink:#1a1a1a;--ink2:#6e6658;--g:#4d7c5a;--r:#a94438;
+  --m1:#a94438;--m2:#c97a3c;--m3:#d4ae48;--m4:#8aac6e;--m5:#3f6b4b;--ht:'Kaushan Script',cursive;--hb:'Shadows Into Light Two',cursive}
+.th-2 .page{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.8%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.35%20%200%200%200%200%200.28%20%200%200%200%200%200.18%20%200%200%200%20.07%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:220px 220px,15px 15px,15px 15px}
+.th-2 .c:is(.y,.n,.m1,.m2,.m3,.m4,.m5),.th-2 .ymood i:is(.m1,.m2,.m3,.m4,.m5),.th-2 .yg-d u{background:linear-gradient(135deg,rgba(255,255,255,.22),transparent 55%),var(--cc);border:none;border-radius:2px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.th-2 .box,.th-2 .st,.th-2 .yg-d,.th-2 .hk-box{background:transparent;border:none;border-top:1.2px solid var(--ink);border-bottom:1.2px solid var(--ink);border-radius:0}
+.th-2 .page h3{font-size:30px;text-decoration:none;font-weight:400}
+.th-2 .box h4{font-size:22px;text-decoration:none;font-weight:400}
+.th-2 .ptitle{text-transform:none;font-weight:400;font-size:30px}
+.th-2 .ptitle.lg{font-size:64px}
+.th-2 .tbl2 .h{font-family:var(--ht);font-weight:400;font-size:17px}
+
+/* ---- 3. Pastello ---- */
+.th-3{--paper:#fffdf9;--grid:rgba(160,135,125,.13);--ink:#3b3a40;--ink2:#8a8590;--g:#86c195;--r:#ee9c93;
+  --m1:#ee9c93;--m2:#f5bf95;--m3:#f4dc8f;--m4:#bfe0ad;--m5:#86c195;--ht:'Gaegu',cursive;--hb:'Gaegu',cursive}
+.th-3 .page{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.3%20%200%200%200%200%200.25%20%200%200%200%200%200.15%20%200%200%200%20.03%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:220px 220px,13px 13px,13px 13px}
+.th-3 .c:is(.y,.n,.m1,.m2,.m3,.m4,.m5),.th-3 .ymood i:is(.m1,.m2,.m3,.m4,.m5),.th-3 .yg-d u{background:linear-gradient(160deg,rgba(255,255,255,.45),transparent 50%),var(--cc);border:none;border-radius:6px}
+.th-3 .c{border-radius:6px;border-color:rgba(59,58,64,.35)}
+.th-3 .box,.th-3 .st,.th-3 .yg-d,.th-3 .hk-box{background:rgba(255,255,255,.75);border:1.5px solid rgba(59,58,64,.55);border-radius:12px}
+.th-3 .page h3,.th-3 .box h4{position:relative;z-index:0;display:inline-block;text-decoration:none;font-weight:700;padding:0 8px}
+.th-3 .page h3{font-size:28px}
+.th-3 .box h4{font-size:22px}
+.th-3 .page h3::before{content:"";position:absolute;z-index:-1;inset:8px -4px 0;transform:rotate(-1.5deg);
+  background:repeating-linear-gradient(45deg,rgba(246,182,196,.75) 0 6px,rgba(252,214,224,.75) 6px 12px)}
+.th-3 .box h4::before{content:"";position:absolute;z-index:-1;inset:7px -3px 0;transform:rotate(1deg);
+  background:repeating-linear-gradient(-45deg,rgba(168,218,200,.75) 0 6px,rgba(205,236,224,.75) 6px 12px)}
+.th-3 .ptitle{font-weight:700;font-size:32px}
+.th-3 .ptitle.lg{font-size:62px;color:var(--ink)}
+.th-3 .day.today{background:#fbe3a6}
+.th-3 .tbl2 .h{font-weight:700;font-size:19px}
+
+/* ---- 4. Vintage stilografica ---- */
+.th-4{--paper:#efe2c4;--grid:rgba(120,85,45,.16);--ink:#2d2117;--ink2:#6b5a45;--g:#6b8f55;--r:#b3553f;
+  --m1:#b3553f;--m2:#cf8640;--m3:#d4b14f;--m4:#9db872;--m5:#55794a;--ht:'Covered By Your Grace',cursive;--hb:'Nanum Pen Script',cursive}
+.th-4 .page{font-size-adjust:.5;background-image:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(110,70,25,.22)),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.7%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.35%20%200%200%200%200%200.25%20%200%200%200%200%200.1%20%200%200%200%20.15%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),
+  linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 100%,220px 220px,13px 13px,13px 13px}
+.th-4 .c:is(.y,.n,.m1,.m2,.m3,.m4,.m5),.th-4 .ymood i:is(.m1,.m2,.m3,.m4,.m5),.th-4 .yg-d u{border:none;border-radius:3px 6px 4px 5px;box-shadow:0 0 1.5px var(--cc);
+  background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2760%27%20height%3D%2760%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%271.1%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%200%200%200%20.25%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),radial-gradient(ellipse at 40% 35%,color-mix(in srgb,var(--cc) 55%,#fff3d6) 0,var(--cc) 75%);background-size:60px 60px,auto;opacity:.9}
+.th-4 .box,.th-4 .st,.th-4 .yg-d,.th-4 .hk-box{position:relative;border-color:transparent;background:transparent}
+.th-4 .box::after,.th-4 .st::after,.th-4 .yg-d::after,.th-4 .hk-box::after{content:"";position:absolute;inset:-1px;border:2px solid var(--ink);border-radius:6px 3px 7px 4px;
+  filter:url(#rough);pointer-events:none;opacity:.85}
+.th-4 .page h3,.th-4 .box h4{text-decoration:underline 1.5px wavy;text-underline-offset:4px}
+.th-4 .ptitle.lg{font-size:64px}
+.th-4 .st span,.th-4 .yg-d span,.th-4 .hk-box span,.th-4 .hk-lbl{font-size:19px}
+.th-4 .gscale,.th-4 .dim{font-size:17px}
+
+/* ---- 5. Pennarelli pop ---- */
+.th-5{--paper:#fffefa;--grid:rgba(70,140,205,.15);--ink:#141414;--ink2:#555;--g:#3fae5b;--r:#ea4a3f;
+  --m1:#ea4a3f;--m2:#f5953b;--m3:#f7cf3c;--m4:#9fd46a;--m5:#2f9a4e;--ht:'Permanent Marker',cursive;--hb:'Kalam',cursive}
+.th-5 .page{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.3%20%200%200%200%200%200.25%20%200%200%200%200%200.15%20%200%200%200%20.04%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:220px 220px,14px 14px,14px 14px}
+.th-5 .c:is(.y,.n,.m1,.m2,.m3,.m4,.m5),.th-5 .ymood i:is(.m1,.m2,.m3,.m4,.m5),.th-5 .yg-d u{border-color:transparent;border-radius:2px;
+  background:repeating-linear-gradient(-58deg,var(--cc) 0 3.2px,color-mix(in srgb,var(--cc) 62%,#fff) 3.2px 4.6px);box-shadow:0 0 0 1px color-mix(in srgb,var(--cc) 85%,#fff)}
+.th-5 .page h3{position:relative;z-index:0;display:inline-block;text-decoration:none;padding:0 8px;font-size:24px}
+.th-5 .page h3::before{content:"";position:absolute;z-index:-1;inset:7px -2px 1px;background:rgba(255,196,70,.55);transform:rotate(-1.6deg);border-radius:2px}
+.th-5 .box h4{position:relative;z-index:0;display:inline-block;text-decoration:none;padding:0 6px;font-size:18px}
+.th-5 .box h4::before{content:"";position:absolute;z-index:-1;inset:6px -2px 0;background:rgba(120,200,230,.5);transform:rotate(1.2deg)}
+.th-5 .box{position:relative;border-width:2px;border-radius:6px;background:rgba(255,255,255,.6)}
+.th-5 .st,.th-5 .yg-d,.th-5 .hk-box{border-width:2px;border-radius:6px}
+.th-5 .ptitle.lg{font-size:54px;position:relative;z-index:0;align-self:flex-start}
+.th-5 .ptitle.lg::after{content:"";position:absolute;z-index:-1;left:0;right:0;top:36px;height:18px;background:rgba(255,196,70,.6);transform:rotate(-1deg)}
+.th-5 .st span,.th-5 .yg-d span,.th-5 .hk-box span,.th-5 .hk-lbl{font-size:14px}
+.th-5 .tbl2 .h{font-size:15px}
+.th-5 .tbl2 .t.e{font-size:14px}
+.th-5 .ymo,.th-5 .nx,.th-5 .sp,.th-5 .wrap,.th-5 .rank,.th-5 .ob{font-size:16px}
+.th-5 .ptitle.lg{width:fit-content}
