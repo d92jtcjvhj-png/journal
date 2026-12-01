@@ -871,7 +871,7 @@ function yGraph(label, vals, min, max, line){
 }
 
 function renderYear(){
-  const y = S.y, yd = year(y), st = yearStats(y) || {}, pv = yearStats(y-1) || {}, V = S.yv || '1';
+  const y = S.y, yd = year(y), st = yearStats(y) || {}, pv = yearStats(y-1) || {};
   const n = v => v==null ? '—' : v, f1 = v => (Math.round(v*10)/10).toString().replace('.',',');
   const dY = (a,b,f,g) => delta(a,b,f,g,'year');
   const nDays = (y%4===0 && y%100!==0) || y%400===0 ? 366 : 365;
@@ -916,7 +916,7 @@ function renderYear(){
   const spent = perM.map((v,m)=>[m,v]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
   const most = spent.slice(0,3), least = spent.slice(3).slice(-3).reverse();
   const mrow = ([m,v]) => `<li><span>${MESI[m]}</span><span>${fmtEur(v)}</span></li>`;
-  h = `<div class="ytop"><div class="box"><h4>Moments of the month</h4><div class="ymoments v${V}">${monthsOf(y).map((mo,m) => `<button class="ymo" data-ymo="${m}"><b>${V==='1' ? MESI[m] : MESI3[m]}</b><span>${esc(mo?.pensiero||'')}</span></button>`).join('')}</div></div>`;
+  h = `<div class="ytop"><div class="box"><h4>Moments of the month</h4><div class="ymoments">${monthsOf(y).map((mo,m) => `<button class="ymo" data-ymo="${m}"><b>${MESI[m]}</b><span>${esc(mo?.pensiero||'')}</span></button>`).join('')}</div></div>`;
   h += `<div class="ycol"><div class="box"><h4>Yearly Objectives</h4>`;
   h += yd.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-yob="${i}">${o.done?'✓':''}</button><button class="tx" data-yobt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
   h += `<button class="add" id="addYOb">+ objective (black pen)</button>`;
