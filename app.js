@@ -831,24 +831,28 @@ const stars = v => `<span class="stars"><span>★★★★★</span><span class=
 const fmtHalf = v => String(v).replace('.',',');
 
 // Una pagina per ragazza: la doppia pagina S.hkSpread mostra le schede 2·i (sinistra) e 2·i+1 (destra).
+// Scheda: in alto nome + data; sotto a sinistra la bandiera grande (tocchi = nazionalità), a destra la foto grande.
+// Poi una fila di altre foto: la prima più grande ('media') e le piccole a destra, due per riga (fino a HK_SMALL).
+// Poi i dati (Age · Spotted at · Caught at, Times, Look, Rating) e le righe del pensiero.
+const HK_SMALL = 6;
 function hoekCardHtml(c, i, total, pen){
   const n = hoekCount(c.id), pic = c.piccole||[];
   const ph = (slot, cls, label) => `<button class="hk-ph ${cls}" data-slot="${slot}">${c[slot] ? `<img alt="" data-src="h:${c.id}:${slot}">` : `<span>${label}</span>`}</button>`;
-  const smallCols = pic.length + (pen && pic.length<3 ? 1 : 0);
+  const small = pic.map(id => `<button class="hk-ph sm" data-slot="${id}"><img alt="" data-src="h:${c.id}:${id}"></button>`);
+  if (pic.length < HK_SMALL && (pen || pic.length < 2)) small.push(`<button class="hk-ph sm ${pen ? 'add' : ''}" data-slot="new"><span>${pen ? '+' : 'photo'}</span></button>`);
+  while (small.length < 2) small.push(`<button class="hk-ph sm" data-slot="new"><span>photo</span></button>`);
   return `<div class="hk-card" data-id="${c.id}">
       <div class="hk-top">
         <div class="hk-left">
           <button class="hk-name" data-f="name"><span class="hk-num">N° ${pad(i+1).padStart(3,'0')}</span><b>${esc(c.name)}</b></button>
-          <button class="hk-flag" data-f="nat">${c.nat ? `<span class="fl">${flag(c.nat)}</span> ${esc(natName(c.nat))}` : '<span class="dim">flag…</span>'}</button>
           <div class="hk-date">since ${fmtDate(c.entry,'en-GB')}</div>
-          ${ph('media','med','photo')}
+          <button class="hk-flagbig" data-f="nat">${c.nat ? `<span class="fl">${flag(c.nat)}</span><span class="cn">${esc(natName(c.nat))}</span>` : '<span class="dim">flag</span>'}</button>
         </div>
-        <div class="hk-right">
-          ${ph('grande','big','big photo')}
-          ${smallCols ? `<div class="hk-small" style="grid-template-columns:repeat(${smallCols},1fr)">
-            ${pic.map(id => `<button class="hk-ph sm" data-slot="${id}"><img alt="" data-src="h:${c.id}:${id}"></button>`).join('')}
-            ${pen && pic.length<3 ? `<button class="hk-ph sm add" data-slot="new"><span>+</span></button>` : ''}</div>` : ''}
-        </div>
+        <div class="hk-right">${ph('grande','big','big photo')}</div>
+      </div>
+      <div class="hk-photos" style="--rows:${Math.max(2, Math.ceil(small.length/2))}">
+        ${ph('media','first','photo')}
+        ${small.join('')}
       </div>
       <div class="hk-boxes">
         ${[['eta','Age'],['avv','Spotted at'],['catt','Caught at']].map(([f,l]) => `<button class="hk-box" data-f="${f}"><span>${l}</span><b>${esc(c[f]||'')}</b></button>`).join('')}
@@ -927,7 +931,7 @@ async function hoekPhotoTap(c, slot){
 }
 async function saveHoekPhoto(data, {h, slot}){
   const c = S.hoek.cards.find(x => x.id===h); if (!c) return;
-  if (slot==='new'){ if ((c.piccole||=[]).length >= 3) return; slot = newId(); c.piccole.push(slot); }
+  if (slot==='new'){ if ((c.piccole||=[]).length >= HK_SMALL) return; slot = newId(); c.piccole.push(slot); }
   const key = `h:${h}:${slot}`;
   await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
   if (slot==='media' || slot==='grande') c[slot] = true;

@@ -480,3 +480,18 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .spread.hoek .page{display:flex;flex-direction:column}
 .icon-btn:disabled{opacity:.25}
 .hk-card .hk-lines{flex:1;min-height:120px}
+
+/* scheda Hoekédex: bandiera grande, foto grande, fila di altre foto (prima più grande, piccole due per riga) */
+.hk-flagbig{aspect-ratio:1;border:1.5px solid var(--ink);border-radius:3px;background:rgba(255,255,255,.4);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden;font-family:var(--hb)}
+.hk-flagbig .fl{font-size:150px;line-height:1}
+.hk-flagbig .cn{font-size:19px}
+.hk-photos{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:repeat(var(--rows),auto);gap:8px}
+.hk-photos .first{grid-row:1 / span var(--rows);aspect-ratio:auto;height:100%}
+.hk-photos .sm{aspect-ratio:1}
+.hk-flag{display:none}
+.hk-card .hk-right .hk-ph.big{aspect-ratio:auto;flex:1;min-height:0}
+.hk-card .hk-top{align-items:stretch}
+.hk-card .hk-right{display:flex}
+.hk-card .hk-right .hk-ph.big{width:100%}
+.hk-photos .first{aspect-ratio:1;height:auto;align-self:start}
