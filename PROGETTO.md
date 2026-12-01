@@ -90,6 +90,12 @@ Riassunto dell'anno, una doppia pagina. Niente voci Sì/No.
 - Sinistra: in alto tracker del mood (12 righe = mesi, caselle dei giorni da sinistra a destra, senza numeri). Sotto: a sinistra tutte le statistiche, a destra il Wrapped (top 5 canzoni apparse più volte come song del giorno o del mese, con il numero di volte, scritto a mano). In fondo grafici sonno, peso, screen time con le medie mensili, orizzontali (Gen→Dic).
 - Destra: in alto a sinistra soldi (totale per categoria + totale speso + classifica dei 12 mesi dal più caro al più economico); in alto a destra obiettivi dell'anno; sotto i 12 pensieri del mese + riquadro del pensiero dell'anno (scritto a fine anno); in fondo 12 foto del mese + foto dell'anno.
 
+Decisioni fase 3 (Nicolò):
+- Si apre dal menu ⋯ ("Quaderno annuale"), frecce in alto per cambiare anno. Scritto in inglese.
+- Stats: totali, medie, peso inizio/fine anno + giorni verdi per ogni voce, con confronto con l'anno prima.
+- Yearly Objectives: lista libera con spunta + riepilogo dei Monthly Objectives completati in ogni mese (es. Mar 4/6).
+- Pic of the year: scelta tra le 12 pics of the month oppure caricata nuova.
+
 ## Hoekédex (fase 2)
 
 - Quadernetto piccolo, titolo "Hoekédex", nascosto sulla scrivania.
@@ -141,3 +147,10 @@ Ogni fase si prova sull'iPhone prima di passare alla successiva.
 - La doppia pagina è disegnata larga 1000 px (`SPREAD_W` in `app.js`) e rimpicciolita con `transform: scale` per stare nello schermo. Zoom con due dita gestito a mano (lo zoom di sistema di Safari è bloccato).
 - Quando non è ingrandita, un colpo di dito di lato gira la doppia pagina; da ingrandita il dito sposta la vista.
 - In orizzontale le penne vanno in colonna a destra.
+
+## Note tecniche (fase 3)
+
+- L'annuale è una terza doppia pagina (`#sp2`) nello stesso quaderno con lo zoom del mensile.
+- Quasi tutto è calcolato dai mesi. Dati propri dell'anno nel record `y:AAAA` (`obiettivi`, `pensiero` = moment of the year, `fotoAnno`); foto dell'anno in `p:AAAA-anno`.
+- Wrapped: conta song del giorno + song del mese con lo stesso titolo e artista.
+- Moments e pics of the month nell'annuale sono in sola lettura: si scrivono nel mensile.

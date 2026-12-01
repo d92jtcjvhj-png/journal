@@ -239,3 +239,43 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
   .keypad button{width:54px;height:54px;font-size:22px}
   .keypad .wide{width:auto}
 }
+
+/* ---------- Fase 3: quaderno annuale ---------- */
+.ymood{display:grid;grid-template-columns:30px repeat(31,1fr);gap:2px;align-items:center}
+.ym-l{font-family:Caveat,cursive;font-size:16px;font-weight:700;line-height:1}
+.ymood i{aspect-ratio:1;border:1px solid rgba(29,27,25,.45);border-radius:2px}
+.ymood i.off{border:0}
+.ymood i.m1{background:var(--m1)}.ymood i.m2{background:var(--m2)}.ymood i.m3{background:var(--m3)}.ymood i.m4{background:var(--m4)}.ymood i.m5{background:var(--m5)}
+.ycols{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-top:6px}
+.ystats{display:grid;gap:1px}
+.ys{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:6px;border-bottom:1px dashed rgba(29,27,25,.25);padding:1px 0}
+.ys span{font-size:12.5px;color:var(--ink2)}
+.ys b{font-family:Caveat,cursive;font-size:21px;line-height:1.05;text-align:right}
+.ys .d{grid-column:1/-1;font-size:11px;font-weight:600;margin-top:-2px}
+.ys-h{font-family:Caveat,cursive;font-size:19px;font-weight:700;text-decoration:underline;margin:8px 0 2px}
+.wrap{margin:0;padding-left:22px;font-family:Caveat,cursive;font-size:20px}
+.wrap li{margin-bottom:6px}
+.wrap li span{display:inline}
+.wrap em{display:block;font-style:normal;font-size:16px;color:var(--ink2);line-height:1}
+.wrap b{display:inline-block;margin-left:4px;color:var(--r)}
+.ygraphs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.yg-l{font-family:Caveat,cursive;font-size:18px;font-weight:700}
+.yg svg{width:100%;height:auto;display:block;overflow:visible}
+.yg .ax{stroke:var(--ink);stroke-width:1.4}
+.yg .ref{stroke:#d2453b;stroke-width:1;stroke-dasharray:4 3}
+.yg .ln{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.yg circle{fill:var(--ink)}
+.yg text{font-family:Caveat,cursive;font-size:9px;text-anchor:middle;fill:var(--ink2)}
+.yg text.rv{text-anchor:end;fill:#d2453b;font-size:10px}
+.ytop{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.rank{margin:0;padding-left:20px;font-family:Caveat,cursive;font-size:17px}
+.rank li span:first-child{display:inline-block;min-width:82px}
+.yrecap{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 6px;font-family:Caveat,cursive;font-size:17px}
+.ymoments{display:grid}
+.ymoments .t{font-family:Caveat,cursive;font-size:18px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  border-bottom:1px solid rgba(29,27,25,.25);line-height:var(--row);padding:0 2px}
+.ymoments .t b{display:inline-block;width:36px}
+.ypens{display:block;width:100%;min-height:70px;text-align:left;font-family:Caveat,cursive;font-size:19px;white-space:pre-wrap}
+.ypics{display:grid;grid-template-columns:2fr 1fr;gap:8px;align-items:stretch}
+.ypm{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.ypics .big{margin:0;aspect-ratio:auto;font-size:20px;color:var(--ink2)}

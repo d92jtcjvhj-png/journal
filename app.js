@@ -77,7 +77,7 @@ async function dec(rec, key=KEY){
 
 // ---------- stato ----------
 const S = { months:{}, settings:{cats:[...CAT_INIZIALI]}, y:0, m:0, tool:null, meta:null, photoCache:{},
-  view:'month', hoek:{cards:[]}, sogni:{items:{}} };
+  view:'month', hoek:{cards:[]}, sogni:{items:{}}, years:{} };
 function month(k = mkey(S.y,S.m)){
   return S.months[k] ??= {days:{}, obiettivi:[], flip:0, songMese:null, pensiero:'', fotoMese:null, photos:{}};
 }
@@ -104,7 +104,7 @@ function lockMsg(t){ $('#lockMsg').textContent = t; }
 function shake(){ const b=$('.lock-box'); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); }
 
 async function showLock(){
-  KEY = null; S.months = {}; S.photoCache = {}; S.hoek = {cards:[]}; S.sogni = {items:{}}; S.view = 'month';
+  KEY = null; S.months = {}; S.photoCache = {}; S.hoek = {cards:[]}; S.sogni = {items:{}}; S.years = {}; S.view = 'month';
   $('#app').hidden = true; $('#lock').hidden = false; onSheetClose = null; closeSheet();
   S.meta = await kvGet('meta');
   pinBuf=''; pinFirst='';
@@ -151,6 +151,7 @@ $('#keypad').addEventListener('click', e => {
 async function openApp(){
   for (const [k,v] of await kvAll()){
     if (k.startsWith('m:')) { try{ S.months[k.slice(2)] = await dec(v); }catch{} }
+    if (k.startsWith('y:')) { try{ S.years[k.slice(2)] = await dec(v); }catch{} }
     if (k==='settings') { try{ S.settings = await dec(v); }catch{} }
     if (k==='h') { try{ S.hoek = await dec(v); }catch{} }
     if (k==='s') { try{ S.sogni = await dec(v); }catch{} }
@@ -210,19 +211,23 @@ function wheelSheet(title, selects, onOk){
 
 // ---------- render ----------
 function renderAll(){
-  $('#monthTitle').textContent = S.view==='hoek' ? 'Hoekédex' : S.view==='sogni' ? 'Sogni' : `${MESI[S.m]} ${S.y}`;
+  $('#monthTitle').textContent = S.view==='hoek' ? 'Hoekédex' : S.view==='sogni' ? 'Sogni' : S.view==='year' ? `Year ${S.y}` : `${MESI[S.m]} ${S.y}`;
   if (S.view==='hoek') return renderHoek();
   if (S.view==='sogni') return renderSogni();
+  if (S.view==='year'){ renderYear(); return layoutZoom(); }
   renderP0(); renderP1(); renderP2(); renderP3();
   layoutZoom();
 }
 function setView(v, render=true){
   S.view = v;
-  $('#book').hidden = v!=='month'; $('#hoekBook').hidden = v!=='hoek'; $('#sogni').hidden = v!=='sogni';
-  $('#tabs').hidden = $('#prevM').hidden = $('#nextM').hidden = v!=='month';
+  const book = v==='month' || v==='year'; // mensile e annuale usano lo stesso quaderno aperto con lo zoom
+  $('#book').hidden = !book; $('#hoekBook').hidden = v!=='hoek'; $('#sogni').hidden = v!=='sogni';
+  $('#sp0').hidden = v!=='month' || Z.spread!==0; $('#sp1').hidden = v!=='month' || Z.spread!==1; $('#sp2').hidden = v!=='year';
+  $('#tabs').hidden = v!=='month';
+  $('#prevM').hidden = $('#nextM').hidden = !book;
   $('#backBtn').hidden = v==='month';
   if (render) renderAll();
-  if (v==='month') requestAnimationFrame(()=>layoutZoom(true));
+  if (book){ $('#book').scrollTo(0,0); requestAnimationFrame(()=>layoutZoom(true)); }
 }
 function isToday(d){ const n=new Date(); return n.getFullYear()===S.y && n.getMonth()===S.m && n.getDate()===d; }
 
@@ -315,11 +320,11 @@ function monthStats(k){
     pesoIn: peso.length ? peso[0][1].peso : null, pesoFin: peso.length ? peso[peso.length-1][1].peso : null,
   };
 }
-function delta(cur, prev, fmt, goodDown){
+function delta(cur, prev, fmt, goodDown, per='month'){
   if (cur==null || prev==null) return '';
-  const dv = cur-prev; if (Math.abs(dv) < 1e-9) return `<span class="d eq">= last month</span>`;
+  const dv = cur-prev; if (Math.abs(dv) < 1e-9) return `<span class="d eq">= last ${per}</span>`;
   const cls = goodDown==null ? 'eq' : ((dv<0)===goodDown ? 'dn' : 'up');
-  return `<span class="d ${cls}">${dv>0?'+':'−'}${fmt(Math.abs(dv))} vs last month</span>`;
+  return `<span class="d ${cls}">${dv>0?'+':'−'}${fmt(Math.abs(dv))} vs last ${per}</span>`;
 }
 function renderP2(){
   const k = mkey(S.y,S.m), mo = month(), pd = new Date(S.y, S.m-1, 1), st = monthStats(k) || {}, pv = monthStats(mkey(pd.getFullYear(),pd.getMonth())) || {};
@@ -543,6 +548,7 @@ $('#fileImg').addEventListener('change', async () => {
   toast('Salvo la foto…');
   try{
     if (photoTarget.h) return await saveHoekPhoto(await compress(f), photoTarget);
+    if (photoTarget.yr) return await saveYearPhoto(await compress(f), photoTarget.yr);
     const data = await compress(f), {k, d} = photoTarget, key = d==='mese' ? `${k}-mese` : `${k}-${pad(d)}`;
     await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
     const mo = month(k); if (d==='mese') mo.fotoMese = 'upload'; else mo.photos[d] = true;
@@ -813,9 +819,175 @@ $('#sgPage').addEventListener('click', e => {
   }
 });
 
+// ---------- Quaderno annuale (fase 3) ----------
+// Quasi tutto è calcolato dai 12 mesi. Solo obiettivi, moment of the year e pic of the year
+// sono dell'anno: record cifrato 'y:AAAA'. Foto dell'anno: 'p:AAAA-anno'.
+const MESI3 = MESI.map(m => m.slice(0,3));
+function year(y = S.y){ return S.years[y] ??= {obiettivi:[], pensiero:'', fotoAnno:null}; }
+function saveYear(y = S.y){ clearTimeout(saveTimers['y'+y]); saveTimers['y'+y] = setTimeout(async()=>{ await kvSet('y:'+y, await enc(S.years[y])); }, 250); }
+function yearSnapshot(y = S.y){ const copy = JSON.parse(JSON.stringify(year(y))); return () => { S.years[y] = copy; saveYear(y); renderAll(); }; }
+const monthsOf = y => Array.from({length:12}, (_,m) => S.months[mkey(y,m)]);
+function yearDays(y){
+  const out = [];
+  monthsOf(y).forEach((mo,m) => { if (mo) for (const [d,v] of Object.entries(mo.days)) out.push([m,+d,v]); });
+  return out.sort((a,b) => a[0]-b[0] || a[1]-b[1]);
+}
+const YN_COLS = COLS.filter(c => c.k!=='mood' && c.k!=='sex'); // sex è già tra le stats
+const isGreen = (c, v) => c.k==='screen3' ? (v.screen!=null && v.screen<180) : v.yn?.[c.k]===true;
+function yearStats(y){
+  if (!monthsOf(y).some(Boolean)) return null;
+  const ds = yearDays(y).map(x => x[2]), peso = ds.filter(v => v.peso!=null);
+  const st = {
+    canne: ds.reduce((a,v)=>a+(v.yn?.w420 ? (v.canne||0) : 0),0),
+    lettura: ds.reduce((a,v)=>a+(v.yn?.reading ? (v.readMin||0) : 0),0),
+    flip: monthsOf(y).reduce((a,mo)=>a+(mo?.flip||0),0),
+    sex: ds.filter(v=>v.yn?.sex===true).length,
+    sonno: avg(ds.filter(v=>v.sonno!=null).map(v=>v.sonno)),
+    screen: avg(ds.filter(v=>v.screen!=null).map(v=>v.screen)),
+    mood: avg(ds.filter(v=>v.mood).map(v=>v.mood)),
+    pesoIn: peso.length ? peso[0].peso : null, pesoFin: peso.length ? peso[peso.length-1].peso : null,
+    green: {},
+  };
+  for (const c of YN_COLS) st.green[c.k] = ds.filter(v => isGreen(c,v)).length;
+  return st;
+}
+function wrapped(y){
+  const m = new Map();
+  const add = s => { if (!s?.t) return; const k = (s.t+'|'+(s.a||'')).toLowerCase().trim(); const e = m.get(k) || {t:s.t, a:s.a, n:0}; e.n++; m.set(k,e); };
+  for (const mo of monthsOf(y)) if (mo){ for (const dd of Object.values(mo.days)) add(dd.song); add(mo.songMese); }
+  return [...m.values()].sort((a,b) => b.n-a.n).slice(0,5);
+}
+const monthAvg = (y, f) => monthsOf(y).map(mo => { if (!mo) return null; const vs = Object.values(mo.days).map(f).filter(v => v!=null); return vs.length ? avg(vs) : null; });
+function yGraph(label, vals, min, max, line){
+  const W = 150, H = 96, x = i => 8 + i*(W-16)/11, yy = v => H-16 - (Math.max(min,Math.min(max,v))-min)/(max-min)*(H-24);
+  const pts = vals.map((v,i) => v==null ? null : [x(i), yy(v)]).filter(Boolean);
+  let s = `<div class="yg"><div class="yg-l">${label}</div><svg viewBox="0 0 ${W} ${H}">
+    <line x1="4" y1="${H-14}" x2="${W-2}" y2="${H-14}" class="ax"/><line x1="4" y1="4" x2="4" y2="${H-14}" class="ax"/>
+    <line x1="4" x2="${W-2}" y1="${yy(line)}" y2="${yy(line)}" class="ref"/><text class="rv" x="${W-1}" y="${yy(line)-3}">${String(line).replace('.',',')}</text>`;
+  if (pts.length > 1) s += `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="ln"/>`;
+  s += pts.map(([a,b]) => `<circle cx="${a}" cy="${b}" r="2.4"/>`).join('');
+  s += MESI.map((m,i) => `<text x="${x(i)}" y="${H-3}">${m[0]}</text>`).join('');
+  return s + `</svg></div>`;
+}
+
+function renderYear(){
+  const y = S.y, yd = year(y), st = yearStats(y) || {}, pv = yearStats(y-1) || {};
+  const n = v => v==null ? '—' : v, f1 = v => (Math.round(v*10)/10).toString().replace('.',',');
+  const dY = (a,b,f,g) => delta(a,b,f,g,'year');
+  // --- pagina sinistra ---
+  let h = `<h3>Mood tracker</h3><div class="ymood">`;
+  monthsOf(y).forEach((mo,m) => {
+    h += `<span class="ym-l">${MESI3[m]}</span>`;
+    for (let d=1; d<=31; d++){
+      const v = d<=daysIn(y,m) ? mo?.days[d]?.mood : null;
+      h += d<=daysIn(y,m) ? `<i class="${v ? 'm'+v : ''}"></i>` : `<i class="off"></i>`;
+    }
+  });
+  h += `</div><div class="ycols"><div><h3>Stats</h3><div class="ystats">`;
+  const rows = [
+    ['Joints', n(st.canne), dY(st.canne,pv.canne,v=>v,true)],
+    ['Reading minutes', n(st.lettura), dY(st.lettura,pv.lettura,v=>v,false)],
+    ['Flip', n(st.flip), dY(st.flip,pv.flip,v=>v,null)],
+    ['Sex', n(st.sex), dY(st.sex,pv.sex,v=>v,null)],
+    ['Avg sleep', st.sonno!=null?fmtHM(Math.round(st.sonno)):'—', dY(st.sonno,pv.sonno,v=>fmtHM(Math.round(v)),false)],
+    ['Avg screen time', st.screen!=null?fmtHM(Math.round(st.screen)):'—', dY(st.screen,pv.screen,v=>fmtHM(Math.round(v)),true)],
+    ['Avg mood', st.mood!=null?f1(st.mood):'—', dY(st.mood,pv.mood,f1,false)],
+    ['Weight, start of year', st.pesoIn!=null?f1(st.pesoIn)+' kg':'—', ''],
+    ['Weight, end of year', st.pesoFin!=null?f1(st.pesoFin)+' kg':'—', dY(st.pesoFin,pv.pesoFin,v=>f1(v)+' kg',null)],
+  ];
+  h += rows.map(([l,v,d]) => `<div class="ys"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
+  h += `<div class="ys-h">Green days</div>`;
+  const goodDown = {w420:true, alcol:true, procrast:true, azzardo:true};
+  h += YN_COLS.map(c => `<div class="ys"><span>${esc(c.l)}</span><b>${st.green ? st.green[c.k] : '—'}</b>${dY(st.green?.[c.k], pv.green?.[c.k], v=>v+' days', goodDown[c.k] ?? false)}</div>`).join('');
+  h += `</div></div><div><h3>Wrapped</h3><ol class="wrap">`;
+  const top = wrapped(y);
+  h += top.length ? top.map(s => `<li><span>${esc(s.t)}${s.a ? `<em>${esc(s.a)}</em>` : ''}</span><b>×${s.n}</b></li>`).join('') : `<p class="dim">No songs yet</p>`;
+  h += `</ol></div></div><div class="ygraphs">`;
+  const sl = monthAvg(y, v => v.sonno!=null ? v.sonno/60 : null), pe = monthAvg(y, v => v.peso ?? null), sc = monthAvg(y, v => v.screen!=null ? v.screen/60 : null);
+  const span = Math.max(4, ...pe.filter(v=>v!=null).map(v => Math.ceil(Math.abs(v-68)+1)));
+  h += yGraph('Sleep (h)', sl, 3, 12, 7.5) + yGraph('Weight (kg)', pe, 68-span, 68+span, 68) + yGraph('Screen (h)', sc, 0, 8, 3);
+  h += `</div>`;
+  $('#y0').innerHTML = h;
+
+  // --- pagina destra ---
+  const by = {}, perM = Array(12).fill(0); let tot = 0;
+  monthsOf(y).forEach((mo,m) => { if (mo) for (const dd of Object.values(mo.days)) for (const e of dd.spese||[]){ by[e.cat]=(by[e.cat]||0)+e.c; perM[m]+=e.c; tot+=e.c; } });
+  const cats = Object.entries(by).sort((a,b)=>b[1]-a[1]);
+  const rank = perM.map((v,m)=>[m,v]).sort((a,b)=>b[1]-a[1]);
+  h = `<div class="ytop"><div class="box"><h4>Money</h4>`;
+  h += cats.length ? cats.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>` : `<p class="dim">No expenses</p>`;
+  h += `<div class="ys-h">Months, most to least expensive</div><ol class="rank">${rank.map(([m,v])=>`<li><span>${MESI[m]}</span><span>${v ? fmtEur(v) : '—'}</span></li>`).join('')}</ol></div>`;
+  h += `<div class="box"><h4>Yearly Objectives</h4>`;
+  h += yd.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-yob="${i}">${o.done?'✓':''}</button><button class="tx" data-yobt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
+  h += `<button class="add" id="addYOb">+ objective (black pen)</button>`;
+  h += `<div class="ys-h">Monthly objectives done</div><div class="yrecap">${monthsOf(y).map((mo,m) => { const ob = mo?.obiettivi||[]; return `<span><b>${MESI3[m]}</b> ${ob.length ? ob.filter(o=>o.done).length+'/'+ob.length : '—'}</span>`; }).join('')}</div></div></div>`;
+  h += `<h3>Moments of the month</h3><div class="ymoments">${monthsOf(y).map((mo,m) => `<button class="t" data-ymo="${m}"><b>${MESI3[m]}</b> ${esc(mo?.pensiero||'')}</button>`).join('')}</div>`;
+  h += `<h3>Moment of the year</h3><button class="box ypens" id="yPens">${esc(yd.pensiero||'')}</button>`;
+  h += `<h3>Pics of the month</h3><div class="ypics"><div class="ypm">${monthsOf(y).map((mo,m) => `<button class="ph" data-ypm="${m}"><em>${MESI3[m]}</em>${mo?.fotoMese ? `<img alt="" data-src="${mkey(y,m)}-mese">` : ''}</button>`).join('')}</div>
+    <button class="big" id="yPic">${yd.fotoAnno ? `<img alt="" data-src="${y}-anno">` : '<span>pic of the year</span>'}</button></div>`;
+  $('#y1').innerHTML = h;
+  (async () => { for (const img of $('#y1').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; } })();
+}
+
+$('#y1').addEventListener('click', async e => {
+  const y = S.y, yd = year(y);
+  const ck = e.target.closest('[data-yob]');
+  if (ck){ const i = +ck.dataset.yob;
+    if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.obiettivi.splice(i,1); saveYear(); renderAll(); return toast('Obiettivo cancellato', undo); }
+    yd.obiettivi[i].done = !yd.obiettivi[i].done; saveYear(); renderAll(); return; }
+  const ot = e.target.closest('[data-yobt]');
+  if (ot){ const i = +ot.dataset.yobt, o = yd.obiettivi[i];
+    if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.obiettivi.splice(i,1); saveYear(); renderAll(); return toast('Obiettivo cancellato', undo); }
+    if (S.tool==='black') return textSheet('Edit objective', o.t, v => { if (v) o.t = v; else yd.obiettivi.splice(i,1); saveYear(); renderAll(); });
+    o.done = !o.done; saveYear(); renderAll(); return; }
+  if (e.target.closest('#addYOb')){
+    if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
+    return textSheet('New yearly objective', '', v => { if (v){ yd.obiettivi.push({t:v, done:false}); saveYear(); renderAll(); } });
+  }
+  const mo = e.target.closest('[data-ymo]');
+  if (mo){ const m = +mo.dataset.ymo, t = S.months[mkey(y,m)]?.pensiero;
+    if (t) return readSheet(`Moment of ${MESI[m]}`, t);
+    return toast('Si scrive nel quaderno di quel mese'); }
+  if (e.target.closest('#yPens')){
+    if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.pensiero = ''; saveYear(); renderAll(); return toast('Cancellato', undo); }
+    if (S.tool==='black') return textSheet(`Moment of ${y}`, yd.pensiero, v => { yd.pensiero = v; saveYear(); renderAll(); });
+    if (yd.pensiero) return readSheet(`Moment of ${y}`, yd.pensiero);
+    return needTool('Prendi la penna nera per scrivere');
+  }
+  const pm = e.target.closest('[data-ypm]');
+  if (pm){ const m = +pm.dataset.ypm;
+    if (!S.months[mkey(y,m)]?.fotoMese) return toast('Si sceglie nel quaderno di quel mese');
+    const src = await photo(`${mkey(y,m)}-mese`); openSheet(`<h3>${MESI[m]}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`); $('#cx').onclick = closeSheet; return; }
+  if (e.target.closest('#yPic')){
+    const key = `${y}-anno`;
+    if (S.tool==='eraser' && yd.fotoAnno){ if (!confirmDel()) return; await kvDel('p:'+key); delete S.photoCache[key]; yd.fotoAnno = null; saveYear(); renderAll(); return toast('Foto cancellata'); }
+    if (S.tool==='black'){
+      const ms = monthsOf(y).map((mo,m)=>[mo,m]).filter(([mo]) => mo?.fotoMese).map(([,m]) => m);
+      openSheet(`<h3>Pic of the year</h3><p class="small">Pick one of the pics of the month or upload a new one.</p>
+        <div class="pick">${ms.map(m=>`<button data-pk="${m}"><img alt="" data-src="${mkey(y,m)}-mese"></button>`).join('')}</div>
+        <div class="btns"><button id="cx">Annulla</button><button class="ok" id="up">Carica nuova</button></div>`);
+      for (const img of $('#sheet').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; }
+      $('#cx').onclick = closeSheet;
+      $('#up').onclick = () => { closeSheet(); pickPhoto({yr:y}); };
+      $('#sheet').querySelectorAll('[data-pk]').forEach(b => b.onclick = async () => {
+        const src = await photo(`${mkey(y,+b.dataset.pk)}-mese`);
+        await kvSet('p:'+key, await enc(src)); S.photoCache[key] = src; yd.fotoAnno = 'month'; closeSheet(); saveYear(); renderAll();
+      });
+      return;
+    }
+    if (yd.fotoAnno){ const src = await photo(key); openSheet(`<h3>Pic of ${y}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`); $('#cx').onclick = closeSheet; return; }
+    return needTool('Prendi la penna nera');
+  }
+});
+async function saveYearPhoto(data, y){
+  const key = `${y}-anno`;
+  await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
+  year(y).fotoAnno = 'upload'; saveYear(y); renderAll(); toast('Foto salvata');
+}
+
 // ---------- mesi e pagine ----------
-$('#prevM').onclick = () => { if (--S.m < 0){ S.m=11; S.y--; } renderAll(); };
-$('#nextM').onclick = () => { if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
+$('#prevM').onclick = () => { if (S.view==='year') S.y--; else if (--S.m < 0){ S.m=11; S.y--; } renderAll(); };
+$('#nextM').onclick = () => { if (S.view==='year') S.y++; else if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
 // La doppia pagina è disegnata a grandezza fissa (SPREAD_W) e rimpicciolita per stare nello schermo.
 // Due dita: ingrandisci. Un dito: ti sposti. Quando non è ingrandita, scorri di lato per girare pagina.
 const SPREAD_W = 1000, ZMAX = 3;
@@ -827,7 +999,7 @@ function applyZoom(){
   sizer.style.height = spreads.offsetHeight*Z.s + 'px';
 }
 function layoutZoom(reset){
-  if (S.view!=='month' || book.hidden) return;
+  if ((S.view!=='month' && S.view!=='year') || book.hidden) return;
   const was = Z.fit;
   Z.fit = Math.min(1.2, (book.clientWidth - 8) / SPREAD_W);
   if (reset || Math.abs(Z.s - was) < 1e-3) Z.s = Z.fit; // se non era ingrandita resta "intera"
@@ -836,7 +1008,7 @@ function layoutZoom(reset){
 }
 const zoomed = () => Z.s > Z.fit * 1.03;
 function showSpread(i, dir){
-  if (i<0 || i>1 || i===Z.spread) return;
+  if (S.view!=='month' || i<0 || i>1 || i===Z.spread) return;
   Z.spread = i;
   $('#sp0').hidden = i!==0; $('#sp1').hidden = i!==1;
   document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on', i===j));
@@ -890,7 +1062,8 @@ $('#menuBtn').onclick = () => {
     <button id="mRestore">↩︎ Ripristina da un backup</button>
     <button id="mLock">🔒 Blocca adesso</button>
     <button id="mHoek">📕 Hoekédex</button>
-    <button id="mSogni">🌙 Quaderno dei sogni</button></div>
+    <button id="mSogni">🌙 Quaderno dei sogni</button>
+    <button id="mYear">📘 Quaderno annuale</button></div>
     <p class="small">Ultimo backup: ${ago(S.meta?.lastBackup)}. Il backup è cifrato: si apre solo con il tuo PIN.</p>
     <div class="btns"><button id="cx">Chiudi</button></div>`);
   $('#cx').onclick = closeSheet;
@@ -898,6 +1071,7 @@ $('#menuBtn').onclick = () => {
   $('#mRestore').onclick = () => { closeSheet(); startRestore(); };
   $('#mLock').onclick = showLock;
   $('#mHoek').onclick = () => { closeSheet(); setView('hoek'); $('#hoekBook').scrollLeft = 0; };
+  $('#mYear').onclick = () => { closeSheet(); setView('year'); };
   $('#mSogni').onclick = () => { closeSheet(); setView('sogni'); const b=$('#sogni'); b.firstElementChild.scrollTop = 1e9; };
 };
 $('#backBtn').onclick = () => setView('month');
