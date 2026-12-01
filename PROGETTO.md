@@ -137,7 +137,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 - Quadernetto piccolo, titolo "Hoekédex", nascosto sulla scrivania (fase 5). Scritto in inglese.
 - Si apre in automatico quando nel mensile segni Sex = Sì: "Sex, day N — who?", scegli una scheda esistente (volte +1) o "＋ New card", poi torna da solo al mensile. "Later" lascia il Sì senza scheda.
 - Una pagina per ragazza. Aprendo l'Hoekédex si vede una doppia pagina con due ragazze affiancate (una a sinistra, una a destra); sfogliando si passa alle due successive. Schede numerate in ordine cronologico (data di ingresso).
-- ⚠️ Da sistemare: oggi l'app mostra una ragazza per schermata invece della doppia pagina.
+- Si vede come il mensile: doppia pagina intera rimpicciolita, zoom con due dita, si sfoglia con un colpo di dito di lato o con le frecce in alto. Numero di pagina in fondo a ogni pagina; se le ragazze sono dispari l'ultima pagina a destra resta bianca. Le righe del pensiero arrivano fino in fondo alla pagina.
 - In alto a sinistra "N° 001" + nome (o nome e cognome). Sotto: bandiera della nazionalità (scelta da elenco), poi "since <data di ingresso>", poi una foto media. Dal lato opposto: foto grande e sotto 2 o 3 foto più piccole, che si adattano a quante ne scegli.
 - Sotto le foto 3 riquadri: AGE · SPOTTED AT · CAUGHT AT (testo libero). Data e posto = prima volta.
 - TIMES: contatore con le stanghette (4 dritte + quinta in diagonale).
@@ -225,7 +225,7 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 - Salvataggio: ogni modifica si salva da sola dopo 250 ms; se l'app va in background, si chiude o si blocca, quello che è in attesa si salva subito (`flushSaves()`).
 
 ### Doppia pagina e zoom
-- Mensile (`#sp0`, `#sp1`) e annuale (`#sp2`) stanno nello stesso contenitore con lo zoom. Larghezza fissa: 1200 px il mensile (600 per foglio), 1400 px l'annuale (700 per foglio) (`spreadW()` in `app.js`), rimpicciolita con `transform: scale` per stare nello schermo.
+- Mensile (`#sp0`, `#sp1`), annuale (`#sp2`) e Hoekédex (`#sp3`, doppia pagina `S.hkSpread`) stanno nello stesso contenitore con lo zoom. Larghezza fissa: 1200 px il mensile (600 per foglio), 1400 px l'annuale (700 per foglio) (`spreadW()` in `app.js`), rimpicciolita con `transform: scale` per stare nello schermo.
 - Zoom con due dita gestito a mano (lo zoom di sistema di Safari è bloccato). Il colpo di dito di lato gira pagina solo nel mensile e solo quando non è ingrandito.
 
 ### Stili e testi

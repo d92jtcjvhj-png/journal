@@ -254,7 +254,7 @@ function wheelSheet(title, selects, onOk){
 // ---------- render ----------
 function renderAll(){
   $('#monthTitle').textContent = S.view==='hoek' ? 'Hoekédex' : S.view==='sogni' ? 'Dreams' : S.view==='year' ? `Year ${S.y}` : `${MESI[S.m]} ${S.y}`;
-  if (S.view==='hoek') return renderHoek();
+  if (S.view==='hoek'){ renderHoek(); return layoutZoom(); }
   if (S.view==='sogni') return renderSogni();
   if (S.view==='year'){ renderYear(); return layoutZoom(); }
   renderP0(); renderP1(); renderP2(); renderP3();
@@ -263,11 +263,12 @@ function renderAll(){
 }
 function setView(v, render=true){
   S.view = v;
-  const book = v==='month' || v==='year'; // mensile e annuale usano lo stesso quaderno aperto con lo zoom
-  $('#book').hidden = !book; $('#hoekBook').hidden = v!=='hoek'; $('#sogni').hidden = v!=='sogni';
-  $('#sp0').hidden = v!=='month' || Z.spread!==0; $('#sp1').hidden = v!=='month' || Z.spread!==1; $('#sp2').hidden = v!=='year';
+  const book = v==='month' || v==='year' || v==='hoek'; // mensile, annuale e Hoekédex: quaderno aperto con lo zoom
+  $('#book').hidden = !book; $('#sogni').hidden = v!=='sogni';
+  $('#sp0').hidden = v!=='month' || Z.spread!==0; $('#sp1').hidden = v!=='month' || Z.spread!==1; $('#sp2').hidden = v!=='year'; $('#sp3').hidden = v!=='hoek';
   $('#tabs').hidden = v!=='month';
   $('#prevM').hidden = $('#nextM').hidden = !book;
+  if (v!=='hoek') $('#prevM').disabled = $('#nextM').disabled = false;
   $('#backBtn').hidden = v==='month';
   if (render) renderAll();
   if (book){ $('#book').scrollTo(0,0); requestAnimationFrame(()=>layoutZoom(true)); }
@@ -661,7 +662,7 @@ function speseSheet(d){
 // ---------- statistiche ----------
 $('#p2').addEventListener('click', e => {
   const hk = e.target.closest('[data-hkgo]');
-  if (hk){ setView('hoek'); const b = $('#hoekBook'); b.scrollLeft = +hk.dataset.hkgo * b.clientWidth; return; }
+  if (hk){ S.hkSpread = Math.floor(+hk.dataset.hkgo / 2); setView('hoek'); return; }
   const sg = e.target.closest('[data-sgread]');
   if (sg) return readSheet(fmtDate(sg.dataset.sgread), S.sogni.items[sg.dataset.sgread]);
   if (e.target.closest('#flipCard')) flipSheet();
@@ -829,14 +830,12 @@ const tallySvg = n => {
 const stars = v => `<span class="stars"><span>★★★★★</span><span class="fg" style="width:${(v||0)/5*100}%">★★★★★</span></span>`;
 const fmtHalf = v => String(v).replace('.',',');
 
-function renderHoek(){
-  const cards = sortedCards(), pen = S.tool==='black';
-  if (!cards.length){ $('#hoekBook').innerHTML = `<div class="page hk"><h3>Hoekédex</h3><p class="hand hk-empty">No cards yet.<br>A card is created when you mark Sex = Yes with the green pen in the monthly notebook.</p></div>`; return; }
-  $('#hoekBook').innerHTML = cards.map((c,i) => {
-    const n = hoekCount(c.id), pic = c.piccole||[];
-    const ph = (slot, cls, label) => `<button class="hk-ph ${cls}" data-slot="${slot}">${c[slot] ? `<img alt="" data-src="h:${c.id}:${slot}">` : `<span>${label}</span>`}</button>`;
-    const smallCols = pic.length + (pen && pic.length<3 ? 1 : 0);
-    return `<div class="page hk" data-id="${c.id}">
+// Una pagina per ragazza: la doppia pagina S.hkSpread mostra le schede 2·i (sinistra) e 2·i+1 (destra).
+function hoekCardHtml(c, i, total, pen){
+  const n = hoekCount(c.id), pic = c.piccole||[];
+  const ph = (slot, cls, label) => `<button class="hk-ph ${cls}" data-slot="${slot}">${c[slot] ? `<img alt="" data-src="h:${c.id}:${slot}">` : `<span>${label}</span>`}</button>`;
+  const smallCols = pic.length + (pen && pic.length<3 ? 1 : 0);
+  return `<div class="hk-card" data-id="${c.id}">
       <div class="hk-top">
         <div class="hk-left">
           <button class="hk-name" data-f="name"><span class="hk-num">N° ${pad(i+1).padStart(3,'0')}</span><b>${esc(c.name)}</b></button>
@@ -860,14 +859,30 @@ function renderHoek(){
         <button class="hk-vote" data-f="voto"><span class="hk-lbl">Rating</span><b class="hand">${c.voto ? c.voto+'/10' : '—'}</b></button>
       </div>
       <button class="hk-lines" data-f="pensiero">${esc(c.pensiero||'')}</button>
-      <p class="hk-pg">${i+1} / ${cards.length}</p>
+      <p class="hk-pg">${i+1}</p>
     </div>`;
-  }).join('');
-  (async () => { for (const img of $('#hoekBook').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; } })();
+}
+const hoekSpreads = () => Math.max(1, Math.ceil(S.hoek.cards.length / 2));
+function renderHoek(){
+  const cards = sortedCards(), pen = S.tool==='black';
+  S.hkSpread = Math.max(0, Math.min(hoekSpreads()-1, S.hkSpread||0));
+  const a = S.hkSpread*2;
+  $('#hk0').innerHTML = cards[a] ? hoekCardHtml(cards[a], a, cards.length, pen)
+    : `<h3>Hoekédex</h3><p class="hand hk-empty">No cards yet.<br>A card is created when you mark Sex = Yes with the green pen in the monthly notebook.</p>`;
+  $('#hk1').innerHTML = cards[a+1] ? hoekCardHtml(cards[a+1], a+1, cards.length, pen) : '';
+  $('#prevM').disabled = S.hkSpread===0; $('#nextM').disabled = S.hkSpread>=hoekSpreads()-1;
+  (async () => { for (const img of $('#sp3').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; } })();
+}
+// sfogliare l'Hoekédex: colpo di dito di lato o frecce in alto
+function hoekTurn(dir){
+  const to = (S.hkSpread||0) + dir;
+  if (to < 0 || to >= hoekSpreads()) return;
+  S.hkSpread = to; renderHoek(); book.scrollTo(0,0); layoutZoom(true);
+  spreads.classList.remove('turnL','turnR'); void spreads.offsetWidth; spreads.classList.add(dir>0 ? 'turnL' : 'turnR');
 }
 
-$('#hoekBook').addEventListener('click', async e => {
-  const page = e.target.closest('.hk[data-id]'); if (!page) return;
+$('#sp3').addEventListener('click', async e => {
+  const page = e.target.closest('.hk-card[data-id]'); if (!page) return;
   const c = S.hoek.cards.find(x => x.id===page.dataset.id); if (!c) return;
   const slotEl = e.target.closest('[data-slot]');
   if (slotEl) return hoekPhotoTap(c, slotEl.dataset.slot);
@@ -1145,8 +1160,8 @@ async function saveYearPhoto(data, y){
 }
 
 // ---------- mesi e pagine ----------
-$('#prevM').onclick = () => { if (S.view==='year') S.y--; else if (--S.m < 0){ S.m=11; S.y--; } renderAll(); };
-$('#nextM').onclick = () => { if (S.view==='year') S.y++; else if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
+$('#prevM').onclick = () => { if (S.view==='hoek') return hoekTurn(-1); if (S.view==='year') S.y--; else if (--S.m < 0){ S.m=11; S.y--; } renderAll(); };
+$('#nextM').onclick = () => { if (S.view==='hoek') return hoekTurn(1); if (S.view==='year') S.y++; else if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
 // La doppia pagina è disegnata a grandezza fissa (SPREAD_W) e rimpicciolita per stare nello schermo.
 // Due dita: ingrandisci. Un dito: ti sposti. Quando non è ingrandita, scorri di lato per girare pagina.
 const ZMAX = 3, spreadW = () => S.view==='year' ? 1400 : 1200; // l'annuale è più largo
@@ -1205,7 +1220,10 @@ book.addEventListener('touchend', e => {
   if (pinch && e.touches.length<2){ pinch = null; if (Z.s < Z.fit*1.05){ Z.s = Z.fit; applyZoom(); } return; }
   if (swipe && e.changedTouches.length){
     const t = e.changedTouches[0], dx = t.clientX-swipe.x, dy = t.clientY-swipe.y;
-    if (Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx)*0.6) showSpread(Z.spread + (dx<0 ? 1 : -1), dx<0 ? 1 : -1);
+    if (Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx)*0.6){
+      if (S.view==='hoek') hoekTurn(dx<0 ? 1 : -1);
+      else showSpread(Z.spread + (dx<0 ? 1 : -1), dx<0 ? 1 : -1);
+    }
   }
   swipe = null;
 });
@@ -1234,7 +1252,7 @@ $('#menuBtn').onclick = () => {
   $('#mBackup').onclick = doBackup;
   $('#mRestore').onclick = () => { closeSheet(); startRestore(); };
   $('#mLock').onclick = showLock;
-  $('#mHoek').onclick = () => { closeSheet(); setView('hoek'); $('#hoekBook').scrollLeft = 0; };
+  $('#mHoek').onclick = () => { closeSheet(); S.hkSpread = 0; setView('hoek'); };
   $('#mYear').onclick = () => { closeSheet(); setView('year'); };
   $('#mStyle').onclick = themeSheet;
   $('#mYOb').onclick = () => { const y = S.y; textSheet(`New objective — ${y}`, '', v => { if (v){ year(y).obiettivi.push({t:v, done:false}); saveYear(y); renderAll(); } }); };
