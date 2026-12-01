@@ -92,7 +92,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 ### Doppia pagina 1 — destra
 - In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera con spunta; si aggiungono dal menu ⋯ "Add monthly objective", nel quaderno non c'è il pulsante) · Monthly Expenses (resoconto spese del mese per categoria + totale, automatico) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, la scrittura si rimpicciolisce da sola per starci tutta (mai scorrevole).
 - Sotto, la tabella dei giorni a tutta larghezza del foglio, con le righe allineate alla griglia della pagina 1.
-- Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno). Colonne: Moments un po' più stretta di Song, € a destra. Titoli delle colonne su una riga, con spazio tra Moments e Song.
+- Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno). Colonne: Moments larga (circa 60%), Song of the day più a destra e più stretta, € in fondo a destra. Titoli delle colonne su una riga, con spazio tra Moments e Song.
 - Moments to remember: testo libero; toccando si apre il testo intero.
 - Song del giorno: titolo + artista, con suggerimenti delle canzoni già inserite.
 - Testi sempre interi nella riga del giorno. Song of the day: prima un po' più piccola; se non ci sta l'artista diventa le iniziali (YoungBoy Never Broke Again → YBNBA); poi su due righe più piccola. Moments to remember lunghi: stessa riga, più piccoli su due righe.

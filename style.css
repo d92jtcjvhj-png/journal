@@ -354,7 +354,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .p1boxes .box{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .p1boxes .bx{flex:1;min-height:0;overflow:hidden}
 .p1boxes .ypens{min-height:0;height:100%}
-#p1 .tbl2{grid-template-rows:30px;grid-template-columns:24px minmax(0,1.3fr) minmax(0,1.35fr) 54px}
+#p1 .tbl2{grid-template-rows:30px;grid-template-columns:24px minmax(0,1.65fr) minmax(0,1.1fr) 54px}
 .p1boxes .ob{font-size:17px;padding:1px 0;line-height:1.15}
 .p1boxes .ob .ck{width:15px;height:15px;margin-top:2px;font-size:15px}
 .p1boxes .add{font-size:16px;padding:2px 0}
