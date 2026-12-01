@@ -8,7 +8,7 @@ const MESI = ['January','February','March','April','May','June','July','August',
 const COLS = [
   {k:'workout', l:'Workout'}, {k:'doccia', l:'Cold shower'},
   {k:'reading', l:'Reading', sep:1}, {k:'screen3', l:'Screen <3h', auto:1},
-  {k:'w420', l:'420', sep:1}, {k:'alcol', l:'Alcol'}, {k:'procrast', l:'Procrastination'}, {k:'azzardo', l:'Gambling'},
+  {k:'w420', l:'420', sep:1}, {k:'alcol', l:'Alcohol'}, {k:'procrast', l:'Procrastination'}, {k:'azzardo', l:'Gambling'},
   {k:'sex', l:'Sex', sep:1}, {k:'snow', l:'Snowboard'},
   {k:'mood', l:'Mood', sep:1}
 ];
@@ -96,7 +96,7 @@ function saveSogni(){ clearTimeout(saveTimers.s); saveTimers.s = setTimeout(asyn
 let pinBuf = '', pinMode = 'unlock', pinFirst = '';
 function renderKeypad(){
   const keys = ['1','2','3','4','5','6','7','8','9','canc','0','ok'];
-  $('#keypad').innerHTML = keys.map(k => k==='canc' ? '<button class="wide" data-k="del">Cancella</button>'
+  $('#keypad').innerHTML = keys.map(k => k==='canc' ? '<button class="wide" data-k="del">Delete</button>'
     : k==='ok' ? '<button class="wide" data-k="ok">OK</button>' : `<button data-k="${k}">${k}</button>`).join('');
 }
 function renderDots(){ $('#dots').innerHTML = Array.from({length:Math.max(4,pinBuf.length)},(_,i)=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join(''); }
@@ -108,8 +108,8 @@ async function showLock(){
   $('#app').hidden = true; $('#lock').hidden = false; onSheetClose = null; closeSheet();
   S.meta = await kvGet('meta');
   pinBuf=''; pinFirst='';
-  if (!S.meta){ pinMode='setup1'; lockMsg('Crea un PIN (4–8 cifre)'); $('#restoreBtn').hidden=false; }
-  else { pinMode='unlock'; lockMsg('Inserisci il PIN'); $('#restoreBtn').hidden=true; }
+  if (!S.meta){ pinMode='setup1'; lockMsg('Create a PIN (4–8 digits)'); $('#restoreBtn').hidden=false; }
+  else { pinMode='unlock'; lockMsg('Enter your PIN'); $('#restoreBtn').hidden=true; }
   renderDots();
 }
 let busy = false;
@@ -117,27 +117,27 @@ async function pinOk(){
   if (busy) return;
   busy = true;
   try { await pinOk2(); }
-  catch(err){ pinBuf=''; renderDots(); lockMsg('Errore: ' + (err?.message || err) + '. Riprova'); shake(); }
+  catch(err){ pinBuf=''; renderDots(); lockMsg('Error: ' + (err?.message || err) + '. Try again'); shake(); }
   finally { busy = false; }
 }
 async function pinOk2(){
-  if (pinBuf.length < 4){ lockMsg('Il PIN deve avere almeno 4 cifre'); shake(); return; }
-  if (pinMode==='setup1'){ pinFirst=pinBuf; pinBuf=''; pinMode='setup2'; lockMsg('Ripeti il PIN'); renderDots(); return; }
+  if (pinBuf.length < 4){ lockMsg('The PIN must have at least 4 digits'); shake(); return; }
+  if (pinMode==='setup1'){ pinFirst=pinBuf; pinBuf=''; pinMode='setup2'; lockMsg('Repeat the PIN'); renderDots(); return; }
   if (pinMode==='setup2'){
-    if (pinBuf!==pinFirst){ pinMode='setup1'; pinBuf=''; pinFirst=''; lockMsg('I PIN non coincidono. Riprova'); shake(); renderDots(); return; }
-    lockMsg('Creo la cassaforte…');
+    if (pinBuf!==pinFirst){ pinMode='setup1'; pinBuf=''; pinFirst=''; lockMsg("The PINs don't match. Try again"); shake(); renderDots(); return; }
+    lockMsg('Creating your safe…');
     const salt = crypto.getRandomValues(new Uint8Array(16));
     KEY = await deriveKey(pinBuf, salt);
     S.meta = {salt:b64(salt), check: await enc('ok'), created:Date.now(), lastBackup:null};
     await kvSet('meta', S.meta); await saveSettings();
     return openApp();
   }
-  lockMsg('Apro…');
+  lockMsg('Opening…');
   try{
     const key = await deriveKey(pinBuf, unb64(S.meta.salt));
     if (await dec(S.meta.check, key) !== 'ok') throw 0;
     KEY = key;
-  }catch{ pinBuf=''; renderDots(); lockMsg('PIN sbagliato'); shake(); return; }
+  }catch{ pinBuf=''; renderDots(); lockMsg('Wrong PIN'); shake(); return; }
   await openApp();
 }
 $('#keypad').addEventListener('click', e => {
@@ -182,7 +182,7 @@ function needTool(msg){ toast(msg); }
 let toastT;
 function toast(msg, undo){
   const t = $('#toast'); clearTimeout(toastT);
-  t.innerHTML = esc(msg) + (undo ? ' <button>Annulla</button>' : '');
+  t.innerHTML = esc(msg) + (undo ? ' <button>Undo</button>' : '');
   t.hidden = false;
   if (undo) t.querySelector('button').onclick = () => { undo(); t.hidden = true; };
   toastT = setTimeout(()=> t.hidden = true, undo ? 4500 : 2200);
@@ -204,14 +204,14 @@ const opts = (arr, sel) => arr.map(([v,l]) => `<option value="${v}" ${String(v)=
 const range = (a,b,step=1) => { const r=[]; for(let i=a;i<=b+1e-9;i+=step) r.push(Math.round(i*100)/100); return r; };
 function wheelSheet(title, selects, onOk){
   openSheet(`<h3>${esc(title)}</h3><div class="row">${selects.map((s,i)=>`<select id="w${i}" aria-label="${esc(s.label)}">${opts(s.values,s.sel)}</select>`).join('')}</div>
-    <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okw">Conferma</button></div>`);
+    <div class="btns"><button id="cx">Cancel</button><button class="ok" id="okw">Confirm</button></div>`);
   $('#cx').onclick = closeSheet;
   $('#okw').onclick = () => { const v = selects.map((_,i)=>$('#w'+i).value); closeSheet(); onOk(v); };
 }
 
 // ---------- render ----------
 function renderAll(){
-  $('#monthTitle').textContent = S.view==='hoek' ? 'Hoekédex' : S.view==='sogni' ? 'Sogni' : S.view==='year' ? `Year ${S.y}` : `${MESI[S.m]} ${S.y}`;
+  $('#monthTitle').textContent = S.view==='hoek' ? 'Hoekédex' : S.view==='sogni' ? 'Dreams' : S.view==='year' ? `Year ${S.y}` : `${MESI[S.m]} ${S.y}`;
   if (S.view==='hoek') return renderHoek();
   if (S.view==='sogni') return renderSogni();
   if (S.view==='year'){ renderYear(); return layoutZoom(); }
@@ -246,7 +246,7 @@ function renderP0(){
     h += `<div class="day ${isToday(d)?'today':''}">${d}</div>`;
     h += COLS.map(c => {
       const txt = c.k==='w420' && dd?.yn?.w420 && dd.canne ? dd.canne : '';
-      return `<button class="c ${c.sep?'sep':''} ${c.auto?'auto':''} ${cellClass(c,dd)}" data-d="${d}" data-c="${c.k}" aria-label="${esc(c.l)} giorno ${d}">${txt}</button>`;
+      return `<button class="c ${c.sep?'sep':''} ${c.auto?'auto':''} ${cellClass(c,dd)}" data-d="${d}" data-c="${c.k}" aria-label="${esc(c.l)} day ${d}">${txt}</button>`;
     }).join('');
   }
   h += `</div><div class="graphs" style="flex:1">`;
@@ -341,7 +341,7 @@ function renderP2(){
   ];
   let h = `<h3>Stats</h3><div class="stats">`;
   h += cards.map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
-  h += `<div class="st"><span>Flip</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}<div class="flipbtns"><button id="flipM" aria-label="Meno">−</button><button id="flipP" aria-label="Più">+</button></div></div>`;
+  h += `<div class="st"><span>Flip</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}<div class="flipbtns"><button id="flipM" aria-label="Minus">−</button><button id="flipP" aria-label="Plus">+</button></div></div>`;
   h += `</div>
     <div class="free"><div><h3>Song of the month</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button></div>
     <div><h3>Moment of the month</h3><button class="line" id="pensiero">${esc(mo.pensiero||'')}</button></div></div>`;
@@ -370,20 +370,20 @@ $('#p0').addEventListener('click', e => {
 });
 function tapCell(d, k){
   const dd = day(d), keyM = mkey(S.y,S.m);
-  if (k==='screen3') return toast('Si colora da solo: inserisci lo screen time nel grafico');
+  if (k==='screen3') return toast('It fills in by itself: enter the screen time in the graph');
   if (S.tool==='eraser'){
     const undo = snapshot();
     if (k==='mood') delete dd.mood; else { delete dd.yn[k]; if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex') delete dd.hoek; }
-    save(); renderAll(); return toast('Cancellato', undo);
+    save(); renderAll(); return toast('Erased', undo);
   }
   if (k==='mood'){
     openSheet(`<h3>Mood, day ${d}</h3><div class="moods">${[1,2,3,4,5].map(i=>`<button data-m="${i}" class="${dd.mood===i?'sel':''}" style="background:var(--m${i})">${i}</button>`).join('')}</div>
-      <p class="small">1 = awful day · 5 = top</p><div class="btns"><button id="cx">Annulla</button></div>`);
+      <p class="small">1 = awful day · 5 = top</p><div class="btns"><button id="cx">Cancel</button></div>`);
     $('#cx').onclick = closeSheet;
     $('#sheet').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { dd.mood = +b.dataset.m; closeSheet(); save(); renderAll(); pop(d,'mood'); });
     return;
   }
-  if (S.tool!=='green' && S.tool!=='red') return needTool('Prendi la penna verde (Sì) o rossa (No)');
+  if (S.tool!=='green' && S.tool!=='red') return needTool('Take the green pen (Yes) or the red pen (No)');
   const yes = S.tool==='green';
   dd.yn[k] = yes;
   if (!yes){ if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex') delete dd.hoek; }
@@ -396,8 +396,8 @@ function pop(d,k){ const el = $(`#p0 .c[data-d="${d}"][data-c="${k}"]`); el?.cla
 
 function tapGraph(g, d){
   const dd = day(d);
-  if (S.tool==='eraser'){ const undo=snapshot(); delete dd[g]; save(); renderAll(); return toast('Cancellato', undo); }
-  if (g==='peso' && !PESO_DAYS.includes(d)) return toast('Il peso si segna i giorni 1, 8, 15, 22, 29');
+  if (S.tool==='eraser'){ const undo=snapshot(); delete dd[g]; save(); renderAll(); return toast('Erased', undo); }
+  if (g==='peso' && !PESO_DAYS.includes(d)) return toast('Weight is logged on days 1, 8, 15, 22, 29');
   if (g==='sonno'){
     const cur = dd.sonno ?? 450;
     return wheelSheet(`Sleep, day ${d}`, [
@@ -439,12 +439,12 @@ function allSongs(){
 function songSheet(title, cur, onOk){
   const songs = allSongs();
   openSheet(`<h3>${esc(title)}</h3>
-    <input id="sT" placeholder="Titolo" list="dlT" value="${esc(cur?.t||'')}" autocomplete="off">
+    <input id="sT" placeholder="Title" list="dlT" value="${esc(cur?.t||'')}" autocomplete="off">
     <datalist id="dlT">${songs.map(s=>`<option value="${esc(s.t)}">${esc(s.a||'')}</option>`).join('')}</datalist>
     <div style="height:8px"></div>
-    <input id="sA" placeholder="Artista" list="dlA" value="${esc(cur?.a||'')}" autocomplete="off">
+    <input id="sA" placeholder="Artist" list="dlA" value="${esc(cur?.a||'')}" autocomplete="off">
     <datalist id="dlA">${[...new Set(songs.map(s=>s.a).filter(Boolean))].map(a=>`<option value="${esc(a)}">`).join('')}</datalist>
-    <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okS">Conferma</button></div>`);
+    <div class="btns"><button id="cx">Cancel</button><button class="ok" id="okS">Confirm</button></div>`);
   const t = $('#sT'), a = $('#sA');
   t.addEventListener('change', () => { const f = songs.find(s=>s.t.toLowerCase().trim()===t.value.toLowerCase().trim()); if (f){ t.value=f.t; if (!a.value) a.value=f.a||''; } });
   $('#cx').onclick = closeSheet;
@@ -453,13 +453,13 @@ function songSheet(title, cur, onOk){
 }
 function textSheet(title, cur, onOk){
   openSheet(`<h3>${esc(title)}</h3><textarea id="tx">${esc(cur||'')}</textarea>
-    <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okT">Conferma</button></div>`);
+    <div class="btns"><button id="cx">Cancel</button><button class="ok" id="okT">Confirm</button></div>`);
   $('#cx').onclick = closeSheet;
   $('#okT').onclick = () => { const v = $('#tx').value.trim(); closeSheet(); onOk(v); };
   setTimeout(()=>$('#tx')?.focus(), 50);
 }
 function readSheet(title, text){
-  openSheet(`<h3>${esc(title)}</h3><p class="read">${esc(text)}</p><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`);
+  openSheet(`<h3>${esc(title)}</h3><p class="read">${esc(text)}</p><div class="btns"><button class="ok" id="cx">Close</button></div>`);
   $('#cx').onclick = closeSheet;
 }
 $('#p1').addEventListener('click', e => {
@@ -469,31 +469,31 @@ $('#p1').addEventListener('click', e => {
     if (S.tool==='eraser'){
       const undo = snapshot();
       if (f==='spese') delete dd.spese; else delete dd[f];
-      save(); renderAll(); return toast('Cancellato', undo);
+      save(); renderAll(); return toast('Erased', undo);
     }
     if (f==='momento'){
       if (S.tool==='black') return textSheet(`Moment to remember, day ${d}`, dd.momento, v => { if (v) dd.momento=v; else delete dd.momento; save(); renderAll(); });
       if (dd.momento) return readSheet(`Day ${d}`, dd.momento);
-      return needTool('Prendi la penna nera per scrivere');
+      return needTool('Take the black pen to write');
     }
     if (f==='song'){
       if (S.tool==='black') return songSheet(`Song of the day ${d}`, dd.song, v => { if (v) dd.song=v; else delete dd.song; save(); renderAll(); });
       if (dd.song) return readSheet(`Song of the day ${d}`, dd.song.t + (dd.song.a ? ' – '+dd.song.a : ''));
-      return needTool('Prendi la penna nera per scrivere');
+      return needTool('Take the black pen to write');
     }
     if (f==='spese') return speseSheet(d);
   }
   const ck = e.target.closest('[data-ob]');
   if (ck){ const o = month().obiettivi[+ck.dataset.ob];
-    if (S.tool==='eraser'){ const undo=snapshot(); month().obiettivi.splice(+ck.dataset.ob,1); save(); renderAll(); return toast('Obiettivo cancellato', undo); }
+    if (S.tool==='eraser'){ const undo=snapshot(); month().obiettivi.splice(+ck.dataset.ob,1); save(); renderAll(); return toast('Objective erased', undo); }
     o.done = !o.done; save(); renderAll(); return; }
   const ot = e.target.closest('[data-obt]');
   if (ot){ const i = +ot.dataset.obt, o = month().obiettivi[i];
-    if (S.tool==='eraser'){ const undo=snapshot(); month().obiettivi.splice(i,1); save(); renderAll(); return toast('Obiettivo cancellato', undo); }
+    if (S.tool==='eraser'){ const undo=snapshot(); month().obiettivi.splice(i,1); save(); renderAll(); return toast('Objective erased', undo); }
     if (S.tool==='black') return textSheet('Edit objective', o.t, v => { if (v) o.t=v; else month().obiettivi.splice(i,1); save(); renderAll(); });
     o.done = !o.done; save(); renderAll(); return; }
   if (e.target.closest('#addOb')){
-    if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
+    if (S.tool!=='black') return needTool('Take the black pen to write');
     return textSheet('New monthly objective', '', v => { if (v){ month().obiettivi.push({t:v, done:false}); save(); renderAll(); } });
   }
 });
@@ -503,12 +503,12 @@ function speseSheet(d){
   const draw = () => {
     const tot = list.reduce((a,e)=>a+e.c,0);
     openSheet(`<h3>Expenses, day ${d}</h3>
-      <div class="exp-list">${list.map((e,i)=>`<div class="exp"><span>${esc(e.cat)}</span><span>${fmtEur(e.c)} ${canAdd?`<button data-del="${i}">elimina</button>`:''}</span></div>`).join('') || '<p class="dim">No expenses</p>'}</div>
+      <div class="exp-list">${list.map((e,i)=>`<div class="exp"><span>${esc(e.cat)}</span><span>${fmtEur(e.c)} ${canAdd?`<button data-del="${i}">delete</button>`:''}</span></div>`).join('') || '<p class="dim">No expenses</p>'}</div>
       <p><b>Totale: ${fmtEur(tot)}</b></p>
-      ${canAdd ? `<div class="row"><select id="eu" aria-label="Euro">${opts(range(0,500).map(v=>[v,v+' €']),0)}</select><select id="ce" aria-label="Centesimi">${opts(range(0,99).map(v=>[v,','+pad(v)]),0)}</select></div>
-      <div class="row"><select id="cat" aria-label="Categoria">${opts(S.settings.cats.map(c=>[esc(c),esc(c)]),S.settings.cats[0])}<option value="__new">+ Nuova categoria…</option></select></div>
-      <div class="row" id="newCatRow" hidden><input id="newCat" placeholder="Nome categoria"></div>` : '<p class="small">Per aggiungere prendi la penna nera.</p>'}
-      <div class="btns"><button id="cx">Chiudi</button>${canAdd?'<button class="ok" id="addE">Aggiungi</button>':''}</div>`);
+      ${canAdd ? `<div class="row"><select id="eu" aria-label="Euro">${opts(range(0,500).map(v=>[v,v+' €']),0)}</select><select id="ce" aria-label="Cents">${opts(range(0,99).map(v=>[v,','+pad(v)]),0)}</select></div>
+      <div class="row"><select id="cat" aria-label="Category">${opts(S.settings.cats.map(c=>[esc(c),esc(c)]),S.settings.cats[0])}<option value="__new">+ New category…</option></select></div>
+      <div class="row" id="newCatRow" hidden><input id="newCat" placeholder="Category name"></div>` : '<p class="small">Take the black pen to add one.</p>'}
+      <div class="btns"><button id="cx">Close</button>${canAdd?'<button class="ok" id="addE">Add</button>':''}</div>`);
     $('#cx').onclick = () => { if (!list.length) delete dd.spese; closeSheet(); save(); renderAll(); };
     $('#sheet').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { list.splice(+b.dataset.del,1); save(); draw(); });
     if (canAdd){
@@ -516,9 +516,9 @@ function speseSheet(d){
       $('#addE').onclick = async () => {
         const c = +$('#eu').value*100 + +$('#ce').value;
         let cat = $('#cat').value;
-        if (cat==='__new'){ cat = $('#newCat').value.trim(); if (!cat) return toast('Scrivi il nome della categoria');
+        if (cat==='__new'){ cat = $('#newCat').value.trim(); if (!cat) return toast('Write the category name');
           if (!S.settings.cats.includes(cat)){ S.settings.cats.push(cat); await saveSettings(); } }
-        if (!c) return toast('Scegli una cifra');
+        if (!c) return toast('Pick an amount');
         list.push({c, cat}); save(); renderAll(); draw();
       };
     }
@@ -545,15 +545,15 @@ function pickPhoto(target){ photoTarget = target; pickingFile = true; $('#fileIm
 $('#fileImg').addEventListener('change', async () => {
   pickingFile = false;
   const f = $('#fileImg').files[0]; if (!f || !photoTarget) return;
-  toast('Salvo la foto…');
+  toast('Saving the photo…');
   try{
     if (photoTarget.h) return await saveHoekPhoto(await compress(f), photoTarget);
     if (photoTarget.yr) return await saveYearPhoto(await compress(f), photoTarget.yr);
     const data = await compress(f), {k, d} = photoTarget, key = d==='mese' ? `${k}-mese` : `${k}-${pad(d)}`;
     await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
     const mo = month(k); if (d==='mese') mo.fotoMese = 'upload'; else mo.photos[d] = true;
-    save(k); renderAll(); toast('Foto salvata');
-  }catch{ toast('Non riesco a leggere questa foto'); }
+    save(k); renderAll(); toast('Photo saved');
+  }catch{ toast("Can't read this photo"); }
 });
 window.addEventListener('focus', () => { setTimeout(()=>{ pickingFile = false; }, 1500); });
 
@@ -564,20 +564,20 @@ async function onP23(e){
     const d = +ph.dataset.ph, key = `${k}-${pad(d)}`;
     if (S.tool==='eraser' && mo.photos[d]){
       if (!confirmDel()) return;
-      await kvDel('p:'+key); delete S.photoCache[key]; delete mo.photos[d]; save(); renderAll(); return toast('Foto cancellata');
+      await kvDel('p:'+key); delete S.photoCache[key]; delete mo.photos[d]; save(); renderAll(); return toast('Photo deleted');
     }
     if (S.tool==='black') return pickPhoto({k, d});
-    if (mo.photos[d]){ const src = await photo(key); return openSheet(`<h3>Day ${d}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`), $('#cx').onclick = closeSheet; }
-    return needTool('Prendi la penna nera per aggiungere la foto');
+    if (mo.photos[d]){ const src = await photo(key); return openSheet(`<h3>Day ${d}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Close</button></div>`), $('#cx').onclick = closeSheet; }
+    return needTool('Take the black pen to add the photo');
   }
   if (e.target.closest('#bigPh')){
     const key = `${k}-mese`;
-    if (S.tool==='eraser' && mo.fotoMese){ if (!confirmDel()) return; await kvDel('p:'+key); delete S.photoCache[key]; mo.fotoMese=null; save(); renderAll(); return toast('Foto del mese cancellata'); }
+    if (S.tool==='eraser' && mo.fotoMese){ if (!confirmDel()) return; await kvDel('p:'+key); delete S.photoCache[key]; mo.fotoMese=null; save(); renderAll(); return toast('Pic of the month deleted'); }
     if (S.tool==='black'){
       const days = Object.keys(mo.photos).map(Number).sort((a,b)=>a-b);
       openSheet(`<h3>Pic of the month</h3><p class="small">Pick one of the daily pics or upload a new one.</p>
         <div class="pick">${days.map(d=>`<button data-pk="${d}"><img alt="" data-src="${k}-${pad(d)}"></button>`).join('')}</div>
-        <div class="btns"><button id="cx">Annulla</button><button class="ok" id="up">Carica nuova</button></div>`);
+        <div class="btns"><button id="cx">Cancel</button><button class="ok" id="up">Upload new</button></div>`);
       for (const img of $('#sheet').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; }
       $('#cx').onclick = closeSheet;
       $('#up').onclick = () => { closeSheet(); pickPhoto({k, d:'mese'}); };
@@ -587,24 +587,24 @@ async function onP23(e){
       });
       return;
     }
-    if (mo.fotoMese){ const src = await photo(key); openSheet(`<h3>Pic of the month</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`); $('#cx').onclick = closeSheet; return; }
-    return needTool('Prendi la penna nera');
+    if (mo.fotoMese){ const src = await photo(key); openSheet(`<h3>Pic of the month</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Close</button></div>`); $('#cx').onclick = closeSheet; return; }
+    return needTool('Take the black pen');
   }
   if (e.target.closest('#songMese')){
-    if (S.tool==='eraser'){ const undo=snapshot(); mo.songMese=null; save(); renderAll(); return toast('Cancellato', undo); }
-    if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
+    if (S.tool==='eraser'){ const undo=snapshot(); mo.songMese=null; save(); renderAll(); return toast('Erased', undo); }
+    if (S.tool!=='black') return needTool('Take the black pen to write');
     return songSheet('Song of the month', mo.songMese, v => { mo.songMese = v; save(); renderAll(); });
   }
   if (e.target.closest('#pensiero')){
-    if (S.tool==='eraser'){ const undo=snapshot(); mo.pensiero=''; save(); renderAll(); return toast('Cancellato', undo); }
+    if (S.tool==='eraser'){ const undo=snapshot(); mo.pensiero=''; save(); renderAll(); return toast('Erased', undo); }
     if (S.tool==='black') return textSheet('Moment of the month', mo.pensiero, v => { mo.pensiero = v; save(); renderAll(); });
     if (mo.pensiero) return readSheet('Moment of the month', mo.pensiero);
-    return needTool('Prendi la penna nera per scrivere');
+    return needTool('Take the black pen to write');
   }
 }
 $('#p2').addEventListener('click', onP23);
 $('#p3').addEventListener('click', onP23);
-function confirmDel(){ return window.confirm ? window.confirm('Cancellare la foto?') : true; }
+function confirmDel(){ return window.confirm ? window.confirm('Delete this photo?') : true; }
 
 // ---------- Hoekédex ----------
 // Scheda: {id, name, nat, entry:'AAAA-MM-GG', eta, avv, catt, look (0,5–5), voto (1–10), pensiero, media, grande, piccole:[id]}
@@ -617,7 +617,7 @@ const NAZ = ('IT AL AD AT BE BY BA BG HR CY CZ DK EE FI FR DE GR HU IS IE XK LV 
 let natName = c => c;
 try{ const dn = new Intl.DisplayNames(['en'], {type:'region'}); natName = c => { try{ return dn.of(c) || c; }catch{ return c; } }; }catch{}
 const flag = c => c ? String.fromCodePoint(...[...c].map(ch => 0x1F1E6 + ch.charCodeAt(0) - 65)) : '';
-const fmtDate = (iso, loc='it-IT') => { const [y,m,d] = iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(loc,{day:'numeric',month:'long',year:'numeric'}); };
+const fmtDate = (iso, loc='en-GB') => { const [y,m,d] = iso.split('-').map(Number); return new Date(y,m-1,d).toLocaleDateString(loc,{day:'numeric',month:'long',year:'numeric'}); };
 const isoDay = (k,d) => `${k}-${pad(d)}`;
 const todayIso = () => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth()+1)}-${pad(n.getDate())}`; };
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
@@ -660,7 +660,7 @@ function hoekPick(k, d){
 // keepOpen: la finestra resta aperta (la chiude chi la usa)
 function inputSheet(title, cur, ph, onOk, keepOpen){
   openSheet(`<h3>${esc(title)}</h3><input id="inp" placeholder="${esc(ph)}" value="${esc(cur||'')}" autocomplete="off">
-    <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okI">Conferma</button></div>`);
+    <div class="btns"><button id="cx">Cancel</button><button class="ok" id="okI">Confirm</button></div>`);
   $('#cx').onclick = closeSheet;
   $('#okI').onclick = () => { const v = $('#inp').value.trim(); if (!keepOpen) closeSheet(); onOk(v); };
   setTimeout(()=>$('#inp')?.focus(), 50);
@@ -726,16 +726,16 @@ $('#hoekBook').addEventListener('click', async e => {
   const upd = () => { saveHoek(); renderHoek(); };
   if (f==='name'){
     if (S.tool==='eraser') return deleteCard(c);
-    if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
+    if (S.tool!=='black') return needTool('Take the black pen to write');
     return inputSheet('Name', c.name, 'Name (or full name)', v => { if (v){ c.name = v; upd(); } });
   }
   if (S.tool==='eraser'){
     if (!c[f]) return;
-    const undo = hoekSnapshot(); delete c[f]; upd(); return toast('Cancellato', undo);
+    const undo = hoekSnapshot(); delete c[f]; upd(); return toast('Erased', undo);
   }
   if (S.tool!=='black'){
     if (f==='pensiero' && c.pensiero) return readSheet(c.name, c.pensiero);
-    return needTool('Prendi la penna nera per scrivere');
+    return needTool('Take the black pen to write');
   }
   if (f==='nat'){
     const list = NAZ.map(k => [k, natName(k)]).sort((a,b) => a[1].localeCompare(b[1],'en'));
@@ -755,11 +755,11 @@ async function hoekPhotoTap(c, slot){
     if (!has || !confirmDel()) return;
     await kvDel('p:'+key); delete S.photoCache[key];
     if (slot==='media' || slot==='grande') delete c[slot]; else c.piccole = c.piccole.filter(x => x!==slot);
-    saveHoek(); renderHoek(); return toast('Foto cancellata');
+    saveHoek(); renderHoek(); return toast('Photo deleted');
   }
   if (S.tool==='black') return pickPhoto({h:c.id, slot});
-  if (has){ const src = await photo(key); openSheet(`<h3>${esc(c.name)}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`); $('#cx').onclick = closeSheet; return; }
-  needTool('Prendi la penna nera per aggiungere la foto');
+  if (has){ const src = await photo(key); openSheet(`<h3>${esc(c.name)}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Close</button></div>`); $('#cx').onclick = closeSheet; return; }
+  needTool('Take the black pen to add the photo');
 }
 async function saveHoekPhoto(data, {h, slot}){
   const c = S.hoek.cards.find(x => x.id===h); if (!c) return;
@@ -767,32 +767,32 @@ async function saveHoekPhoto(data, {h, slot}){
   const key = `h:${h}:${slot}`;
   await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
   if (slot==='media' || slot==='grande') c[slot] = true;
-  saveHoek(); renderHoek(); toast('Foto salvata');
+  saveHoek(); renderHoek(); toast('Photo saved');
 }
 async function deleteCard(c){
-  if (!window.confirm(`Cancellare tutta la scheda di ${c.name}? Le foto della scheda vanno perse. I Sì nel mensile restano.`)) return;
+  if (!window.confirm(`Delete the whole card of ${c.name}? Its photos will be lost. The Yes marks in the monthly notebook stay.`)) return;
   for (const slot of ['media','grande', ...(c.piccole||[])]){ await kvDel(`p:h:${c.id}:${slot}`); delete S.photoCache[`h:${c.id}:${slot}`]; }
   for (const [k,mo] of Object.entries(S.months)){
     let ch = false;
     for (const dd of Object.values(mo.days)) if (dd.hoek===c.id){ delete dd.hoek; ch = true; }
     if (ch) save(k);
   }
-  S.hoek.cards = S.hoek.cards.filter(x => x!==c); saveHoek(); renderHoek(); toast('Scheda cancellata');
+  S.hoek.cards = S.hoek.cards.filter(x => x!==c); saveHoek(); renderHoek(); toast('Card deleted');
 }
 
 // ---------- quaderno dei sogni ----------
 // S.sogni.items = {'AAAA-MM-GG': testo}. Un sogno per notte.
 function renderSogni(){
   const ds = Object.keys(S.sogni.items).sort();
-  $('#sgPage').innerHTML = `<h3>Sogni</h3>` + (ds.length ? '' : `<p class="hand hk-empty">Nessun sogno ancora.</p>`) +
+  $('#sgPage').innerHTML = `<h3>Dreams</h3>` + (ds.length ? '' : `<p class="hand hk-empty">No dreams yet.</p>`) +
     ds.map(d => `<button class="sg-e" data-sg="${d}"><span class="sg-d">${fmtDate(d)}</span><span class="sg-t">${esc(S.sogni.items[d])}</span></button>`).join('') +
-    `<button class="add" id="addSogno">+ sogno (penna nera)</button>`;
+    `<button class="add" id="addSogno">+ dream (black pen)</button>`;
 }
 function sognoSheet(date){
   const orig = S.sogni.items[date]!=null ? date : null;
-  openSheet(`<h3>Sogno</h3><input type="date" id="sgDate" value="${date}" max="${todayIso()}">
-    <div style="height:8px"></div><textarea id="tx" placeholder="Cosa hai sognato?">${esc(S.sogni.items[date]||'')}</textarea>
-    <div class="btns"><button id="cx">Annulla</button><button class="ok" id="okT">Conferma</button></div>`);
+  openSheet(`<h3>Dream</h3><input type="date" id="sgDate" value="${date}" max="${todayIso()}">
+    <div style="height:8px"></div><textarea id="tx" placeholder="What did you dream?">${esc(S.sogni.items[date]||'')}</textarea>
+    <div class="btns"><button id="cx">Cancel</button><button class="ok" id="okT">Confirm</button></div>`);
   const di = $('#sgDate');
   di.onchange = () => { const t = S.sogni.items[di.value]; if (t != null) $('#tx').value = t; };
   $('#cx').onclick = closeSheet;
@@ -809,12 +809,12 @@ $('#sgPage').addEventListener('click', e => {
   if (en){
     const d = en.dataset.sg;
     if (S.tool==='eraser'){ const copy = {...S.sogni.items}; delete S.sogni.items[d]; saveSogni(); renderSogni();
-      return toast('Sogno cancellato', () => { S.sogni.items = copy; saveSogni(); renderSogni(); }); }
+      return toast('Dream erased', () => { S.sogni.items = copy; saveSogni(); renderSogni(); }); }
     if (S.tool==='black') return sognoSheet(d);
     return;
   }
   if (e.target.closest('#addSogno')){
-    if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
+    if (S.tool!=='black') return needTool('Take the black pen to write');
     sognoSheet(todayIso());
   }
 });
@@ -859,7 +859,7 @@ function wrapped(y){
 }
 const monthAvg = (y, f) => monthsOf(y).map(mo => { if (!mo) return null; const vs = Object.values(mo.days).map(f).filter(v => v!=null); return vs.length ? avg(vs) : null; });
 function yGraph(label, vals, min, max, line){
-  const W = 560, H = 120, x = i => 8 + i*(W-16)/11, yy = v => H-16 - (Math.max(min,Math.min(max,v))-min)/(max-min)*(H-24);
+  const W = 650, H = 130, x = i => 8 + i*(W-16)/11, yy = v => H-16 - (Math.max(min,Math.min(max,v))-min)/(max-min)*(H-24);
   const pts = vals.map((v,i) => v==null ? null : [x(i), yy(v)]).filter(Boolean);
   let s = `<div class="yg"><div class="yg-l">${label}</div><svg viewBox="0 0 ${W} ${H}">
     <line x1="4" y1="${H-14}" x2="${W-2}" y2="${H-14}" class="ax"/><line x1="4" y1="4" x2="4" y2="${H-14}" class="ax"/>
@@ -936,39 +936,39 @@ $('#y1').addEventListener('click', async e => {
   const y = S.y, yd = year(y);
   const ck = e.target.closest('[data-yob]');
   if (ck){ const i = +ck.dataset.yob;
-    if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.obiettivi.splice(i,1); saveYear(); renderAll(); return toast('Obiettivo cancellato', undo); }
+    if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.obiettivi.splice(i,1); saveYear(); renderAll(); return toast('Objective erased', undo); }
     yd.obiettivi[i].done = !yd.obiettivi[i].done; saveYear(); renderAll(); return; }
   const ot = e.target.closest('[data-yobt]');
   if (ot){ const i = +ot.dataset.yobt, o = yd.obiettivi[i];
-    if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.obiettivi.splice(i,1); saveYear(); renderAll(); return toast('Obiettivo cancellato', undo); }
+    if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.obiettivi.splice(i,1); saveYear(); renderAll(); return toast('Objective erased', undo); }
     if (S.tool==='black') return textSheet('Edit objective', o.t, v => { if (v) o.t = v; else yd.obiettivi.splice(i,1); saveYear(); renderAll(); });
     o.done = !o.done; saveYear(); renderAll(); return; }
   if (e.target.closest('#addYOb')){
-    if (S.tool!=='black') return needTool('Prendi la penna nera per scrivere');
+    if (S.tool!=='black') return needTool('Take the black pen to write');
     return textSheet('New yearly objective', '', v => { if (v){ yd.obiettivi.push({t:v, done:false}); saveYear(); renderAll(); } });
   }
   const mo = e.target.closest('[data-ymo]');
   if (mo){ const m = +mo.dataset.ymo, t = S.months[mkey(y,m)]?.pensiero;
     if (t) return readSheet(`Moment of ${MESI[m]}`, t);
-    return toast('Si scrive nel quaderno di quel mese'); }
+    return toast("It's written in that month's notebook"); }
   if (e.target.closest('#yPens')){
-    if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.pensiero = ''; saveYear(); renderAll(); return toast('Cancellato', undo); }
+    if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.pensiero = ''; saveYear(); renderAll(); return toast('Erased', undo); }
     if (S.tool==='black') return textSheet(`Moment of ${y}`, yd.pensiero, v => { yd.pensiero = v; saveYear(); renderAll(); });
     if (yd.pensiero) return readSheet(`Moment of ${y}`, yd.pensiero);
-    return needTool('Prendi la penna nera per scrivere');
+    return needTool('Take the black pen to write');
   }
   const pm = e.target.closest('[data-ypm]');
   if (pm){ const m = +pm.dataset.ypm;
-    if (!S.months[mkey(y,m)]?.fotoMese) return toast('Si sceglie nel quaderno di quel mese');
-    const src = await photo(`${mkey(y,m)}-mese`); openSheet(`<h3>${MESI[m]}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`); $('#cx').onclick = closeSheet; return; }
+    if (!S.months[mkey(y,m)]?.fotoMese) return toast("It's picked in that month's notebook");
+    const src = await photo(`${mkey(y,m)}-mese`); openSheet(`<h3>${MESI[m]}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Close</button></div>`); $('#cx').onclick = closeSheet; return; }
   if (e.target.closest('#yPic')){
     const key = `${y}-anno`;
-    if (S.tool==='eraser' && yd.fotoAnno){ if (!confirmDel()) return; await kvDel('p:'+key); delete S.photoCache[key]; yd.fotoAnno = null; saveYear(); renderAll(); return toast('Foto cancellata'); }
+    if (S.tool==='eraser' && yd.fotoAnno){ if (!confirmDel()) return; await kvDel('p:'+key); delete S.photoCache[key]; yd.fotoAnno = null; saveYear(); renderAll(); return toast('Photo deleted'); }
     if (S.tool==='black'){
       const ms = monthsOf(y).map((mo,m)=>[mo,m]).filter(([mo]) => mo?.fotoMese).map(([,m]) => m);
       openSheet(`<h3>Pic of the year</h3><p class="small">Pick one of the pics of the month or upload a new one.</p>
         <div class="pick">${ms.map(m=>`<button data-pk="${m}"><img alt="" data-src="${mkey(y,m)}-mese"></button>`).join('')}</div>
-        <div class="btns"><button id="cx">Annulla</button><button class="ok" id="up">Carica nuova</button></div>`);
+        <div class="btns"><button id="cx">Cancel</button><button class="ok" id="up">Upload new</button></div>`);
       for (const img of $('#sheet').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; }
       $('#cx').onclick = closeSheet;
       $('#up').onclick = () => { closeSheet(); pickPhoto({yr:y}); };
@@ -978,14 +978,14 @@ $('#y1').addEventListener('click', async e => {
       });
       return;
     }
-    if (yd.fotoAnno){ const src = await photo(key); openSheet(`<h3>Pic of ${y}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Chiudi</button></div>`); $('#cx').onclick = closeSheet; return; }
-    return needTool('Prendi la penna nera');
+    if (yd.fotoAnno){ const src = await photo(key); openSheet(`<h3>Pic of ${y}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Close</button></div>`); $('#cx').onclick = closeSheet; return; }
+    return needTool('Take the black pen');
   }
 });
 async function saveYearPhoto(data, y){
   const key = `${y}-anno`;
   await kvSet('p:'+key, await enc(data)); S.photoCache[key] = data;
-  year(y).fotoAnno = 'upload'; saveYear(y); renderAll(); toast('Foto salvata');
+  year(y).fotoAnno = 'upload'; saveYear(y); renderAll(); toast('Photo saved');
 }
 
 // ---------- mesi e pagine ----------
@@ -993,7 +993,7 @@ $('#prevM').onclick = () => { if (S.view==='year') S.y--; else if (--S.m < 0){ S
 $('#nextM').onclick = () => { if (S.view==='year') S.y++; else if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
 // La doppia pagina è disegnata a grandezza fissa (SPREAD_W) e rimpicciolita per stare nello schermo.
 // Due dita: ingrandisci. Un dito: ti sposti. Quando non è ingrandita, scorri di lato per girare pagina.
-const ZMAX = 3, spreadW = () => S.view==='year' ? 1200 : 1000; // l'annuale è più largo
+const ZMAX = 3, spreadW = () => S.view==='year' ? 1400 : 1200; // l'annuale è più largo
 const book = $('#book'), sizer = $('#sizer'), spreads = $('#spreads');
 const Z = {s:1, fit:1, spread:0};
 function applyZoom(){
@@ -1059,17 +1059,17 @@ window.addEventListener('orientationchange', () => setTimeout(()=>layoutZoom(tru
 
 
 // ---------- menu: backup ----------
-function ago(ts){ if (!ts) return 'mai'; const d = Math.floor((Date.now()-ts)/86400000); return d===0 ? 'oggi' : d===1 ? 'ieri' : `${d} giorni fa`; }
+function ago(ts){ if (!ts) return 'never'; const d = Math.floor((Date.now()-ts)/86400000); return d===0 ? 'today' : d===1 ? 'yesterday' : `${d} days ago`; }
 $('#menuBtn').onclick = () => {
   openSheet(`<h3>Menu</h3><div class="menu-list">
-    <button id="mBackup">💾 Fai il backup (salvalo su Google Drive)</button>
-    <button id="mRestore">↩︎ Ripristina da un backup</button>
-    <button id="mLock">🔒 Blocca adesso</button>
+    <button id="mBackup">💾 Back up (save it to Google Drive)</button>
+    <button id="mRestore">↩︎ Restore from a backup</button>
+    <button id="mLock">🔒 Lock now</button>
     <button id="mHoek">📕 Hoekédex</button>
-    <button id="mSogni">🌙 Quaderno dei sogni</button>
-    <button id="mYear">📘 Quaderno annuale</button></div>
-    <p class="small">Ultimo backup: ${ago(S.meta?.lastBackup)}. Il backup è cifrato: si apre solo con il tuo PIN.</p>
-    <div class="btns"><button id="cx">Chiudi</button></div>`);
+    <button id="mSogni">🌙 Dream journal</button>
+    <button id="mYear">📘 Yearly notebook</button></div>
+    <p class="small">Last backup: ${ago(S.meta?.lastBackup)}. The backup is encrypted: it only opens with your PIN.</p>
+    <div class="btns"><button id="cx">Close</button></div>`);
   $('#cx').onclick = closeSheet;
   $('#mBackup').onclick = doBackup;
   $('#mRestore').onclick = () => { closeSheet(); startRestore(); };
@@ -1088,26 +1088,26 @@ async function doBackup(){
     if (navigator.canShare?.({files:[file]})){ pickingFile = true; await navigator.share({files:[file], title:name}); pickingFile = false; }
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000); }
     S.meta.lastBackup = Date.now(); await kvSet('meta', S.meta);
-    closeSheet(); toast('Backup pronto. Scegli Google Drive o "Salva su File"');
-  }catch(err){ pickingFile = false; if (err?.name!=='AbortError') toast('Backup non riuscito'); }
+    closeSheet(); toast('Backup ready. Choose Google Drive or "Save to Files"');
+  }catch(err){ pickingFile = false; if (err?.name!=='AbortError') toast('Backup failed'); }
 }
 function startRestore(){ pickingFile = true; $('#fileBackup').value=''; $('#fileBackup').click(); }
 $('#restoreBtn').onclick = startRestore;
 $('#fileBackup').addEventListener('change', async () => {
   pickingFile = false;
   const f = $('#fileBackup').files[0]; if (!f) return;
-  let data; try{ data = JSON.parse(await f.text()); }catch{ return toast('File di backup non valido'); }
-  if (data?.app!=='journal' || !data.meta?.salt) return toast('Questo non è un backup del Journal');
-  if (!window.confirm('Il ripristino sostituisce TUTTI i dati su questo telefono con quelli del backup. Continuare?')) return;
+  let data; try{ data = JSON.parse(await f.text()); }catch{ return toast('Invalid backup file'); }
+  if (data?.app!=='journal' || !data.meta?.salt) return toast('This is not a Journal backup');
+  if (!window.confirm('Restoring replaces ALL the data on this phone with the backup. Continue?')) return;
   await kvClear();
   for (const [k,v] of data.records) await kvSet(k, v);
   await kvSet('meta', {...data.meta, lastBackup:data.exported});
-  toast('Backup ripristinato. Inserisci il PIN del backup');
+  toast('Backup restored. Enter the backup PIN');
   showLock();
 });
 
 // ---------- errori visibili (per capire subito cosa non va sull'iPhone) ----------
-const showErr = m => { if (!$('#lock').hidden) lockMsg('Errore: ' + m); else toast('Errore: ' + m); };
+const showErr = m => { if (!$('#lock').hidden) lockMsg('Error: ' + m); else toast('Error: ' + m); };
 window.addEventListener('error', e => showErr(e.message));
 window.addEventListener('unhandledrejection', e => showErr(e.reason?.message || String(e.reason)));
 

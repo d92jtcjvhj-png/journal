@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -22,20 +22,20 @@
 <section id="lock" class="lock">
   <div class="lock-box">
     <h1 class="hand">Journal</h1>
-    <p id="lockMsg" class="lock-msg">Inserisci il PIN</p>
+    <p id="lockMsg" class="lock-msg">Enter your PIN</p>
     <div id="dots" class="dots"></div>
     <div class="keypad" id="keypad"></div>
-    <button id="restoreBtn" class="link-btn" hidden>Ripristina da un backup</button>
+    <button id="restoreBtn" class="link-btn" hidden>Restore from a backup</button>
   </div>
 </section>
 
 <!-- App -->
 <section id="app" class="app" hidden>
   <header class="top">
-    <button class="icon-btn" id="backBtn" aria-label="Torna al mensile" hidden>‹</button>
-    <button class="icon-btn" id="prevM" aria-label="Mese precedente">‹</button>
+    <button class="icon-btn" id="backBtn" aria-label="Back to the monthly notebook" hidden>‹</button>
+    <button class="icon-btn" id="prevM" aria-label="Previous">‹</button>
     <h2 id="monthTitle" class="hand month-title"></h2>
-    <button class="icon-btn" id="nextM" aria-label="Mese successivo">›</button>
+    <button class="icon-btn" id="nextM" aria-label="Next">›</button>
     <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">⋯</button>
   </header>
 
@@ -64,10 +64,10 @@
 
   <!-- Penne e gomma sul tavolo -->
   <footer class="desk" id="desk">
-    <button class="tool pen black" data-tool="black" aria-label="Penna nera"><span></span></button>
-    <button class="tool pen green" data-tool="green" aria-label="Penna verde"><span></span></button>
-    <button class="tool pen red" data-tool="red" aria-label="Penna rossa"><span></span></button>
-    <button class="tool eraser" data-tool="eraser" aria-label="Gomma"><span></span></button>
+    <button class="tool pen black" data-tool="black" aria-label="Black pen"><span></span></button>
+    <button class="tool pen green" data-tool="green" aria-label="Green pen"><span></span></button>
+    <button class="tool pen red" data-tool="red" aria-label="Red pen"><span></span></button>
+    <button class="tool eraser" data-tool="eraser" aria-label="Eraser"><span></span></button>
   </footer>
 </section>
 

@@ -79,7 +79,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .tbl2 .t.e{text-align:right}
 .p1wrap{display:flex;gap:14px;align-items:flex-start}
 .p1wrap .tbl2{flex:1}
-.side{flex:0 0 165px;display:flex;flex-direction:column;gap:14px}
+.side{flex:0 0 190px;display:flex;flex-direction:column;gap:14px}
 .box{border:2px solid var(--ink);border-radius:4px 7px 5px 6px;padding:6px 8px;background:rgba(255,255,255,.35)}
 .box h4{font-family:Caveat,cursive;font-size:22px;line-height:1.05;margin:0 0 4px;text-decoration:underline}
 .ob{display:flex;align-items:flex-start;gap:6px;font-family:Caveat,cursive;font-size:19px;padding:3px 0}
@@ -204,12 +204,12 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 /* ---------- Quaderno mensile aperto: doppia pagina ---------- */
 .zoom{flex:1;display:flex;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:4px;min-height:0}
 .sizer{position:relative;margin:auto;flex:none}
-.spreads{position:absolute;left:0;top:0;width:1000px;transform-origin:0 0}
-.spread{display:flex;width:1000px;min-height:900px;position:relative;border-radius:5px;overflow:hidden;
+.spreads{position:absolute;left:0;top:0;width:1200px;transform-origin:0 0}
+.spread{display:flex;width:1200px;min-height:900px;position:relative;border-radius:5px;overflow:hidden;
   box-shadow:0 14px 34px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.25)}
 .spread::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:44px;margin-left:-22px;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(0,0,0,.10) 40%,rgba(0,0,0,.22) 50%,rgba(0,0,0,.10) 60%,transparent)}
-.spread .page{flex:0 0 500px;margin:0;border-radius:0;overflow:visible;padding:16px 20px 22px}
+.spread .page{flex:0 0 600px;margin:0;border-radius:0;overflow:visible;padding:16px 20px 22px}
 .spread .page:first-child{padding-right:26px}
 .spread .page:last-child{padding-left:26px}
 .spreads.turnL .spread:not([hidden]){animation:turnL .5s cubic-bezier(.2,.7,.2,1)}
@@ -273,8 +273,8 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .ypm{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
 .ypics .big{margin:0;aspect-ratio:auto;font-size:20px;color:var(--ink2)}
 
-.spread.year{width:1200px}
-.spread.year .page{flex:0 0 600px}
+.spread.year{width:1400px}
+.spread.year .page{flex:0 0 700px}
 .ycol{display:flex;flex-direction:column;gap:12px}
 .wrap-wide .wrap{padding-left:24px}
 .wrap-wide .wrap li{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed rgba(29,27,25,.25);margin:0;padding:2px 0}

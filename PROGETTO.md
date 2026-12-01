@@ -36,8 +36,8 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Tempo di compilazione libero. Un giorno non compilato resta vuoto finché non lo compili (si possono compilare giorni passati).
 - Tecnologia: web app (PWA) su GitHub Pages pubblico. Codice visibile, dati solo sull'iPhone. Più avanti passaggio a Cloudflare (repo privato + accesso con email).
 - Priorità: sempre utilizzabile + dati al sicuro.
-- Lingua: quaderno mensile, quaderno annuale e Hoekédex scritti in inglese (anche i nomi dei mesi). Menu, avvisi, pulsanti delle finestre (Annulla/Conferma/Chiudi), PIN e quaderno dei sogni restano in italiano. Le categorie di spesa sono dati di Nicolò (Tabacchi, Fumo (canne), Bar, Ristorante…) e restano come le ha scritte.
-- Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni e quaderno annuale si aprono dal menu ⋯.
+- Lingua: tutta l'app è in inglese (quaderni, Hoekédex, quaderno dei sogni, menu, avvisi, pulsanti, PIN, nomi dei mesi). Le categorie di spesa sono dati di Nicolò (Tabacchi, Fumo (canne), Bar, Ristorante…) e restano come le ha scritte. Le risposte a Nicolò in chat restano in italiano.
+- Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni ("Dream journal") e quaderno annuale ("Yearly notebook") si aprono dal menu ⋯.
 
 ## Come si inseriscono i dati
 
@@ -53,6 +53,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Mensile e annuale si vedono come quaderno aperto: doppia pagina intera (sinistra + destra insieme).
 - iPhone in verticale: doppia pagina intera rimpicciolita, si ingrandisce con due dita; da ingrandita il dito sposta la vista.
 - Si può girare l'iPhone in orizzontale per vederla più grande (le penne vanno in colonna a destra).
+- Larghezza dei fogli: mensile 600 per foglio, annuale 700 (l'annuale resta più largo).
 - Mensile: si apre sulla doppia pagina 1; colpo di dito di lato (o i pulsanti in alto "Grid · Moments" / "Stats · Pics") per la doppia pagina 2.
 
 ## Quaderno mensile
@@ -61,7 +62,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ### Doppia pagina 1 — sinistra: griglia + grafici
 - Colonna dei giorni 1–31 dall'alto in basso.
-- Colonne in quest'ordine: Workout, Cold shower | Reading, Screen <3h | 420, Alcol, Procrastination, Gambling | Sex, Snowboard | Mood.
+- Colonne in quest'ordine: Workout, Cold shower | Reading, Screen <3h | 420, Alcohol, Procrastination, Gambling | Sex, Snowboard | Mood.
 - 420: dopo il verde l'app chiede il numero di canne, scritto piccolo nella casella senza coprire il colore.
 - Reading: dopo il verde rotella dei minuti; i minuti non si scrivono nella casella, vanno nelle statistiche del mese.
 - Screen <3h: si colora da solo dallo screen time inserito (< 3 ore = verde).
@@ -121,7 +122,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 
 ## Quaderno dei sogni (fase 2)
 
-- Quadernetto nascosto sulla scrivania (fase 5). Stile appunti: data + sogno scritto libero, occupa lo spazio che serve. In italiano.
+- Quadernetto nascosto sulla scrivania (fase 5), titolo "Dreams". Stile appunti: data + sogno scritto libero, occupa lo spazio che serve.
 - Un solo sogno per giorno (si dorme una volta). Data di oggi già pronta, si può cambiare per i giorni passati.
 
 ## Stile (fase 4)
@@ -173,7 +174,7 @@ Ogni fase si prova sull'iPhone prima di passare alla successiva.
 - Backup: file `.json` con tutti i record cifrati; si ripristina solo con lo stesso PIN.
 
 ### Doppia pagina e zoom
-- Mensile (`#sp0`, `#sp1`) e annuale (`#sp2`) stanno nello stesso contenitore con lo zoom. Larghezza fissa: 1000 px il mensile, 1200 px l'annuale (`spreadW()` in `app.js`), rimpicciolita con `transform: scale` per stare nello schermo.
+- Mensile (`#sp0`, `#sp1`) e annuale (`#sp2`) stanno nello stesso contenitore con lo zoom. Larghezza fissa: 1200 px il mensile (600 per foglio), 1400 px l'annuale (700 per foglio) (`spreadW()` in `app.js`), rimpicciolita con `transform: scale` per stare nello schermo.
 - Zoom con due dita gestito a mano (lo zoom di sistema di Safari è bloccato). Il colpo di dito di lato gira pagina solo nel mensile e solo quando non è ingrandito.
 
 ### Collegamenti tra quaderni
