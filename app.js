@@ -308,7 +308,8 @@ function renderP1(){
   }
   h += `</div><div class="side"><div class="box"><h4>Monthly Objectives</h4>`;
   h += mo.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-ob="${i}">${o.done?'✓':''}</button><button class="tx" data-obt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
-  h += `<button class="add" id="addOb">+ objective (black pen)</button></div><div class="box"><h4>Monthly Expenses</h4>${speseRecap(mo)}</div></div></div>`;
+  h += `<button class="add" id="addOb">+ objective (black pen)</button></div><div class="box"><h4>Monthly Expenses</h4>${speseRecap(mo)}</div>
+    <div class="box thought"><h4>Thought of the month</h4><button class="ypens" id="pensiero">${esc(mo.pensiero||'')}</button></div></div></div>`;
   $('#p1').innerHTML = h;
 }
 function speseRecap(mo){
@@ -353,12 +354,21 @@ function renderP2(){
     ['Weight, start of month', st.pesoIn!=null?f1(st.pesoIn)+' kg':'—', ''],
     ['Weight, end of month', st.pesoFin!=null?f1(st.pesoFin)+' kg':'—', delta(st.pesoFin,pv.pesoFin,v=>f1(v)+' kg',null)],
   ];
-  let h = `<h3>Stats</h3><div class="stats">`;
-  h += cards.map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
+  // stessi riquadri delle stats dell'annuale; i giorni verdi su quanti giorni ha il mese
+  const N = daysIn(S.y,S.m), ds = Object.values(mo.days), pmo = S.months[mkey(pd.getFullYear(),pd.getMonth())];
+  const goodDown = {w420:true, alcol:true, procrast:true, azzardo:true};
+  let h = `<h3>Stats</h3><div class="ycards">`;
+  h += cards.slice(0,2).map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
   h += `<div class="st"><span>Flip</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}<div class="flipbtns"><button id="flipM" aria-label="Minus">−</button><button id="flipP" aria-label="Plus">+</button></div></div>`;
-  h += `</div>
-    <div class="free"><div><h3>Song of the month</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button></div>
-    <div><h3>Moment of the month</h3><button class="line" id="pensiero">${esc(mo.pensiero||'')}</button></div></div>`;
+  h += cards.slice(2).map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
+  h += `</div><div class="ygreen">`;
+  h += YN_COLS.map(c => {
+    const v = ds.filter(x => isGreen(c,x)).length, pvv = pmo ? Object.values(pmo.days).filter(x => isGreen(c,x)).length : null;
+    return `<div class="yg-d"><span>${esc(c.l)}</span><b>${v}<small>/${N}</small></b><i><u style="width:${v/N*100}%"></u></i>${delta(v, pvv, x=>x+' days', goodDown[c.k] ?? false)}</div>`;
+  }).join('');
+  h += `</div><h3>Song of the month</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button>`;
+  const top = topSongs(ds.map(x => x.song), 3);
+  h += `<h3>Top songs</h3><div class="wrap-wide">${top.length ? `<ol class="wrap">${top.map(s => `<li><span>${esc(s.t)}${s.a ? `<em>${esc(s.a)}</em>` : ''}</span><b>×${s.n}</b></li>`).join('')}</ol>` : `<p class="dim">No songs yet</p>`}</div>`;
   $('#p2').innerHTML = h;
 }
 
@@ -611,11 +621,12 @@ async function onP23(e){
   }
   if (e.target.closest('#pensiero')){
     if (S.tool==='eraser'){ const undo=snapshot(); mo.pensiero=''; save(); renderAll(); return toast('Erased', undo); }
-    if (S.tool==='black') return textSheet('Moment of the month', mo.pensiero, v => { mo.pensiero = v; save(); renderAll(); });
-    if (mo.pensiero) return readSheet('Moment of the month', mo.pensiero);
+    if (S.tool==='black') return textSheet('Thought of the month', mo.pensiero, v => { mo.pensiero = v; save(); renderAll(); });
+    if (mo.pensiero) return readSheet('Thought of the month', mo.pensiero);
     return needTool('Take the black pen to write');
   }
 }
+$('#p1').addEventListener('click', onP23); // thought of the month sta in pagina 2
 $('#p2').addEventListener('click', onP23);
 $('#p3').addEventListener('click', onP23);
 function confirmDel(){ return window.confirm ? window.confirm('Delete this photo?') : true; }
@@ -865,11 +876,16 @@ function yearStats(y){
   for (const c of YN_COLS) st.green[c.k] = ds.filter(v => isGreen(c,v)).length;
   return st;
 }
-function wrapped(y){
+// canzoni uguali = stesso titolo e artista; le più presenti per prime
+function topSongs(list, n){
   const m = new Map();
-  const add = s => { if (!s?.t) return; const k = (s.t+'|'+(s.a||'')).toLowerCase().trim(); const e = m.get(k) || {t:s.t, a:s.a, n:0}; e.n++; m.set(k,e); };
-  for (const mo of monthsOf(y)) if (mo){ for (const dd of Object.values(mo.days)) add(dd.song); add(mo.songMese); }
-  return [...m.values()].sort((a,b) => b.n-a.n).slice(0,5);
+  for (const s of list){ if (!s?.t) continue; const k = (s.t+'|'+(s.a||'')).toLowerCase().trim(); const e = m.get(k) || {t:s.t, a:s.a, n:0}; e.n++; m.set(k,e); }
+  return [...m.values()].sort((a,b) => b.n-a.n).slice(0,n);
+}
+function wrapped(y){
+  const list = [];
+  for (const mo of monthsOf(y)) if (mo){ for (const dd of Object.values(mo.days)) list.push(dd.song); list.push(mo.songMese); }
+  return topSongs(list, 5);
 }
 const monthAvg = (y, f) => monthsOf(y).map(mo => { if (!mo) return null; const vs = Object.values(mo.days).map(f).filter(v => v!=null); return vs.length ? avg(vs) : null; });
 function yGraph(label, vals, min, max, line){
@@ -930,12 +946,12 @@ function renderYear(){
   const spent = perM.map((v,m)=>[m,v]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
   const most = spent.slice(0,3), least = spent.slice(3).slice(-3).reverse();
   const mrow = ([m,v]) => `<li><span>${MESI[m]}</span><span>${fmtEur(v)}</span></li>`;
-  h = `<div class="ytop"><div class="box"><h4>Moments of the month</h4><div class="ymoments">${monthsOf(y).map((mo,m) => `<button class="ymo" data-ymo="${m}"><b>${MESI[m]}</b><span>${esc(mo?.pensiero||'')}</span></button>`).join('')}</div></div>`;
+  h = `<div class="ytop"><div class="box"><h4>Thoughts of the month</h4><div class="ymoments">${monthsOf(y).map((mo,m) => `<button class="ymo" data-ymo="${m}"><b>${MESI[m]}</b><span>${esc(mo?.pensiero||'')}</span></button>`).join('')}</div></div>`;
   h += `<div class="ycol"><div class="box"><h4>Yearly Objectives</h4>`;
   h += yd.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-yob="${i}">${o.done?'✓':''}</button><button class="tx" data-yobt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
   h += `<button class="add" id="addYOb">+ objective (black pen)</button>`;
   h += `<div class="ys-h">Monthly objectives done</div><div class="yrecap">${monthsOf(y).map((mo,m) => { const ob = mo?.obiettivi||[]; return `<span><b>${MESI3[m]}</b> ${ob.length ? ob.filter(o=>o.done).length+'/'+ob.length : '—'}</span>`; }).join('')}</div></div>`;
-  h += `<div class="box"><h4>Moment of the year</h4><button class="ypens" id="yPens">${esc(yd.pensiero||'')}</button></div></div></div>`;
+  h += `<div class="box"><h4>Thought of the year</h4><button class="ypens" id="yPens">${esc(yd.pensiero||'')}</button></div></div></div>`;
   h += `<div class="box yexp"><h4>Expenses of the year</h4><div class="yexp-in"><div>`;
   h += cats.length ? cats.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>` : `<p class="dim">No expenses</p>`;
   h += `</div><div><div class="ys-h">Most expensive months</div>${most.length ? `<ol class="rank">${most.map(mrow).join('')}</ol>` : '<p class="dim">—</p>'}
@@ -963,12 +979,12 @@ $('#y1').addEventListener('click', async e => {
   }
   const mo = e.target.closest('[data-ymo]');
   if (mo){ const m = +mo.dataset.ymo, t = S.months[mkey(y,m)]?.pensiero;
-    if (t) return readSheet(`Moment of ${MESI[m]}`, t);
+    if (t) return readSheet(`Thought of ${MESI[m]}`, t);
     return toast("It's written in that month's notebook"); }
   if (e.target.closest('#yPens')){
     if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.pensiero = ''; saveYear(); renderAll(); return toast('Erased', undo); }
-    if (S.tool==='black') return textSheet(`Moment of ${y}`, yd.pensiero, v => { yd.pensiero = v; saveYear(); renderAll(); });
-    if (yd.pensiero) return readSheet(`Moment of ${y}`, yd.pensiero);
+    if (S.tool==='black') return textSheet(`Thought of ${y}`, yd.pensiero, v => { yd.pensiero = v; saveYear(); renderAll(); });
+    if (yd.pensiero) return readSheet(`Thought of ${y}`, yd.pensiero);
     return needTool('Take the black pen to write');
   }
   const pm = e.target.closest('[data-ypm]');

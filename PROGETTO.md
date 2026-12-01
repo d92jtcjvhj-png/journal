@@ -36,6 +36,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Tempo di compilazione libero. Un giorno non compilato resta vuoto finché non lo compili (si possono compilare giorni passati).
 - Tecnologia: web app (PWA) su GitHub Pages pubblico. Codice visibile, dati solo sull'iPhone. Più avanti passaggio a Cloudflare (repo privato + accesso con email).
 - Priorità: sempre utilizzabile + dati al sicuro.
+- Nomi: "Moments to remember" per i giorni (un momento successo); "Thought of the month / of the year" per il pensiero del mese e dell'anno (una riflessione).
 - Lingua: tutta l'app è in inglese (quaderni, Hoekédex, quaderno dei sogni, menu, avvisi, pulsanti, PIN, nomi dei mesi). Anche le categorie di spesa: Tobacco, Hash (= fumo/canne), Bar, Restaurant (i vecchi nomi italiani vengono convertiti da soli all'apertura). Le risposte a Nicolò in chat restano in italiano.
 - Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni ("Dream journal") e quaderno annuale ("Yearly notebook") si aprono dal menu ⋯.
 
@@ -81,12 +82,14 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 - Song del giorno: titolo + artista, con suggerimenti delle canzoni già inserite.
 - €: cifra + categoria per ogni spesa; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
 - In alto a destra Monthly Objectives (lista libera con spunta). Sotto Monthly Expenses: resoconto spese del mese per categoria (automatico).
+- In basso a destra, di fianco agli ultimi giorni: Thought of the month (pensiero del mese, testo libero).
 
 ### Doppia pagina 2 — sinistra: Stats
-- Numeri: Joints, Reading minutes, Flip (aggiornato a mano), Sex.
-- Medie: Avg sleep, Avg screen time, Avg mood, Weight start/end of month.
-- Confronto con il mese prima ("vs last month").
-- Sotto: Song of the month (titolo + artista, con suggerimenti) e Moment of the month (pensiero del mese, testo libero).
+- Stesso aspetto delle Stats dell'annuale (riquadri).
+- Numeri: Joints, Reading minutes, Flip (aggiornato a mano con − / +), Sex, Avg sleep, Avg screen time, Avg mood, Weight start/end of month.
+- Sotto, senza titolo, i giorni verdi di ogni voce come "6/31" con barretta verde.
+- Tutto con confronto con il mese prima ("vs last month").
+- Sotto: Song of the month (titolo + artista, con suggerimenti) e Top songs: le 3 song del giorno più presenti nel mese, con ×N.
 
 ### Doppia pagina 2 — destra: Pics of the month
 - Una foto per giorno (massimo 1) con il numero del giorno. Solo foto, niente video.
@@ -104,8 +107,8 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 - In fondo 3 grafici uno sotto l'altro, larghi quanto tutto il foglio, con le medie mensili da Jan a Dec: Sleep (linea 7,5 h), Weight (linea 68 kg), Screen time (linea 3 h).
 
 ### Pagina destra
-- In alto a sinistra: Moments of the month, 1 colonna da 12 (mese + inizio del testo; tocchi e leggi tutto). Si scrivono nel mensile.
-- In alto a destra: Yearly Objectives (lista libera con spunta) + riepilogo dei Monthly Objectives completati in ogni mese (es. "Mar 4/6"); sotto il riquadro Moment of the year (pensiero dell'anno, scritto con la penna nera).
+- In alto a sinistra: Thoughts of the month, 1 colonna da 12 (mese + inizio del testo; tocchi e leggi tutto). Si scrivono nel mensile.
+- In alto a destra: Yearly Objectives (lista libera con spunta) + riepilogo dei Monthly Objectives completati in ogni mese (es. "Mar 4/6"); sotto il riquadro Thought of the year (pensiero dell'anno, scritto con la penna nera).
 - Sotto, su tutta la larghezza, Expenses of the year: a sinistra totale per categoria + totale speso; a destra i 3 mesi più cari (Most expensive months) e i 3 più economici (Cheapest months). Contano solo i mesi in cui c'è almeno una spesa.
 - In fondo: Pics of the month (le 12 foto del mese) + Pic of the year (scelta tra le 12 oppure caricata nuova).
 
@@ -166,8 +169,8 @@ Ogni fase si prova sull'iPhone prima di passare alla successiva.
 - Record:
   - `meta`: salt, verifica PIN, data ultimo backup (non cifrato).
   - `settings`: categorie di spesa.
-  - `m:AAAA-MM`: dati del mese (giorni, obiettivi, flip, song del mese, pensiero = Moment of the month).
-  - `y:AAAA`: dati propri dell'anno (`obiettivi`, `pensiero` = Moment of the year, `fotoAnno`).
+  - `m:AAAA-MM`: dati del mese (giorni, obiettivi, flip, song del mese, pensiero = Thought of the month).
+  - `y:AAAA`: dati propri dell'anno (`obiettivi`, `pensiero` = Thought of the year, `fotoAnno`).
   - `h`: Hoekédex `{cards:[…]}`. `s`: sogni `{items:{'AAAA-MM-GG': testo}}`.
   - Foto (ognuna un record cifrato): `p:AAAA-MM-GG` (giorno), `p:AAAA-MM-mese` (mese), `p:AAAA-anno` (anno), `p:h:<id scheda>:media|grande|<id foto piccola>` (Hoekédex).
 - Le chiavi interne dei dati restano in italiano anche se le scritte sono in inglese (es. `procrast`, `doccia`, `azzardo`, `sonno`, `peso`): non rinominarle, altrimenti si perdono i dati già inseriti.
@@ -180,5 +183,5 @@ Ogni fase si prova sull'iPhone prima di passare alla successiva.
 ### Collegamenti tra quaderni
 - Il giorno del mensile con Sex = Sì tiene `hoek: <id scheda>`. Le volte della scheda si contano da questi giorni (non c'è un contatore a parte): se cancelli il Sì o lo metti rosso, la scheda scende di 1.
 - Cancellare una scheda Hoekédex: gomma sul nome (chiede conferma). I Sì nel mensile restano, scollegati.
-- L'annuale è quasi tutto calcolato dai mesi. Moments e pics of the month nell'annuale sono in sola lettura: si scrivono nel mensile.
+- L'annuale è quasi tutto calcolato dai mesi. Thoughts e pics of the month nell'annuale sono in sola lettura: si scrivono nel mensile.
 - Wrapped: conta song del giorno + song del mese con lo stesso titolo e artista.

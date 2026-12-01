@@ -77,7 +77,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .tbl2 .t{font-family:Caveat,cursive;font-size:18px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   border-bottom:1px solid rgba(29,27,25,.25);line-height:var(--row)}
 .tbl2 .t.e{text-align:right}
-.p1wrap{display:flex;gap:14px;align-items:flex-start}
+.p1wrap{display:flex;gap:14px;align-items:stretch}
 .p1wrap .tbl2{flex:1}
 .side{flex:0 0 190px;display:flex;flex-direction:column;gap:14px}
 .box{border:2px solid var(--ink);border-radius:4px 7px 5px 6px;padding:6px 8px;background:rgba(255,255,255,.35)}
@@ -293,3 +293,9 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .yexp-in{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .yexp .ys-h:first-child{margin-top:0}
 .rank li{display:flex;justify-content:space-between}
+
+/* mensile: thought of the month in fondo alla colonna di destra, di fianco agli ultimi giorni */
+.side .thought{margin-top:auto}
+.side .thought .ypens{min-height:170px}
+.ygreen + h3{margin-top:16px}
+.ypens{display:flex;align-items:flex-start}
