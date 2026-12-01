@@ -81,7 +81,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
   - Tocchi la riga del giorno nel grafico → rotella → punto e linea.
 
 ### Doppia pagina 1 — destra
-- In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera con spunta) · Monthly Expenses (resoconto spese del mese per categoria + totale, automatico) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, dentro il riquadro si scorre col dito.
+- In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera con spunta; si aggiungono dal menu ⋯ "Add monthly objective", nel quaderno non c'è il pulsante) · Monthly Expenses (resoconto spese del mese per categoria + totale, automatico) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, dentro il riquadro si scorre col dito.
 - Sotto, la tabella dei giorni a tutta larghezza del foglio, con le righe allineate alla griglia della pagina 1.
 - Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno). Colonne: Moments un po' più stretta di Song, € a destra. Titoli delle colonne su una riga, con spazio tra Moments e Song.
 - Moments to remember: testo libero; toccando si apre il testo intero.
