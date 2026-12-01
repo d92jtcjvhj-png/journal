@@ -1,6 +1,6 @@
 # Journal Project — decisioni di progetto
 
-App diario-statistiche personale, solo per Nicolò, su iPhone. Questo file è la fonte di verità per chi continua lo sviluppo (Claude Code o altre sessioni). Tutto quello che è scritto qui l'ha deciso Nicolò. **Non aggiungere decisioni senza chiederle a lui.**
+App diario-statistiche personale, solo per Nicolò, su iPhone. Questo file è la fonte di verità per chi continua lo sviluppo (Claude Code o altre sessioni). Le decisioni di prodotto le ha prese Nicolò; le "Note tecniche" spiegano come sono realizzate. **Non aggiungere decisioni senza chiederle a lui.**
 
 **Link dell'app:** https://d92jtcjvhj-png.github.io/journal/
 
@@ -26,7 +26,9 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Quando costruisci: fai tu il lavoro e spiega in breve il perché di ogni scelta.
 - Per le scelte di layout gli piace vedere più prove (screenshot) e scegliere o mescolarle.
 - Le animazioni devono essere belle: nessun limite di durata imposto.
-- Si lavora sul branch di sviluppo; si porta su `main` (= app pubblicata) quando Nicolò lo chiede.
+- Si lavora sul branch di sviluppo; si porta su `main` (= app pubblicata) quando Nicolò lo chiede, dopo aver fatto i "Controlli prima di ogni pubblicazione".
+- Prove e screenshot solo con il motore di Safari (WebKit), non con Chrome: l'app si usa solo su iPhone e Safari si comporta diversamente.
+- Ogni modifica decisa va scritta subito in questo file.
 
 ## Decisioni generali
 
@@ -39,10 +41,11 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Priorità: sempre utilizzabile + dati al sicuro.
 - Nomi: "Moments to remember" per i giorni (un momento successo); "Thought of the month / of the year" per il pensiero del mese e dell'anno (una riflessione).
 - Tutto il testo dentro i quaderni è scritto a mano (anche etichette piccole, intestazioni e scale dei grafici).
-- Lingua: tutta l'app è in inglese (quaderni, Hoekédex, quaderno dei sogni, menu, avvisi, pulsanti, PIN, nomi dei mesi). Anche le categorie di spesa: Tobacco, Hash (= fumo/canne), Bar, Restaurant (i vecchi nomi italiani vengono convertiti da soli all'apertura). Le risposte a Nicolò in chat restano in italiano.
-- Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni ("Dream journal") e quaderno annuale ("Yearly notebook") si aprono dal menu ⋯.
+- Lingua: tutta l'app è in inglese (quaderni, Hoekédex, quaderno dei sogni, menu, avvisi, pulsanti, PIN, nomi dei mesi). Anche le categorie di spesa: Tobacco, Hash (= fumo/canne), Bar, Restaurant (i vecchi nomi italiani vengono convertiti da soli all'apertura).
 
 ## Menu ⋯
+
+Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni e quaderno annuale si aprono da qui.
 
 - 💾 Back up (save it to Google Drive) · ↩︎ Restore from a backup · 🔒 Lock now
 - 📕 Hoekédex · 🌙 Dream journal · 📘 Yearly notebook
@@ -52,12 +55,12 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 
 ## Come si inseriscono i dati
 
-- Niente barra strumenti, niente evidenziatore. Sul tavolo 3 penne (nera, verde, rossa) e gomma.
+- Niente barra strumenti. Gli strumenti per scrivere sono solo 3 penne (nera, verde, rossa) e la gomma, sul tavolo sotto il quaderno.
 - Tocchi una penna (si illumina leggermente), poi tocchi la casella.
 - Sì/No: penna verde = Sì, penna rossa = No.
-- Numeri: appare una rotella. Testi: tastiera iPhone. Dopo "conferma" parte l'animazione che lo scrive (fase 5).
+- Numeri: appare una rotella. Testi: tastiera iPhone. Poi "Confirm" (in fase 5 partirà l'animazione della penna che lo scrive).
 - Mood: tocchi la casella mood, scegli tra 5 colori.
-- Gomma: la tocchi, poi tocchi il dato da cancellare (con "Annulla" per qualche secondo).
+- Gomma: la tocchi, poi tocchi il dato da cancellare (per qualche secondo compare "Undo" per annullare).
 
 ## Come si guardano i quaderni
 
@@ -93,9 +96,8 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 - In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera con spunta; si aggiungono dal menu ⋯ "Add monthly objective", nel quaderno non c'è il pulsante) · Monthly Expenses (resoconto spese del mese per categoria + totale, automatico) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, la scrittura si rimpicciolisce da sola per starci tutta (mai scorrevole).
 - Sotto, la tabella dei giorni a tutta larghezza del foglio, con le righe allineate alla griglia della pagina 1.
 - Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno). Colonne: Moments larga (circa 60%), Song of the day più a destra e più stretta, € in fondo a destra. Titoli delle colonne su una riga, con spazio tra Moments e Song.
-- Moments to remember: testo libero; toccando si apre il testo intero.
-- Song del giorno: titolo + artista, con suggerimenti delle canzoni già inserite.
-- Testi sempre interi nella riga del giorno. Song of the day: prima un po' più piccola; se non ci sta l'artista diventa le iniziali (YoungBoy Never Broke Again → YBNBA); poi su due righe più piccola. Moments to remember lunghi: stessa riga, più piccoli su due righe.
+- Moments to remember: testo libero; sempre intero nella riga del suo giorno (se è lungo, più piccolo e al limite su due righe). Toccandolo si apre il testo intero.
+- Song of the day: titolo + artista, con suggerimenti delle canzoni già inserite. Sempre intera: prima un po' più piccola; se non ci sta l'artista diventa le iniziali (YoungBoy Never Broke Again → YBNBA); poi su due righe più piccola.
 - €: cifra + categoria per ogni spesa; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
 
 ### Doppia pagina 2 — sinistra: Stats
@@ -134,7 +136,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 
 - Quadernetto piccolo, titolo "Hoekédex", nascosto sulla scrivania (fase 5). Scritto in inglese.
 - Si apre in automatico quando nel mensile segni Sex = Sì: "Sex, day N — who?", scegli una scheda esistente (volte +1) o "＋ New card", poi torna da solo al mensile. "Later" lascia il Sì senza scheda.
-- 1 scheda per pagina (2 per doppia pagina), numerate in ordine cronologico (data di ingresso).
+- 1 scheda per pagina (2 per doppia pagina), numerate in ordine cronologico (data di ingresso). Per ora nell'app si vede una scheda per schermata e si sfoglia di lato; la doppia pagina arriva con la scrivania (fase 5).
 - In alto a sinistra "N° 001" + nome (o nome e cognome). Sotto: bandiera della nazionalità (scelta da elenco), poi "since <data di ingresso>", poi una foto media. Dal lato opposto: foto grande e sotto 2 o 3 foto più piccole, che si adattano a quante ne scegli.
 - Sotto le foto 3 riquadri: AGE · SPOTTED AT · CAUGHT AT (testo libero). Data e posto = prima volta.
 - TIMES: contatore con le stanghette (4 dritte + quinta in diagonale).
@@ -152,11 +154,10 @@ Direzione decisa da Nicolò:
 - Realistico. Interno: carta vera, tutto scritto a mano, molto artistico.
 - Riferimenti: post Instagram di bullet journal (priyanshuforreal, kuoyin_, thepageofprogress, dominic.hartt).
 - Carta a quadretti in mensile e annuale.
-- Penne: scrittura nera, verde = Sì, rosso = No. Caselle della griglia piene, colorate verde o rosso.
-- Hoekédex e quaderno dei sogni: stessa struttura (rigidi con elastico, carta vera, scritto a mano), copertina di un altro colore (colore da decidere).
+- Penne: scrittura nera (nello stile 4 l'inchiostro è marrone-nero), verde = Sì, rosso = No. Caselle della griglia piene, colorate verde o rosso.
+- Hoekédex e quaderno dei sogni: stessa struttura dei quaderni (carta vera, scritto a mano); le copertine (rigide con elastico, di un altro colore, da decidere) arrivano con la scrivania (fase 5).
 
-Decisione: niente stile unico. Restano tutti gli stili e si cambia quando si vuole dal menu ⋯ → "🎨 Style".
-In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (carta, inchiostro/scrittura, titoli, colori e forma delle caselle, riquadri, decorazioni come nastro o evidenziatore) per comporre la pagina come si vuole.
+Decisione: niente stile unico. Restano tutti gli stili e si cambia quando si vuole dal menu ⋯ → "🎨 Style":
 - Classic: lo stile di adesso (carta crema, scrittura Caveat).
 - 1 · Minimal ink: carta bianca, pennarello nero fine, titoli alti e stretti in maiuscolo, colori smorzati, caselle con bordo nero, riquadri squadrati.
 - 2 · Elegant lettering: carta avorio, titoli in corsivo calligrafico (non tutto maiuscolo), colori profondi, riquadri chiusi solo da una riga sopra e sotto.
@@ -164,6 +165,9 @@ In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (
 - 4 · Vintage fountain pen: carta crema invecchiata con bordi scuri, inchiostro marrone-nero, caselle ad acquerello, riquadri storti fatti a mano, titoli sottolineati a onda.
 - 5 · Marker pop: carta bianca con quadretti azzurri, titoli a pennarello grosso con evidenziatore, caselle a tratteggio, nastro adesivo azzurro sui titoli.
 - Lo stile vale per tutti i quaderni (mensile, annuale, Hoekédex, sogni). Menu, finestre e penne non cambiano: cambieranno con la scrivania (fase 5).
+- Evidenziatore e nastro adesivo negli stili sono solo decorazione della pagina, non strumenti per scrivere.
+
+In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (carta, inchiostro/scrittura, titoli, colori e forma delle caselle, riquadri, decorazioni come nastro o evidenziatore) per comporre la pagina come si vuole.
 
 ## Scrivania e animazioni (fase 5)
 
@@ -188,7 +192,7 @@ Ogni fase si prova sull'iPhone prima di passare alla successiva.
 
 ## Controlli prima di ogni pubblicazione su `main`
 
-Regole decise da Nicolò che non devono mai rompersi. Ricontrollarle tutte (meglio con dati lunghi) prima di ogni push su `main`:
+Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte una volta e non devono rompersi più. Ricontrollarle tutte con il motore di Safari (WebKit) e con dati lunghi prima di ogni push su `main`:
 1. Monthly Objectives, Monthly Expenses, Thought of the month: se il contenuto è tanto la scrittura si rimpicciolisce e si vede tutto. Mai scorrevole, mai tagliato.
 2. Moments to remember: sempre interi nella riga del loro giorno (più piccoli, al limite su due righe). Mai "…".
 3. Song of the day: sempre intera (prima più piccola, poi iniziali dell'artista, poi due righe). Mai "…".
@@ -203,7 +207,7 @@ Regole decise da Nicolò che non devono mai rompersi. Ricontrollarle tutte (megl
 ### File e pubblicazione
 - File: `index.html`, `style.css`, `app.js`, `sw.js` (offline), `manifest.webmanifest` (rotazione libera), icone in `icons/`.
 - Pubblicazione: GitHub Pages da branch `main`, cartella root (nessun passaggio di build, quindi niente GitHub Actions).
-- Quando aggiorni il codice, aumenta `VERSION` in `sw.js`.
+- `VERSION` in `sw.js`: va aumentata a ogni aggiornamento, altrimenti l'iPhone può tenere i file vecchi (vedi i controlli prima di pubblicare).
 
 ### Dati e cifratura
 - IndexedDB (db `journal`, store `kv`). Ogni record è cifrato con AES-GCM; chiave da PBKDF2(PIN, salt). Senza PIN i dati e i backup sono illeggibili. Se il PIN si dimentica i dati non si recuperano.
