@@ -13,7 +13,9 @@ const COLS = [
   {k:'mood', l:'Mood', sep:1}
 ];
 const PESO_DAYS = [1,8,15,22,29];
-const CAT_INIZIALI = ['Tabacchi','Fumo (canne)','Bar','Ristorante'];
+const CAT_INIZIALI = ['Tobacco','Hash','Bar','Restaurant'];
+// Vecchi nomi italiani delle categorie → nomi in inglese (decisi da Nicolò). Convertiti all'apertura.
+const CAT_EN = {'Tabacchi':'Tobacco', 'Fumo (canne)':'Hash', 'Ristorante':'Restaurant'};
 const PBKDF2_ITER = 310000;
 const LOCK_AFTER_MS = 60000; // blocco col PIN se l'app resta in background più di 1 minuto
 
@@ -156,10 +158,22 @@ async function openApp(){
     if (k==='h') { try{ S.hoek = await dec(v); }catch{} }
     if (k==='s') { try{ S.sogni = await dec(v); }catch{} }
   }
+  translateCats();
   const now = new Date(); S.y = now.getFullYear(); S.m = now.getMonth();
   $('#lock').hidden = true; $('#app').hidden = false; pinBuf=''; setView('month', false);
   if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
   renderAll();
+}
+
+function translateCats(){
+  const tr = c => CAT_EN[c] ?? c;
+  const cats = [...new Set(S.settings.cats.map(tr))];
+  if (cats.join('|') !== S.settings.cats.join('|')){ S.settings.cats = cats; saveSettings(); }
+  for (const [k,mo] of Object.entries(S.months)){
+    let ch = false;
+    for (const dd of Object.values(mo.days)) for (const e of dd.spese||[]) if (CAT_EN[e.cat]){ e.cat = CAT_EN[e.cat]; ch = true; }
+    if (ch) save(k);
+  }
 }
 
 // blocco automatico
@@ -302,7 +316,7 @@ function speseRecap(mo){
   for (const dd of Object.values(mo.days)) for (const e of dd.spese||[]){ by[e.cat]=(by[e.cat]||0)+e.c; tot+=e.c; }
   const rows = Object.entries(by).sort((a,b)=>b[1]-a[1]);
   if (!rows.length) return `<p class="dim">No expenses</p>`;
-  return rows.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Totale</span><span>${fmtEur(tot)}</span></div>`;
+  return rows.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>`;
 }
 
 function monthStats(k){
@@ -504,7 +518,7 @@ function speseSheet(d){
     const tot = list.reduce((a,e)=>a+e.c,0);
     openSheet(`<h3>Expenses, day ${d}</h3>
       <div class="exp-list">${list.map((e,i)=>`<div class="exp"><span>${esc(e.cat)}</span><span>${fmtEur(e.c)} ${canAdd?`<button data-del="${i}">delete</button>`:''}</span></div>`).join('') || '<p class="dim">No expenses</p>'}</div>
-      <p><b>Totale: ${fmtEur(tot)}</b></p>
+      <p><b>Total: ${fmtEur(tot)}</b></p>
       ${canAdd ? `<div class="row"><select id="eu" aria-label="Euro">${opts(range(0,500).map(v=>[v,v+' €']),0)}</select><select id="ce" aria-label="Cents">${opts(range(0,99).map(v=>[v,','+pad(v)]),0)}</select></div>
       <div class="row"><select id="cat" aria-label="Category">${opts(S.settings.cats.map(c=>[esc(c),esc(c)]),S.settings.cats[0])}<option value="__new">+ New category…</option></select></div>
       <div class="row" id="newCatRow" hidden><input id="newCat" placeholder="Category name"></div>` : '<p class="small">Take the black pen to add one.</p>'}

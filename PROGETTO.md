@@ -36,7 +36,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Tempo di compilazione libero. Un giorno non compilato resta vuoto finché non lo compili (si possono compilare giorni passati).
 - Tecnologia: web app (PWA) su GitHub Pages pubblico. Codice visibile, dati solo sull'iPhone. Più avanti passaggio a Cloudflare (repo privato + accesso con email).
 - Priorità: sempre utilizzabile + dati al sicuro.
-- Lingua: tutta l'app è in inglese (quaderni, Hoekédex, quaderno dei sogni, menu, avvisi, pulsanti, PIN, nomi dei mesi). Le categorie di spesa sono dati di Nicolò (Tabacchi, Fumo (canne), Bar, Ristorante…) e restano come le ha scritte. Le risposte a Nicolò in chat restano in italiano.
+- Lingua: tutta l'app è in inglese (quaderni, Hoekédex, quaderno dei sogni, menu, avvisi, pulsanti, PIN, nomi dei mesi). Anche le categorie di spesa: Tobacco, Hash (= fumo/canne), Bar, Restaurant (i vecchi nomi italiani vengono convertiti da soli all'apertura). Le risposte a Nicolò in chat restano in italiano.
 - Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni ("Dream journal") e quaderno annuale ("Yearly notebook") si aprono dal menu ⋯.
 
 ## Come si inseriscono i dati
@@ -79,7 +79,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 - Sulla stessa riga del giorno: Moments to remember · Song · € (totale speso quel giorno).
 - Moments to remember: testo libero; nella riga l'inizio + "…"; toccando si apre il testo intero.
 - Song del giorno: titolo + artista, con suggerimenti delle canzoni già inserite.
-- €: cifra + categoria per ogni spesa; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: tabacchi, fumo (canne), bar, ristorante.
+- €: cifra + categoria per ogni spesa; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
 - In alto a destra Monthly Objectives (lista libera con spunta). Sotto Monthly Expenses: resoconto spese del mese per categoria (automatico).
 
 ### Doppia pagina 2 — sinistra: Stats
