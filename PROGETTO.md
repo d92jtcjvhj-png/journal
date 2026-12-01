@@ -15,7 +15,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 | — | Ristrutturazione mensile a doppia pagina (sketch di Nicolò) + nomi in inglese | ✅ fatta, provata su iPhone |
 | 3 | Quaderno annuale | ✅ fatta, provata su iPhone |
 | — | Ritocchi mensile: pagina 3 come l'annuale, titoli del mese, riquadri in alto in pagina 2, testi sempre interi | ✅ fatti |
-| 4 | Stile realistico | 🟡 in corso: 5 bozze provabili dal menu "🎨 Style" |
+| 4 | Stile realistico | ✅ fatta: 6 stili da scegliere nel menu "🎨 Style" (in futuro: stile componibile elemento per elemento) |
 | 5 | Scrivania e animazioni | da fare |
 | 6 | Sicurezza ed extra | da fare |
 
@@ -155,7 +155,8 @@ Direzione decisa da Nicolò:
 - Penne: scrittura nera, verde = Sì, rosso = No. Caselle della griglia piene, colorate verde o rosso.
 - Hoekédex e quaderno dei sogni: stessa struttura (rigidi con elastico, carta vera, scritto a mano), copertina di un altro colore (colore da decidere).
 
-Stato: 5 bozze + lo stile di adesso, si scelgono dal menu ⋯ → "🎨 Style". Nicolò le prova per qualche giorno sull'iPhone, poi si decide lo stile definitivo; se nessuna convince si costruisce insieme pezzo per pezzo (carta, inchiostro, scrittura, colori delle caselle, riquadri, titoli…).
+Decisione: niente stile unico. Restano tutti gli stili e si cambia quando si vuole dal menu ⋯ → "🎨 Style".
+In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (carta, inchiostro/scrittura, titoli, colori e forma delle caselle, riquadri, decorazioni come nastro o evidenziatore) per comporre la pagina come si vuole.
 - Classic: lo stile di adesso (carta crema, scrittura Caveat).
 - 1 · Minimal ink: carta bianca, pennarello nero fine, titoli alti e stretti in maiuscolo, colori smorzati, caselle con bordo nero, riquadri squadrati.
 - 2 · Elegant lettering: carta avorio, titoli in corsivo calligrafico (non tutto maiuscolo), colori profondi, riquadri chiusi solo da una riga sopra e sotto.
