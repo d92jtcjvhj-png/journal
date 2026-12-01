@@ -442,3 +442,10 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .th-5 .tbl2 .t.e{font-size:14px}
 .th-5 .ymo,.th-5 .nx,.th-5 .sp,.th-5 .wrap,.th-5 .rank,.th-5 .ob{font-size:16px}
 .th-5 .ptitle.lg{width:fit-content}
+
+/* riquadri in alto della pagina 2: misure fisse con tutti gli stili, così il testo ci sta */
+.page .p1boxes .box h4{font-size:19px;line-height:1.05;margin:0 0 3px}
+.page .p1boxes .ob{font-size:16px}
+.page .p1boxes .sp{font-size:16px}
+.page .p1boxes .ypens{font-size:17px;line-height:1.25}
+.th-4 .page .p1boxes .ob,.th-4 .page .p1boxes .sp,.th-4 .page .p1boxes .ypens{font-size:17.5px}

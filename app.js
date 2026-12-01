@@ -116,7 +116,7 @@ function shake(){ const b=$('.lock-box'); b.classList.remove('shake'); void b.of
 
 async function showLock(){
   if (KEY) flushSaves(); // prima di chiudere salva quello che è in attesa
-  KEY = null; S.months = {}; S.photoCache = {}; S.hoek = {cards:[]}; S.sogni = {items:{}}; S.years = {}; S.view = 'month';
+  KEY = null; document.body.classList.remove(...THEMES.map(x => x[0]).filter(Boolean)); S.months = {}; S.photoCache = {}; S.hoek = {cards:[]}; S.sogni = {items:{}}; S.years = {}; S.view = 'month';
   $('#app').hidden = true; $('#lock').hidden = false; onSheetClose = null; closeSheet();
   S.meta = await kvGet('meta');
   pinBuf=''; pinFirst='';
@@ -169,6 +169,7 @@ async function openApp(){
     if (k==='s') { try{ S.sogni = await dec(v); }catch{} }
   }
   translateCats();
+  applyTheme();
   const now = new Date(); S.y = now.getFullYear(); S.m = now.getMonth();
   $('#lock').hidden = true; $('#app').hidden = false; pinBuf=''; setView('month', false);
   if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
@@ -187,6 +188,22 @@ function translateCats(){
 }
 
 window.addEventListener('pagehide', flushSaves);
+// ---------- stile dei quaderni (fase 4: si prova dalle impostazioni) ----------
+const THEMES = [['', 'Classic'], ['th-1', '1 · Minimal ink'], ['th-2', '2 · Elegant lettering'], ['th-3', '3 · Pastel'], ['th-4', '4 · Vintage fountain pen'], ['th-5', '5 · Marker pop']];
+function applyTheme(){
+  const t = S.settings.theme || '';
+  document.body.classList.remove(...THEMES.map(x => x[0]).filter(Boolean));
+  if (t) document.body.classList.add(t);
+}
+function themeSheet(){
+  openSheet(`<h3>Style</h3><div class="menu-list">${THEMES.map(([k,l]) => `<button data-th="${k}" class="${(S.settings.theme||'')===k ? 'sel' : ''}">${(S.settings.theme||'')===k ? '✓ ' : ''}${l}</button>`).join('')}</div>
+    <p class="small">Applies to every notebook. You can change it whenever you want.</p><div class="btns"><button id="cx">Close</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#sheet').querySelectorAll('[data-th]').forEach(b => b.onclick = async () => {
+    S.settings.theme = b.dataset.th; applyTheme(); renderAll(); await saveSettings(); themeSheet();
+  });
+}
+
 // blocco automatico
 let hiddenAt = 0;
 document.addEventListener('visibilitychange', () => {
@@ -1167,6 +1184,7 @@ $('#menuBtn').onclick = () => {
     <button id="mHoek">📕 Hoekédex</button>
     <button id="mSogni">🌙 Dream journal</button>
     <button id="mYear">📘 Yearly notebook</button>
+    <button id="mStyle">🎨 Style</button>
     <button id="mOb">＋ Add monthly objective (${MESI[S.m]})</button></div>
     <p class="small">Last backup: ${ago(S.meta?.lastBackup)}. The backup is encrypted: it only opens with your PIN.</p>
     <div class="btns"><button id="cx">Close</button></div>`);
@@ -1176,6 +1194,7 @@ $('#menuBtn').onclick = () => {
   $('#mLock').onclick = showLock;
   $('#mHoek').onclick = () => { closeSheet(); setView('hoek'); $('#hoekBook').scrollLeft = 0; };
   $('#mYear').onclick = () => { closeSheet(); setView('year'); };
+  $('#mStyle').onclick = themeSheet;
   // obiettivo del mese che stai guardando nel mensile
   $('#mOb').onclick = () => { const k = mkey(S.y,S.m); textSheet(`New objective — ${MESI[S.m]} ${S.y}`, '', v => { if (v){ month(k).obiettivi.push({t:v, done:false}); save(k); renderAll(); } }); };
   $('#mSogni').onclick = () => { closeSheet(); setView('sogni'); const b=$('#sogni'); b.firstElementChild.scrollTop = 1e9; };

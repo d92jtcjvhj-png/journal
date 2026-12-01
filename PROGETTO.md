@@ -137,6 +137,8 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 
 ## Stile (fase 4)
 
+- Stato: 5 bozze di stile, scelta dal menu ⋯ → "🎨 Style" (Classic = stile di adesso, 1 Minimal ink, 2 Elegant lettering, 3 Pastel, 4 Vintage fountain pen, 5 Marker pop). Nicolò le prova per qualche giorno sull'iPhone, poi si decide lo stile definitivo (o si costruisce pezzo per pezzo: carta, inchiostro, colori, ecc.). La scelta è salvata nelle impostazioni cifrate (`settings.theme`) e vale per tutti i quaderni; nel codice ogni stile è una classe `th-1`…`th-5` su `<body>`.
+
 - Realistico. Interno: carta vera, tutto scritto a mano, molto artistico.
 - Riferimenti: post Instagram di bullet journal (priyanshuforreal, kuoyin_, thepageofprogress, dominic.hartt).
 - Carta a quadretti in mensile e annuale.
