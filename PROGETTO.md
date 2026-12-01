@@ -37,6 +37,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Tecnologia: web app (PWA) su GitHub Pages pubblico. Codice visibile, dati solo sull'iPhone. Più avanti passaggio a Cloudflare (repo privato + accesso con email).
 - Priorità: sempre utilizzabile + dati al sicuro.
 - Nomi: "Moments to remember" per i giorni (un momento successo); "Thought of the month / of the year" per il pensiero del mese e dell'anno (una riflessione).
+- Tutto il testo dentro i quaderni è scritto a mano (anche etichette piccole, intestazioni e scale dei grafici).
 - Lingua: tutta l'app è in inglese (quaderni, Hoekédex, quaderno dei sogni, menu, avvisi, pulsanti, PIN, nomi dei mesi). Anche le categorie di spesa: Tobacco, Hash (= fumo/canne), Bar, Restaurant (i vecchi nomi italiani vengono convertiti da soli all'apertura). Le risposte a Nicolò in chat restano in italiano.
 - Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni ("Dream journal") e quaderno annuale ("Yearly notebook") si aprono dal menu ⋯.
 
@@ -54,14 +55,15 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Mensile e annuale si vedono come quaderno aperto: doppia pagina intera (sinistra + destra insieme).
 - iPhone in verticale: doppia pagina intera rimpicciolita, si ingrandisce con due dita; da ingrandita il dito sposta la vista.
 - Si può girare l'iPhone in orizzontale per vederla più grande (le penne vanno in colonna a destra).
-- Larghezza dei fogli: mensile 600 per foglio, annuale 700 (l'annuale resta più largo).
-- Il mensile ha sempre la stessa dimensione, alto come un mese da 31 giorni: nei mesi più corti resta vuoto sotto.
+- Larghezza dei fogli: mensile 600 per foglio (doppia pagina 1200), annuale 700 per foglio (doppia pagina 1400).
+- Il mensile ha sempre la stessa dimensione, alto come un mese da 31 giorni (~1036 px): nei mesi più corti resta vuoto sotto. Tutte e due le doppie pagine del mensile hanno la stessa altezza.
 - Mensile: si apre sulla doppia pagina 1; colpo di dito di lato (o i pulsanti in alto "Grid · Moments" / "Stats · Pics") per la doppia pagina 2.
 
 ## Quaderno mensile
 
 Due doppie pagine, disposte come lo sketch di Nicolò.
-- Titolo del mese su ogni pagina (es. "DECEMBER 2026"): grande sulle pagine 1 e 3 (le sinistre), piccolo sulle pagine 2 e 4.
+- Titolo del mese su ogni pagina (es. "DECEMBER 2026"): grande sulle pagine 1 e 3 (le sinistre), in alto a sinistra; piccolo sulle pagine 2 e 4, in alto a destra.
+- Misure (in px della doppia pagina): righe dei giorni alte 24; caselle della griglia 22; intestazione verticale delle colonne 116; fascia del titolo in pagina 1 alta 150 (titolo in cima). Le righe dei giorni della pagina 1 e della pagina 2 sono sempre allineate.
 
 ### Doppia pagina 1 — sinistra: griglia + grafici
 - Colonna dei giorni 1–31 dall'alto in basso.
@@ -79,13 +81,13 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
   - Tocchi la riga del giorno nel grafico → rotella → punto e linea.
 
 ### Doppia pagina 1 — destra
-- Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno).
+- In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera con spunta) · Monthly Expenses (resoconto spese del mese per categoria + totale, automatico) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, dentro il riquadro si scorre col dito.
+- Sotto, la tabella dei giorni a tutta larghezza del foglio, con le righe allineate alla griglia della pagina 1.
+- Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno). Colonne: Moments un po' più stretta di Song, € a destra. Titoli delle colonne su una riga, con spazio tra Moments e Song.
 - Moments to remember: testo libero; toccando si apre il testo intero.
 - Song del giorno: titolo + artista, con suggerimenti delle canzoni già inserite.
 - Testi sempre interi nella riga del giorno. Song of the day: prima un po' più piccola; se non ci sta l'artista diventa le iniziali (YoungBoy Never Broke Again → YBNBA); poi su due righe più piccola. Moments to remember lunghi: stessa riga, più piccoli su due righe.
 - €: cifra + categoria per ogni spesa; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
-- In alto a destra Monthly Objectives (lista libera con spunta). Sotto Monthly Expenses: resoconto spese del mese per categoria (automatico).
-- In basso a destra, di fianco agli ultimi giorni: Thought of the month (pensiero del mese, testo libero).
 
 ### Doppia pagina 2 — sinistra: Stats
 - Stesso aspetto delle Stats dell'annuale (riquadri).
