@@ -57,9 +57,9 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .hd{height:var(--hd);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px}
 .hd span{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--hb);font-size:17px;line-height:1;white-space:nowrap}
 .hd.sep{border-left:2px solid var(--ink)}
-.day{font-family:var(--hb);font-size:17px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid rgba(29,27,25,.18)}
+.day{font-family:var(--hb);font-size:17px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
 .day.today{background:rgba(233,198,59,.45);border-radius:4px;font-weight:700}
-.c{border:1px solid rgba(29,27,25,.55);margin:1px;border-radius:2px;position:relative;
+.c{border:1px solid color-mix(in srgb,var(--ink) 55%,transparent);margin:1px;border-radius:2px;position:relative;
   display:flex;align-items:center;justify-content:center;font-family:var(--hb);font-size:14px;color:#fff;font-weight:700}
 .c.sep{margin-left:3px}
 .c.y{background:var(--g)} .c.n{background:var(--r)}
@@ -78,7 +78,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .tbl2{display:grid;grid-template-columns:24px minmax(0,1.25fr) minmax(0,1.15fr) 48px;grid-template-rows:var(--hd);grid-auto-rows:var(--row)}
 .tbl2 .h{font-family:var(--hb);font-size:19px;font-weight:700;border-bottom:2px solid var(--ink);display:flex;align-items:end;padding:0 4px}
 .tbl2 .t{font-family:var(--hb);font-size:18px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  border-bottom:1px solid rgba(29,27,25,.25);line-height:var(--row)}
+  border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);line-height:var(--row)}
 .tbl2 .t.e{text-align:right}
 .p1wrap{display:flex;gap:14px;align-items:stretch}
 .p1wrap .tbl2{flex:1}
@@ -117,7 +117,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
   background:rgba(255,255,255,.4);font-family:var(--hb);font-size:26px}
 .big img{width:100%;height:100%;object-fit:cover}
 .free{margin-top:14px;display:grid;gap:10px}
-.line{font-family:var(--hb);font-size:21px;border-bottom:1.5px solid rgba(29,27,25,.5);min-height:30px;padding:2px 2px;text-align:left;width:100%;white-space:pre-wrap}
+.line{font-family:var(--hb);font-size:21px;border-bottom:1.5px solid color-mix(in srgb,var(--ink) 50%,transparent);min-height:30px;padding:2px 2px;text-align:left;width:100%;white-space:pre-wrap}
 
 /* Penne sul tavolo */
 .desk{display:flex;justify-content:center;gap:18px;padding:10px 12px calc(var(--safe-b) + 10px);
@@ -195,14 +195,14 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .hk-vote{display:flex;align-items:center;gap:4px}
 .hk-vote b{font-size:28px}
 .hk-vote i{font-style:normal;font-family:var(--hb);font-size:18px;color:var(--ink2)}
-.stars{position:relative;display:inline-block;font-size:22px;line-height:1;color:rgba(29,27,25,.2);letter-spacing:1px}
-.stars .fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:#d9a21b}
+.stars{position:relative;display:inline-block;font-size:22px;line-height:1;color:color-mix(in srgb,var(--ink) 20%,transparent);letter-spacing:1px}
+.stars .fg{position:absolute;left:0;top:0;overflow:hidden;white-space:nowrap;color:var(--star,#d9a21b)}
 .hk-lines{width:100%;min-height:120px;text-align:left;font-family:var(--hb);font-size:21px;white-space:pre-wrap;
-  line-height:30px;padding:0 2px;background:repeating-linear-gradient(transparent 0 29px,rgba(29,27,25,.45) 29px 30px)}
+  line-height:30px;padding:0 2px;background:repeating-linear-gradient(transparent 0 29px,color-mix(in srgb,var(--ink) 45%,transparent) 29px 30px)}
 .hk-pg{margin:0;text-align:center;font-family:var(--hb);font-size:17px;color:var(--ink2)}
 
 /* ---------- Fase 2: quaderno dei sogni ---------- */
-.sg-e{display:block;width:100%;text-align:left;padding:6px 2px 10px;border-bottom:1px dashed rgba(29,27,25,.35)}
+.sg-e{display:block;width:100%;text-align:left;padding:6px 2px 10px;border-bottom:1px dashed color-mix(in srgb,var(--ink) 35%,transparent)}
 .sg-d{display:block;font-family:var(--ht);font-size:19px;font-weight:700;text-decoration:underline}
 .sg-t{display:block;font-family:var(--hb);font-size:21px;line-height:1.25;white-space:pre-wrap}
 
@@ -251,7 +251,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 /* ---------- Fase 3: quaderno annuale ---------- */
 .ymood{display:grid;grid-template-columns:30px repeat(31,1fr);gap:2px;align-items:center}
 .ym-l{font-family:var(--hb);font-size:16px;font-weight:700;line-height:1}
-.ymood i{aspect-ratio:1;border:1px solid rgba(29,27,25,.45);border-radius:2px}
+.ymood i{aspect-ratio:1;border:1px solid color-mix(in srgb,var(--ink) 45%,transparent);border-radius:2px}
 .ymood i.off{border:0}
 .ymood i.m1{background:var(--m1)}.ymood i.m2{background:var(--m2)}.ymood i.m3{background:var(--m3)}.ymood i.m4{background:var(--m4)}.ymood i.m5{background:var(--m5)}
 .ys-h{font-family:var(--ht);font-size:19px;font-weight:700;text-decoration:underline;margin:8px 0 2px}
@@ -263,16 +263,16 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .yg-l{font-family:var(--ht);font-size:18px;font-weight:700}
 .yg svg{width:100%;height:auto;display:block;overflow:visible}
 .yg .ax{stroke:var(--ink);stroke-width:1.4}
-.yg .ref{stroke:#d2453b;stroke-width:1;stroke-dasharray:4 3}
+.yg .ref{stroke:var(--r);stroke-width:1;stroke-dasharray:4 3}
 .yg .ln{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
 .yg circle{fill:var(--ink);r:3px}
 .yg text{font-family:var(--hb);font-size:13px;text-anchor:middle;fill:var(--ink2)}
-.yg text.rv{text-anchor:end;fill:#d2453b;font-size:13px}
+.yg text.rv{text-anchor:end;fill:var(--r);font-size:13px}
 .ytop{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 .rank{margin:0;padding-left:20px;font-family:var(--hb);font-size:17px}
 .yrecap{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 6px;font-family:var(--hb);font-size:17px}
 .ymoments{display:grid;column-gap:12px}
-.ymo{display:block;width:100%;text-align:left;font-family:var(--hb);font-size:18px;border-bottom:1px solid rgba(29,27,25,.25);
+.ymo{display:block;width:100%;text-align:left;font-family:var(--hb);font-size:18px;border-bottom:1px solid color-mix(in srgb,var(--ink) 25%,transparent);
   padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:26px;min-width:0}
 .ymo b{display:inline-block;font-size:17px;margin-right:6px}
 .ymo b{width:76px}
@@ -285,7 +285,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .spread.year .page{flex:0 0 700px}
 .ycol{display:flex;flex-direction:column;gap:12px}
 .wrap-wide .wrap{padding-left:24px}
-.wrap-wide .wrap li{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed rgba(29,27,25,.25);margin:0;padding:2px 0}
+.wrap-wide .wrap li{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed color-mix(in srgb,var(--ink) 25%,transparent);margin:0;padding:2px 0}
 .wrap-wide .wrap em{display:inline;margin-left:8px}
 .ycards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .ycards .st b{font-size:26px}
@@ -315,7 +315,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .spread .page:last-child .ptitle{justify-content:flex-end}
 /* pagina 3: hoekédex e sogni del mese */
 .p3extra{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;align-items:start}
-.nx{display:block;width:100%;text-align:left;font-family:var(--hb);font-size:19px;padding:3px 0;border-bottom:1px dashed rgba(29,27,25,.25);
+.nx{display:block;width:100%;text-align:left;font-family:var(--hb);font-size:19px;padding:3px 0;border-bottom:1px dashed color-mix(in srgb,var(--ink) 25%,transparent);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nx b{color:var(--r);margin-right:4px}
 .nx em{float:right;font-style:normal;font-size:16px;color:var(--ink2)}
@@ -468,7 +468,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .pimg img{width:100%;height:100%;object-fit:cover;display:block;filter:sepia(.22) saturate(.85) contrast(.92) brightness(1.05)}
 .pimg::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;
   background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(70,35,5,.28)),linear-gradient(rgba(255,196,130,.16),rgba(255,170,100,.14))}
-.cap{flex:1;display:grid;place-items:center;font-family:var(--hb);font-weight:700;color:#1d1b19;font-size:22cqw;line-height:1;padding-bottom:2%}
+.cap{flex:1;display:grid;place-items:center;font-family:var(--hb);font-weight:700;color:var(--ink);font-size:22cqw;line-height:1;padding-bottom:2%}
 .big .cap{font-size:13cqw}
 .tape{position:absolute;z-index:2;top:-5%;left:50%;width:44%;height:11%;transform:translateX(-50%) rotate(-5deg);
   background:rgba(236,226,196,.72);box-shadow:0 1px 1px rgba(0,0,0,.08);
@@ -504,3 +504,13 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 /* Instagram e Times sulla stessa riga */
 .hk-ig{display:flex;align-items:baseline;gap:4px;margin-right:18px;text-align:left}
 .hk-ig b{font-family:var(--hb);font-size:20px;font-weight:700}
+
+/* grafici del mensile nei colori dello stile */
+.gcol .gl{stroke:var(--ink)} .gcol .gref{stroke:var(--r)} .gcol .gdot{background:var(--ink)}
+/* dettagli che seguono lo stile scelto: stelle e riquadri delle foto */
+.th-1{--star:#111} .th-2{--star:#b08a3a} .th-3{--star:#f0b54d} .th-4{--star:#a8742a} .th-5{--star:#f5b800}
+.th-1 .hk-ph,.th-1 .ph:not(.has),.th-1 .big:not(.has){border-radius:0;border-width:1.2px;border-color:#111}
+.th-2 .hk-ph,.th-2 .ph:not(.has),.th-2 .big:not(.has){border-width:1px;border-radius:2px}
+.th-3 .hk-ph,.th-3 .ph:not(.has),.th-3 .big:not(.has){border-radius:12px;border-color:rgba(59,58,64,.45);background:rgba(255,255,255,.7)}
+.th-4 .hk-ph,.th-4 .ph:not(.has),.th-4 .big:not(.has){border-radius:5px 3px 6px 4px;border-color:color-mix(in srgb,var(--ink) 70%,transparent);background:rgba(255,248,230,.35)}
+.th-5 .hk-ph,.th-5 .ph:not(.has),.th-5 .big:not(.has){border-width:2px;border-radius:6px}

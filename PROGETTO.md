@@ -168,7 +168,7 @@ Decisione: niente stile unico. Restano tutti gli stili e si cambia quando si vuo
 - 3 · Pastel: carta bianca morbida, colori tenui, caselle arrotondate, nastro adesivo a righe pastello sui titoli, riquadri con angoli tondi.
 - 4 · Vintage fountain pen: carta crema invecchiata con bordi scuri, inchiostro marrone-nero, caselle ad acquerello, riquadri storti fatti a mano, titoli sottolineati a onda.
 - 5 · Marker pop: carta bianca con quadretti azzurri, titoli a pennarello grosso con evidenziatore, caselle a tratteggio, nastro adesivo azzurro sui titoli.
-- Lo stile vale per tutti i quaderni (mensile, annuale, Hoekédex, sogni). Menu, finestre e penne non cambiano: cambieranno con la scrivania (fase 5).
+- Lo stile scelto vale sempre per tutti i quaderni (mensile, annuale, Hoekédex, sogni): carta, quadretti, inchiostro, scrittura, titoli, colori delle caselle, righe e bordi, grafici, stelle e riquadri delle foto. Nel codice nessun colore fisso dentro i quaderni: si usano le variabili dello stile (`--ink`, `--r`, `--g`, `--paper`, `--star`…). Menu, finestre e penne non cambiano: cambieranno con la scrivania (fase 5).
 - Evidenziatore e nastro adesivo negli stili sono solo decorazione della pagina, non strumenti per scrivere.
 
 In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (carta, inchiostro/scrittura, titoli, colori e forma delle caselle, riquadri, decorazioni come nastro o evidenziatore) per comporre la pagina come si vuole.
@@ -202,7 +202,7 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 3. Song of the day: sempre intera (prima più piccola, poi iniziali dell'artista, poi due righe). Mai "…".
 4. Titoli delle colonne (Moments to remember · Song of the day · €) su una riga, con spazio tra Moments e Song.
 5. Il mensile è sempre alto come un mese da 31 giorni, anche a febbraio; le righe dei giorni di pagina 1 e pagina 2 sono allineate.
-6. Funziona con tutti gli stili del menu "🎨 Style" (font diversi = misure diverse).
+6. Funziona con tutti gli stili del menu "🎨 Style" (font diversi = misure diverse) e tutti i quaderni seguono lo stile scelto (nessun colore fisso).
 7. Le misure vanno verificate anche quando i font arrivano in ritardo (prima apertura su iPhone): Safari si comporta diversamente da Chrome.
 8. Aumentare `VERSION` in `sw.js`.
 

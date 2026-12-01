@@ -318,11 +318,11 @@ function graphSvg(g, mo, N){
   }
   const H = N*24, x = v => Math.max(2, Math.min(98, (v-g.min)/(g.max-g.min)*96+2)), y = d => (d-0.5)*24;
   let s = `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">`;
-  if (g.line) s += `<line x1="${x(g.line)}" x2="${x(g.line)}" y1="0" y2="${H}" stroke="#d2453b" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
-  if (pts.length>1) s += `<polyline points="${pts.map(([d,v])=>`${x(v)},${y(d)}`).join(' ')}" fill="none" stroke="#1d1b19" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  if (g.line) s += `<line x1="${x(g.line)}" x2="${x(g.line)}" y1="0" y2="${H}" class="gref" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"/>`;
+  if (pts.length>1) s += `<polyline points="${pts.map(([d,v])=>`${x(v)},${y(d)}`).join(' ')}" fill="none" class="gl" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
   s += `</svg>`;
   // punti come HTML per restare rotondi anche con la scala deformata
-  s += pts.map(([d,v])=>`<i style="position:absolute;left:calc(${x(v)}% - 3px);top:${y(d)-3}px;width:6px;height:6px;border-radius:50%;background:#1d1b19;pointer-events:none"></i>`).join('');
+  s += pts.map(([d,v])=>`<i class="gdot" style="position:absolute;left:calc(${x(v)}% - 3px);top:${y(d)-3}px;width:6px;height:6px;border-radius:50%;pointer-events:none"></i>`).join('');
   return s;
 }
 
