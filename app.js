@@ -871,7 +871,7 @@ function yGraph(label, vals, min, max, line){
 }
 
 function renderYear(){
-  const y = S.y, yd = year(y), st = yearStats(y) || {}, pv = yearStats(y-1) || {}, V = S.yv || 'A';
+  const y = S.y, yd = year(y), st = yearStats(y) || {}, pv = yearStats(y-1) || {}, V = S.yv || '1';
   const n = v => v==null ? '—' : v, f1 = v => (Math.round(v*10)/10).toString().replace('.',',');
   const dY = (a,b,f,g) => delta(a,b,f,g,'year');
   const nDays = (y%4===0 && y%100!==0) || y%400===0 ? 366 : 365;
@@ -900,19 +900,9 @@ function renderYear(){
   const green = YN_COLS.map(c => [esc(c.l), st.green ? st.green[c.k] : 0, dY(st.green?.[c.k], pv.green?.[c.k], v=>v+' days', goodDown[c.k] ?? false)]);
   const top = wrapped(y);
   const wrapList = top.length ? `<ol class="wrap">${top.map(s => `<li><span>${esc(s.t)}${s.a ? `<em>${esc(s.a)}</em>` : ''}</span><b>×${s.n}</b></li>`).join('')}</ol>` : `<p class="dim">No songs yet</p>`;
-  const statRows = rows.map(([l,v,d]) => `<div class="ys"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
-  const greenRows = green.map(([l,v,d]) => `<div class="ys"><span>${l}</span><b>${v}<small>/${nDays}</small></b>${d}</div>`).join('');
-  if (V==='A'){
-    h += `<div class="ycols"><div><h3>Stats</h3><div class="ystats">${statRows}</div><div class="ys-h">Green days</div><div class="ystats">${greenRows}</div></div>
-      <div><h3>Wrapped</h3>${wrapList}</div></div>`;
-  } else if (V==='B'){
-    h += `<h3>Stats</h3><div class="ystats two">${statRows}</div><div class="ys-h">Green days</div><div class="ystats two">${greenRows}</div>
-      <h3>Wrapped</h3><div class="wrap-wide">${wrapList}</div>`;
-  } else {
-    h += `<h3>Stats</h3><div class="ycards">${rows.map(([l,v,d]) => `<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('')}</div>
-      <div class="ys-h">Green days</div><div class="ygreen">${green.map(([l,v,d]) => `<div class="yg-d"><span>${l}</span><b>${v}<small>/${nDays}</small></b><i><u style="width:${v/nDays*100}%"></u></i>${d}</div>`).join('')}</div>
-      <h3>Wrapped</h3><div class="wrap-wide">${wrapList}</div>`;
-  }
+  h += `<h3>Stats</h3><div class="ycards">${rows.map(([l,v,d]) => `<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('')}</div>
+    <div class="ygreen">${green.map(([l,v,d]) => `<div class="yg-d"><span>${l}</span><b>${v}<small>/${nDays}</small></b><i><u style="width:${v/nDays*100}%"></u></i>${d}</div>`).join('')}</div>
+    <h3>Wrapped</h3><div class="wrap-wide">${wrapList}</div>`;
   const sl = monthAvg(y, v => v.sonno!=null ? v.sonno/60 : null), pe = monthAvg(y, v => v.peso ?? null), sc = monthAvg(y, v => v.screen!=null ? v.screen/60 : null);
   const span = Math.max(4, ...pe.filter(v=>v!=null).map(v => Math.ceil(Math.abs(v-68)+1)));
   h += `<div class="ygraphs">${yGraph('Sleep (h)', sl, 3, 12, 7.5) + yGraph('Weight (kg)', pe, 68-span, 68+span, 68) + yGraph('Screen time (h)', sc, 0, 8, 3)}</div>`;
@@ -922,16 +912,20 @@ function renderYear(){
   const by = {}, perM = Array(12).fill(0); let tot = 0;
   monthsOf(y).forEach((mo,m) => { if (mo) for (const dd of Object.values(mo.days)) for (const e of dd.spese||[]){ by[e.cat]=(by[e.cat]||0)+e.c; perM[m]+=e.c; tot+=e.c; } });
   const cats = Object.entries(by).sort((a,b)=>b[1]-a[1]);
-  const rank = perM.map((v,m)=>[m,v]).sort((a,b)=>b[1]-a[1]);
-  h = `<div class="ytop"><div class="box"><h4>Money</h4>`;
-  h += cats.length ? cats.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>` : `<p class="dim">No expenses</p>`;
-  h += `<div class="ys-h">Months, most to least expensive</div><ol class="rank">${rank.map(([m,v])=>`<li><span>${MESI[m]}</span><span>${v ? fmtEur(v) : '—'}</span></li>`).join('')}</ol></div>`;
+  // solo i mesi con spese: i 3 più cari e i 3 più economici (senza ripetere un mese)
+  const spent = perM.map((v,m)=>[m,v]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+  const most = spent.slice(0,3), least = spent.slice(3).slice(-3).reverse();
+  const mrow = ([m,v]) => `<li><span>${MESI[m]}</span><span>${fmtEur(v)}</span></li>`;
+  h = `<div class="ytop"><div class="box"><h4>Moments of the month</h4><div class="ymoments v${V}">${monthsOf(y).map((mo,m) => `<button class="ymo" data-ymo="${m}"><b>${V==='1' ? MESI[m] : MESI3[m]}</b><span>${esc(mo?.pensiero||'')}</span></button>`).join('')}</div></div>`;
   h += `<div class="ycol"><div class="box"><h4>Yearly Objectives</h4>`;
   h += yd.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-yob="${i}">${o.done?'✓':''}</button><button class="tx" data-yobt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
   h += `<button class="add" id="addYOb">+ objective (black pen)</button>`;
   h += `<div class="ys-h">Monthly objectives done</div><div class="yrecap">${monthsOf(y).map((mo,m) => { const ob = mo?.obiettivi||[]; return `<span><b>${MESI3[m]}</b> ${ob.length ? ob.filter(o=>o.done).length+'/'+ob.length : '—'}</span>`; }).join('')}</div></div>`;
   h += `<div class="box"><h4>Moment of the year</h4><button class="ypens" id="yPens">${esc(yd.pensiero||'')}</button></div></div></div>`;
-  h += `<h3>Moments of the month</h3><div class="ymoments v${V}">${monthsOf(y).map((mo,m) => `<button class="ymo" data-ymo="${m}"><b>${MESI[m]}</b><span>${esc(mo?.pensiero||'')}</span></button>`).join('')}</div>`;
+  h += `<div class="box yexp"><h4>Expenses of the year</h4><div class="yexp-in"><div>`;
+  h += cats.length ? cats.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>` : `<p class="dim">No expenses</p>`;
+  h += `</div><div><div class="ys-h">Most expensive months</div>${most.length ? `<ol class="rank">${most.map(mrow).join('')}</ol>` : '<p class="dim">—</p>'}
+    <div class="ys-h">Cheapest months</div>${least.length ? `<ol class="rank">${least.map(mrow).join('')}</ol>` : '<p class="dim">—</p>'}</div></div></div>`;
   h += `<h3>Pics of the month</h3><div class="ypics"><div class="ypm">${monthsOf(y).map((mo,m) => `<button class="ph" data-ypm="${m}"><em>${MESI3[m]}</em>${mo?.fotoMese ? `<img alt="" data-src="${mkey(y,m)}-mese">` : ''}</button>`).join('')}</div>
     <button class="big" id="yPic">${yd.fotoAnno ? `<img alt="" data-src="${y}-anno">` : '<span>pic of the year</span>'}</button></div>`;
   $('#y1').innerHTML = h;
