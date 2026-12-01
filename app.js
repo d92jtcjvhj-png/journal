@@ -6,9 +6,9 @@
 const MESI = ['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'];
 // Colonne della griglia, nell'ordine deciso: corpo | mente | vizi | svago | mood
 const COLS = [
-  {k:'workout', l:'Workout'}, {k:'doccia', l:'Doccia fredda'},
+  {k:'workout', l:'Workout'}, {k:'doccia', l:'Cold shower'},
   {k:'reading', l:'Reading', sep:1}, {k:'screen3', l:'Screen <3h', auto:1},
-  {k:'w420', l:'420', sep:1}, {k:'alcol', l:'Alcol'}, {k:'procrast', l:'Procrast'},
+  {k:'w420', l:'420', sep:1}, {k:'alcol', l:'Alcol'}, {k:'procrast', l:'Procrastination'}, {k:'azzardo', l:'Gambling'},
   {k:'sex', l:'Sex', sep:1}, {k:'snow', l:'Snowboard'},
   {k:'mood', l:'Mood', sep:1}
 ];
@@ -246,7 +246,7 @@ function renderP0(){
   }
   h += `</div><div class="graphs" style="flex:1">`;
   for (const g of GRAPHS){
-    h += `<div><div class="hd" style="height:92px"><span>${g.label}</span></div>
+    h += `<div><div class="hd"><span>${g.label}</span></div>
       <div class="gcol" data-g="${g.k}" style="height:calc(var(--row)*${N})">${graphSvg(g, mo, N)}
       ${Array.from({length:N},(_,i)=>`<div class="rowtap ${g.k==='peso' && !PESO_DAYS.includes(i+1)?'off':''}" style="top:calc(var(--row)*${i})" data-d="${i+1}"></div>`).join('')}
       </div><div class="gscale"><span>${g.min}</span><span>${g.max}</span></div></div>`;
@@ -255,15 +255,16 @@ function renderP0(){
   $('#p0').innerHTML = h;
 }
 const GRAPHS = [
-  {k:'sonno', label:'Sonno (h)', min:0, max:12, val:dd=>dd?.sonno!=null ? dd.sonno/60 : null},
-  {k:'peso', label:'Peso (kg)', min:0, max:0, val:dd=>dd?.peso ?? null},
+  {k:'sonno', label:'Sleep (h)', min:3, max:12, val:dd=>dd?.sonno!=null ? dd.sonno/60 : null, line:7.5},
+  {k:'peso', label:'Weight (kg)', min:0, max:0, val:dd=>dd?.peso ?? null, line:68},
   {k:'screen', label:'Screen (h)', min:0, max:8, val:dd=>dd?.screen!=null ? dd.screen/60 : null, line:3},
 ];
 function graphSvg(g, mo, N){
   const pts = [];
   for (let d=1; d<=N; d++){ const v = g.val(mo.days[d]); if (v!=null) pts.push([d,v]); }
-  if (g.k==='peso'){ // scala automatica attorno ai valori del mese
-    const vs = pts.map(p=>p[1]); g.min = vs.length ? Math.floor(Math.min(...vs)-1) : 60; g.max = vs.length ? Math.ceil(Math.max(...vs)+1) : 90;
+  if (g.k==='peso'){ // scala simmetrica attorno a 68 kg, così la linea centrale resta al centro
+    const span = Math.max(4, ...pts.map(p=>Math.ceil(Math.abs(p[1]-g.line)+1)));
+    g.min = g.line - span; g.max = g.line + span;
   }
   const H = N*24, x = v => Math.max(2, Math.min(98, (v-g.min)/(g.max-g.min)*96+2)), y = d => (d-0.5)*24;
   let s = `<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none">`;
@@ -277,7 +278,7 @@ function graphSvg(g, mo, N){
 
 function renderP1(){
   const N = daysIn(S.y,S.m), mo = month();
-  let h = `<div class="p1wrap"><div class="tbl2"><div class="h"></div><div class="h">Momenti</div><div class="h">Song</div><div class="h" style="justify-content:flex-end">€</div>`;
+  let h = `<div class="p1wrap"><div class="tbl2"><div class="h"></div><div class="h">Moments to remember</div><div class="h">Song</div><div class="h" style="justify-content:flex-end">€</div>`;
   for (let d=1; d<=N; d++){
     const dd = mo.days[d] || {};
     const tot = (dd.spese||[]).reduce((a,e)=>a+e.c,0);
@@ -286,9 +287,9 @@ function renderP1(){
       <button class="t" data-f="song" data-d="${d}">${dd.song ? esc(dd.song.t)+(dd.song.a?' – '+esc(dd.song.a):'') : ''}</button>
       <button class="t e" data-f="spese" data-d="${d}">${tot ? esc((tot/100).toFixed(2).replace('.',',')) : ''}</button>`;
   }
-  h += `</div><div class="side"><div class="box"><h4>Obiettivi</h4>`;
+  h += `</div><div class="side"><div class="box"><h4>Monthly Objectives</h4>`;
   h += mo.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-ob="${i}">${o.done?'✓':''}</button><button class="tx" data-obt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
-  h += `<button class="add" id="addOb">+ obiettivo (penna nera)</button></div><div class="box"><h4>Spese</h4>${speseRecap(mo)}</div></div></div>`;
+  h += `<button class="add" id="addOb">+ obiettivo (penna nera)</button></div><div class="box"><h4>Monthly Expenses</h4>${speseRecap(mo)}</div></div></div>`;
   $('#p1').innerHTML = h;
 }
 function speseRecap(mo){

@@ -51,20 +51,22 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 
 ## Quaderno mensile
 
+Nomi scritti nel quaderno (decisi da Nicolò): Cold shower, Procrastination, Gambling, Sleep, Weight, Moments to remember, Monthly Objectives, Monthly Expenses.
+
 Due doppie pagine. Si apre sulla doppia pagina 1 (quaderno aperto, sinistra + destra insieme) e si sfoglia per la doppia pagina 2.
 - iPhone in verticale: si vede la doppia pagina intera, si ingrandisce con due dita. Si può girare l'iPhone in orizzontale per vederla più grande.
 - Disposizione dallo sketch di Nicolò: pag. 1 griglia a caselle + subito dopo i 3 grafici; pag. 2 momenti · song · € del giorno (stessa riga del giorno), in alto a destra obiettivi e sotto spese per categoria; pag. 3 statistiche + song del mese + pensiero del mese; pag. 4 foto dei giorni + foto del mese (grande, in basso a destra).
 
 ### Doppia pagina 1 — sinistra: griglia + grafici
 - Colonna dei giorni 1–31 dall'alto in basso.
-- Colonne in quest'ordine: workout, doccia fredda | reading, screen <3h | 420, alcol, procrast | sex, snowboard | mood.
+- Colonne in quest'ordine: workout, cold shower | reading, screen <3h | 420, alcol, procrastination, gambling | sex, snowboard | mood.
 - 420: dopo il verde l'app chiede il numero di canne, scritto piccolo nella casella senza coprire il colore.
 - Reading: dopo il verde rotella dei minuti; i minuti non si scrivono nella casella, vanno nelle statistiche del mese.
 - Screen <3h: si colora da solo dallo screen time inserito (< 3 ore = verde).
 - Sex = Sì: apre l'Hoekédex (fase 2).
-- Procrast = sega.
+- Procrastination = sega (nel codice la chiave resta `procrast`).
 - Mood: ultima colonna, voto 1–5: 1 rosso, 2 arancio, 3 giallo, 4 verde chiaro, 5 verde scuro.
-- A destra 3 grafici a linea verticali (scendono con i giorni): sonno (ore dormite), peso (giorni fissi 1, 8, 15, 22, 29), screen time (ore e minuti). Tocchi la riga del giorno nel grafico → rotella → la penna disegna punto e linea.
+- A destra 3 grafici a linea verticali (scendono con i giorni): Sleep (ore dormite, linea centrale 7,5 h), Weight (giorni fissi 1, 8, 15, 22, 29, linea centrale 68 kg), screen time (ore e minuti, linea a 3 h). Tocchi la riga del giorno nel grafico → rotella → la penna disegna punto e linea.
 
 ### Doppia pagina 1 — destra
 - Colonna momenti del giorno (una riga per giorno, allineata ai giorni). Testo libero; nella riga l'inizio + "…"; toccando si apre il testo intero e si chiude.
