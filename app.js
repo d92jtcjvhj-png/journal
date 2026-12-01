@@ -859,21 +859,22 @@ function wrapped(y){
 }
 const monthAvg = (y, f) => monthsOf(y).map(mo => { if (!mo) return null; const vs = Object.values(mo.days).map(f).filter(v => v!=null); return vs.length ? avg(vs) : null; });
 function yGraph(label, vals, min, max, line){
-  const W = 150, H = 96, x = i => 8 + i*(W-16)/11, yy = v => H-16 - (Math.max(min,Math.min(max,v))-min)/(max-min)*(H-24);
+  const W = 560, H = 120, x = i => 8 + i*(W-16)/11, yy = v => H-16 - (Math.max(min,Math.min(max,v))-min)/(max-min)*(H-24);
   const pts = vals.map((v,i) => v==null ? null : [x(i), yy(v)]).filter(Boolean);
   let s = `<div class="yg"><div class="yg-l">${label}</div><svg viewBox="0 0 ${W} ${H}">
     <line x1="4" y1="${H-14}" x2="${W-2}" y2="${H-14}" class="ax"/><line x1="4" y1="4" x2="4" y2="${H-14}" class="ax"/>
     <line x1="4" x2="${W-2}" y1="${yy(line)}" y2="${yy(line)}" class="ref"/><text class="rv" x="${W-1}" y="${yy(line)-3}">${String(line).replace('.',',')}</text>`;
   if (pts.length > 1) s += `<polyline points="${pts.map(p=>p.join(',')).join(' ')}" class="ln"/>`;
   s += pts.map(([a,b]) => `<circle cx="${a}" cy="${b}" r="2.4"/>`).join('');
-  s += MESI.map((m,i) => `<text x="${x(i)}" y="${H-3}">${m[0]}</text>`).join('');
+  s += MESI3.map((m,i) => `<text x="${x(i)}" y="${H-3}">${m}</text>`).join('');
   return s + `</svg></div>`;
 }
 
 function renderYear(){
-  const y = S.y, yd = year(y), st = yearStats(y) || {}, pv = yearStats(y-1) || {};
+  const y = S.y, yd = year(y), st = yearStats(y) || {}, pv = yearStats(y-1) || {}, V = S.yv || 'A';
   const n = v => v==null ? '—' : v, f1 = v => (Math.round(v*10)/10).toString().replace('.',',');
   const dY = (a,b,f,g) => delta(a,b,f,g,'year');
+  const nDays = (y%4===0 && y%100!==0) || y%400===0 ? 366 : 365;
   // --- pagina sinistra ---
   let h = `<h3>Mood tracker</h3><div class="ymood">`;
   monthsOf(y).forEach((mo,m) => {
@@ -883,7 +884,7 @@ function renderYear(){
       h += d<=daysIn(y,m) ? `<i class="${v ? 'm'+v : ''}"></i>` : `<i class="off"></i>`;
     }
   });
-  h += `</div><div class="ycols"><div><h3>Stats</h3><div class="ystats">`;
+  h += `</div>`;
   const rows = [
     ['Joints', n(st.canne), dY(st.canne,pv.canne,v=>v,true)],
     ['Reading minutes', n(st.lettura), dY(st.lettura,pv.lettura,v=>v,false)],
@@ -895,18 +896,26 @@ function renderYear(){
     ['Weight, start of year', st.pesoIn!=null?f1(st.pesoIn)+' kg':'—', ''],
     ['Weight, end of year', st.pesoFin!=null?f1(st.pesoFin)+' kg':'—', dY(st.pesoFin,pv.pesoFin,v=>f1(v)+' kg',null)],
   ];
-  h += rows.map(([l,v,d]) => `<div class="ys"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
-  h += `<div class="ys-h">Green days</div>`;
   const goodDown = {w420:true, alcol:true, procrast:true, azzardo:true};
-  h += YN_COLS.map(c => `<div class="ys"><span>${esc(c.l)}</span><b>${st.green ? st.green[c.k] : '—'}</b>${dY(st.green?.[c.k], pv.green?.[c.k], v=>v+' days', goodDown[c.k] ?? false)}</div>`).join('');
-  h += `</div></div><div><h3>Wrapped</h3><ol class="wrap">`;
+  const green = YN_COLS.map(c => [esc(c.l), st.green ? st.green[c.k] : 0, dY(st.green?.[c.k], pv.green?.[c.k], v=>v+' days', goodDown[c.k] ?? false)]);
   const top = wrapped(y);
-  h += top.length ? top.map(s => `<li><span>${esc(s.t)}${s.a ? `<em>${esc(s.a)}</em>` : ''}</span><b>×${s.n}</b></li>`).join('') : `<p class="dim">No songs yet</p>`;
-  h += `</ol></div></div><div class="ygraphs">`;
+  const wrapList = top.length ? `<ol class="wrap">${top.map(s => `<li><span>${esc(s.t)}${s.a ? `<em>${esc(s.a)}</em>` : ''}</span><b>×${s.n}</b></li>`).join('')}</ol>` : `<p class="dim">No songs yet</p>`;
+  const statRows = rows.map(([l,v,d]) => `<div class="ys"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
+  const greenRows = green.map(([l,v,d]) => `<div class="ys"><span>${l}</span><b>${v}<small>/${nDays}</small></b>${d}</div>`).join('');
+  if (V==='A'){
+    h += `<div class="ycols"><div><h3>Stats</h3><div class="ystats">${statRows}</div><div class="ys-h">Green days</div><div class="ystats">${greenRows}</div></div>
+      <div><h3>Wrapped</h3>${wrapList}</div></div>`;
+  } else if (V==='B'){
+    h += `<h3>Stats</h3><div class="ystats two">${statRows}</div><div class="ys-h">Green days</div><div class="ystats two">${greenRows}</div>
+      <h3>Wrapped</h3><div class="wrap-wide">${wrapList}</div>`;
+  } else {
+    h += `<h3>Stats</h3><div class="ycards">${rows.map(([l,v,d]) => `<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('')}</div>
+      <div class="ys-h">Green days</div><div class="ygreen">${green.map(([l,v,d]) => `<div class="yg-d"><span>${l}</span><b>${v}<small>/${nDays}</small></b><i><u style="width:${v/nDays*100}%"></u></i>${d}</div>`).join('')}</div>
+      <h3>Wrapped</h3><div class="wrap-wide">${wrapList}</div>`;
+  }
   const sl = monthAvg(y, v => v.sonno!=null ? v.sonno/60 : null), pe = monthAvg(y, v => v.peso ?? null), sc = monthAvg(y, v => v.screen!=null ? v.screen/60 : null);
   const span = Math.max(4, ...pe.filter(v=>v!=null).map(v => Math.ceil(Math.abs(v-68)+1)));
-  h += yGraph('Sleep (h)', sl, 3, 12, 7.5) + yGraph('Weight (kg)', pe, 68-span, 68+span, 68) + yGraph('Screen (h)', sc, 0, 8, 3);
-  h += `</div>`;
+  h += `<div class="ygraphs">${yGraph('Sleep (h)', sl, 3, 12, 7.5) + yGraph('Weight (kg)', pe, 68-span, 68+span, 68) + yGraph('Screen time (h)', sc, 0, 8, 3)}</div>`;
   $('#y0').innerHTML = h;
 
   // --- pagina destra ---
@@ -917,12 +926,12 @@ function renderYear(){
   h = `<div class="ytop"><div class="box"><h4>Money</h4>`;
   h += cats.length ? cats.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>` : `<p class="dim">No expenses</p>`;
   h += `<div class="ys-h">Months, most to least expensive</div><ol class="rank">${rank.map(([m,v])=>`<li><span>${MESI[m]}</span><span>${v ? fmtEur(v) : '—'}</span></li>`).join('')}</ol></div>`;
-  h += `<div class="box"><h4>Yearly Objectives</h4>`;
+  h += `<div class="ycol"><div class="box"><h4>Yearly Objectives</h4>`;
   h += yd.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-yob="${i}">${o.done?'✓':''}</button><button class="tx" data-yobt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
   h += `<button class="add" id="addYOb">+ objective (black pen)</button>`;
-  h += `<div class="ys-h">Monthly objectives done</div><div class="yrecap">${monthsOf(y).map((mo,m) => { const ob = mo?.obiettivi||[]; return `<span><b>${MESI3[m]}</b> ${ob.length ? ob.filter(o=>o.done).length+'/'+ob.length : '—'}</span>`; }).join('')}</div></div></div>`;
-  h += `<h3>Moments of the month</h3><div class="ymoments">${monthsOf(y).map((mo,m) => `<button class="t" data-ymo="${m}"><b>${MESI3[m]}</b> ${esc(mo?.pensiero||'')}</button>`).join('')}</div>`;
-  h += `<h3>Moment of the year</h3><button class="box ypens" id="yPens">${esc(yd.pensiero||'')}</button>`;
+  h += `<div class="ys-h">Monthly objectives done</div><div class="yrecap">${monthsOf(y).map((mo,m) => { const ob = mo?.obiettivi||[]; return `<span><b>${MESI3[m]}</b> ${ob.length ? ob.filter(o=>o.done).length+'/'+ob.length : '—'}</span>`; }).join('')}</div></div>`;
+  h += `<div class="box"><h4>Moment of the year</h4><button class="ypens" id="yPens">${esc(yd.pensiero||'')}</button></div></div></div>`;
+  h += `<h3>Moments of the month</h3><div class="ymoments v${V}">${monthsOf(y).map((mo,m) => `<button class="ymo" data-ymo="${m}"><b>${MESI[m]}</b><span>${esc(mo?.pensiero||'')}</span></button>`).join('')}</div>`;
   h += `<h3>Pics of the month</h3><div class="ypics"><div class="ypm">${monthsOf(y).map((mo,m) => `<button class="ph" data-ypm="${m}"><em>${MESI3[m]}</em>${mo?.fotoMese ? `<img alt="" data-src="${mkey(y,m)}-mese">` : ''}</button>`).join('')}</div>
     <button class="big" id="yPic">${yd.fotoAnno ? `<img alt="" data-src="${y}-anno">` : '<span>pic of the year</span>'}</button></div>`;
   $('#y1').innerHTML = h;
@@ -990,18 +999,19 @@ $('#prevM').onclick = () => { if (S.view==='year') S.y--; else if (--S.m < 0){ S
 $('#nextM').onclick = () => { if (S.view==='year') S.y++; else if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
 // La doppia pagina è disegnata a grandezza fissa (SPREAD_W) e rimpicciolita per stare nello schermo.
 // Due dita: ingrandisci. Un dito: ti sposti. Quando non è ingrandita, scorri di lato per girare pagina.
-const SPREAD_W = 1000, ZMAX = 3;
+const ZMAX = 3, spreadW = () => S.view==='year' ? 1200 : 1000; // l'annuale è più largo
 const book = $('#book'), sizer = $('#sizer'), spreads = $('#spreads');
 const Z = {s:1, fit:1, spread:0};
 function applyZoom(){
   spreads.style.transform = `scale(${Z.s})`;
-  sizer.style.width = SPREAD_W*Z.s + 'px';
+  spreads.style.width = spreadW() + 'px';
+  sizer.style.width = spreadW()*Z.s + 'px';
   sizer.style.height = spreads.offsetHeight*Z.s + 'px';
 }
 function layoutZoom(reset){
   if ((S.view!=='month' && S.view!=='year') || book.hidden) return;
   const was = Z.fit;
-  Z.fit = Math.min(1.2, (book.clientWidth - 8) / SPREAD_W);
+  Z.fit = Math.min(1.2, (book.clientWidth - 8) / spreadW());
   if (reset || Math.abs(Z.s - was) < 1e-3) Z.s = Z.fit; // se non era ingrandita resta "intera"
   Z.s = Math.max(Z.fit, Math.min(ZMAX, Z.s));
   applyZoom();
