@@ -371,3 +371,5 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .th-c .ptitle.lg::after{content:"";position:absolute;z-index:-1;left:0;right:30%;bottom:8px;height:16px;background:rgba(255,196,70,.6);transform:rotate(-1deg)}
 .th-c .st span,.th-c .yg-d span,.th-c .hk-box span,.th-c .hk-lbl{font-size:14px}
 .th-c .ymo,.th-c .nx,.th-c .sp,.th-c .wrap,.th-c .rank{font-size:16px}
+.th-b .st span,.th-b .yg-d span,.th-b .hk-box span,.th-b .hk-lbl{font-size:19px}
+.th-b .gscale,.th-b .dim{font-size:17px}
