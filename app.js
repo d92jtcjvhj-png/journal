@@ -367,14 +367,16 @@ function renderP2(){
     const v = ds.filter(x => isGreen(c,x)).length, pvv = pmo ? Object.values(pmo.days).filter(x => isGreen(c,x)).length : null;
     return `<div class="yg-d"><span>${esc(c.l)}</span><b>${v}<small>/${N}</small></b><i><u style="width:${v/N*100}%"></u></i>${delta(v, pvv, x=>x+' days', goodDown[c.k] ?? false)}</div>`;
   }).join('');
-  h += `</div><h3>Song of the month</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button>`;
+  h += `</div><div class="songrow"><h3>Song of the month</h3><button class="line" id="songMese">${mo.songMese ? esc(mo.songMese.t)+(mo.songMese.a?' – '+esc(mo.songMese.a):'') : ''}</button></div>`;
   const top = topSongs(ds.map(x => x.song), 3);
-  h += `<h3>Top songs</h3><div class="wrap-wide">${top.length ? `<ol class="wrap">${top.map(s => `<li><span>${esc(s.t)}${s.a ? `<em>${esc(s.a)}</em>` : ''}</span><b>×${s.n}</b></li>`).join('')}</ol>` : `<p class="dim">No songs yet</p>`}</div>`;
+  h += `<h3>Wrapped</h3><div class="wrap-wide">${top.length ? `<ol class="wrap">${top.map(s => `<li><span>${esc(s.t)}${s.a ? `<em>${esc(s.a)}</em>` : ''}</span><b>×${s.n}</b></li>`).join('')}</ol>` : `<p class="dim">No songs yet</p>`}</div>`;
   const kp = mkey(S.y,S.m) + '-';
   const news = sortedCards().map((c,i) => [c,i]).filter(([c]) => c.entry.startsWith(kp));
   const dreams = Object.keys(S.sogni.items).filter(d => d.startsWith(kp)).sort();
-  h += `<div class="p3extra"><div class="box"><h4>Hoekédex: new entries</h4>${news.length ? news.map(([c,i]) => `<button class="nx" data-hkgo="${i}"><b>N° ${pad(i+1).padStart(3,'0')}</b> ${esc(c.name)} ${flag(c.nat)}<em>${+c.entry.slice(8)} ${MESI3[S.m]}</em></button>`).join('') : '<p class="dim">No new entries</p>'}</div>
-    <div class="box"><h4>Dreams</h4>${dreams.length ? dreams.map(d => `<button class="nx" data-sgread="${d}"><b>${+d.slice(8)} ${MESI3[S.m]}</b> ${esc(S.sogni.items[d])}</button>`).join('') : '<p class="dim">No dreams</p>'}</div></div>`;
+  const boxes = [];
+  if (news.length) boxes.push(`<div class="box"><h4>Hoekédex: new entries</h4>${news.map(([c,i]) => `<button class="nx" data-hkgo="${i}"><b>N° ${pad(i+1).padStart(3,'0')}</b> ${esc(c.name)} ${flag(c.nat)}<em>${+c.entry.slice(8)} ${MESI3[S.m]}</em></button>`).join('')}</div>`);
+  if (dreams.length) boxes.push(`<div class="box"><h4>Dreams</h4>${dreams.map(d => `<button class="nx" data-sgread="${d}"><b>${+d.slice(8)} ${MESI3[S.m]}</b> ${esc(S.sogni.items[d])}</button>`).join('')}</div>`);
+  if (boxes.length) h += `<div class="p3extra">${boxes.join('')}</div>`;
   $('#p2').innerHTML = h;
 }
 

@@ -60,6 +60,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 ## Quaderno mensile
 
 Due doppie pagine, disposte come lo sketch di Nicolò.
+- Titolo del mese su ogni pagina (es. "DECEMBER 2026"): grande sulle pagine 1 e 3 (le sinistre), piccolo sulle pagine 2 e 4.
 
 ### Doppia pagina 1 — sinistra: griglia + grafici
 - Colonna dei giorni 1–31 dall'alto in basso.
@@ -77,7 +78,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
   - Tocchi la riga del giorno nel grafico → rotella → punto e linea.
 
 ### Doppia pagina 1 — destra
-- Sulla stessa riga del giorno: Moments to remember · Song · € (totale speso quel giorno).
+- Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno).
 - Moments to remember: testo libero; nella riga l'inizio + "…"; toccando si apre il testo intero.
 - Song del giorno: titolo + artista, con suggerimenti delle canzoni già inserite.
 - €: cifra + categoria per ogni spesa; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
@@ -89,7 +90,9 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 - Numeri: Joints, Reading minutes, Flip (aggiornato a mano con − / +), Sex, Avg sleep, Avg screen time, Avg mood, Weight start/end of month.
 - Sotto, senza titolo, i giorni verdi di ogni voce come "6/31" con barretta verde.
 - Tutto con confronto con il mese prima ("vs last month").
-- Sotto: Song of the month (titolo + artista, con suggerimenti) e Top songs: le 3 song del giorno più presenti nel mese, con ×N.
+- Sotto: Song of the month, scritta a mano sulla stessa riga del titolo (titolo + artista, con suggerimenti).
+- Wrapped del mese (automatico): le 3 song of the day più presenti nel mese, con ×N.
+- In fondo, solo se quel mese c'è qualcosa (tutto automatico dai quadernetti): "Hoekédex: new entries" (N°, nome, bandiera, giorno; tocchi e apri la scheda) e "Dreams" (data + inizio del sogno; tocchi e lo leggi).
 
 ### Doppia pagina 2 — destra: Pics of the month
 - Una foto per giorno (massimo 1) con il numero del giorno. Solo foto, niente video.
