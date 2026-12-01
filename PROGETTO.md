@@ -94,10 +94,14 @@ Riassunto dell'anno, una doppia pagina. Niente voci Sì/No.
 - In alto a sinistra "N° 001" + nome (o nome e cognome). Sotto: bandiera della nazionalità (scelta da elenco), poi la data di ingresso nell'Hoekédex, poi una foto media. Dal lato opposto: foto grande e sotto foto più piccole.
 - Sotto le foto 3 riquadri: ETÀ · AVVISTATA A · CATTURATA A (testo libero). Data e posto = prima volta.
 - Contatore delle volte con le stanghette (4 dritte + quinta in diagonale). Voto. In fondo righe per un pensiero facoltativo.
+- Voto: stelle da 1 a 5 per il look (anche mezze stelle) + voto personale da 1 a 10.
+- Foto piccole sotto la foto grande: 2 o 3, si adattano a quante ne scegli.
+- Fino alla fase 5 (scrivania) si apre dal menu ⋯.
 
 ## Quaderno dei sogni (fase 2)
 
 - Quadernetto nascosto sulla scrivania. Stile appunti: data di oggi + sogno scritto libero, occupa lo spazio che serve.
+- Un solo sogno per giorno (si dorme una volta). Fino alla fase 5 si apre dal menu ⋯.
 
 ## Piano a fasi (approvato)
 
@@ -119,3 +123,11 @@ Ogni fase si prova sull'iPhone prima di passare alla successiva.
 - Quando aggiorni il codice, aumenta `VERSION` in `sw.js`.
 - Safari: niente Promise/await dentro le transazioni IndexedDB (le chiude prima di Chrome). Usare gli onsuccess come in `tx()` in `app.js`.
 - Pubblicazione: GitHub Pages da branch `main`, cartella root (nessun passaggio di build, quindi niente GitHub Actions).
+
+## Note tecniche (fase 2)
+
+- Hoekédex nel record `h` (`{cards:[…]}`), sogni nel record `s` (`{items:{'AAAA-MM-GG': testo}}`), entrambi cifrati come il resto.
+- Foto delle schede: `p:h:<id scheda>:media|grande|<id foto piccola>`.
+- Il giorno del mensile con Sex = Sì tiene `hoek: <id scheda>`. Le volte della scheda si contano da questi giorni (non c'è un contatore a parte): se cancelli il Sì o lo metti rosso, la scheda scende di 1.
+- Numero della scheda (N° 001…) = ordine per data di ingresso.
+- Cancellare una scheda: gomma sul nome (chiede conferma). I Sì nel mensile restano, scollegati.
