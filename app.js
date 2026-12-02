@@ -521,15 +521,22 @@ function tapCell(d, k){
     $('#sheet').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { dd.mood = +b.dataset.m; closeSheet(); save(); renderAll(); pop(d,'mood'); });
     return;
   }
+  if (!S.tool && dd.yn?.[k]===true && k==='w420') return joints(d);
+  if (!S.tool && dd.yn?.[k]===true && k==='reading') return readMins(d);
   if (S.tool!=='green' && S.tool!=='red') return needTool('Take the green pen (Yes) or the red pen (No)');
   const yes = S.tool==='green';
   dd.yn[k] = yes;
   if (!yes){ if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex') delete dd.hoek; }
   save(); renderAll(); pop(d,k);
-  if (yes && k==='w420') wheelSheet(`Joints, day ${d}`, [{label:'Joints', values:range(1,30).map(v=>[v,v]), sel:dd.canne||1}], ([v]) => { dd.canne=+v; save(keyM); renderAll(); });
+  if (yes && k==='w420') joints(d);
   if (yes && k==='sex') hoekPick(keyM, d);
-  if (yes && k==='reading') wheelSheet(`Reading minutes, day ${d}`, [{label:'Minutes', values:range(5,300,5).map(v=>[v,v+' min']), sel:dd.readMin||30}], ([v]) => { dd.readMin=+v; save(keyM); renderAll(); });
+  if (yes && k==='reading') readMins(d);
 }
+// totali: finestra con − e + (si apre toccando la voce; nel quaderno non si vedono i pulsanti)
+function joints(d){ const k = mkey(S.y,S.m), dd = day(d, k); if (dd.canne==null) dd.canne = 1;
+  stepSheet(`Joints, day ${d}`, () => dd.canne, v => { dd.canne = v; save(k); renderAll(); }, 1, 1, v => v); }
+function readMins(d){ const k = mkey(S.y,S.m), dd = day(d, k); if (dd.readMin==null) dd.readMin = 30;
+  stepSheet(`Reading minutes, day ${d}`, () => dd.readMin, v => { dd.readMin = v; save(k); renderAll(); }, 5, 5, v => v+' min'); }
 function pop(d,k){ const el = $(`#p0 .c[data-d="${d}"][data-c="${k}"]`); el?.classList.add('pop'); }
 
 function tapGraph(g, d){
@@ -639,7 +646,7 @@ function speseSheet(d){
     openSheet(`<h3>Expenses, day ${d}</h3>
       <div class="exp-list">${list.map((e,i)=>`<div class="exp"><span>${esc(e.cat)}</span><span>${fmtEur(e.c)} ${canAdd?`<button data-del="${i}">delete</button>`:''}</span></div>`).join('') || '<p class="dim">No expenses</p>'}</div>
       <p><b>Total: ${fmtEur(tot)}</b></p>
-      ${canAdd ? `<div class="row"><select id="eu" aria-label="Euro">${opts(range(0,500).map(v=>[v,v+' €']),0)}</select><select id="ce" aria-label="Cents">${opts(range(0,99).map(v=>[v,','+pad(v)]),0)}</select></div>
+      ${canAdd ? `<div class="row"><input id="amt" inputmode="decimal" placeholder="Amount (e.g. 12,50)" autocomplete="off" aria-label="Amount in euro"><span style="font-size:20px">€</span></div>
       <div class="row"><select id="cat" aria-label="Category">${opts(S.settings.cats.map(c=>[esc(c),esc(c)]),S.settings.cats[0])}<option value="__new">+ New category…</option></select></div>
       <div class="row" id="newCatRow" hidden><input id="newCat" placeholder="Category name"></div>` : '<p class="small">Take the black pen to add one.</p>'}
       <div class="btns"><button id="cx">Close</button>${canAdd?'<button class="ok" id="addE">Add</button>':''}</div>`);
@@ -648,11 +655,13 @@ function speseSheet(d){
     if (canAdd){
       $('#cat').onchange = () => { $('#newCatRow').hidden = $('#cat').value!=='__new'; if (!$('#newCatRow').hidden) $('#newCat').focus(); };
       $('#addE').onclick = async () => {
-        const c = +$('#eu').value*100 + +$('#ce').value;
+        const raw = $('#amt').value.trim().replace(/\s|€/g,'').replace(',', '.');
+        const c = /^\d+(\.\d{1,2})?$/.test(raw) ? Math.round(parseFloat(raw)*100) : 0;
+        if (raw && !c) return toast('Write the amount like 12,50');
         let cat = $('#cat').value;
         if (cat==='__new'){ cat = $('#newCat').value.trim(); if (!cat) return toast('Write the category name');
           if (!S.settings.cats.includes(cat)){ S.settings.cats.push(cat); await saveSettings(); } }
-        if (!c) return toast('Pick an amount');
+        if (!c) return toast('Write the amount');
         list.push({c, cat}); save(); renderAll(); draw();
       };
     }
@@ -672,14 +681,16 @@ $('#p2').addEventListener('click', e => {
 // Flip: tocchi il riquadro e si apre la finestra con − e +
 function flipSheet(){
   const k = mkey(S.y,S.m);
-  const draw = () => {
-    openSheet(`<h3>Flip — ${MESI[S.m]}</h3><div class="flipbig"><button id="flipM" aria-label="Minus">−</button><b class="hand">${month(k).flip||0}</b><button id="flipP" aria-label="Plus">+</button></div>
-      <div class="btns"><button class="ok" id="cx">Close</button></div>`);
-    $('#cx').onclick = closeSheet;
-    $('#flipM').onclick = () => { month(k).flip = Math.max(0,(month(k).flip||0)-1); save(k); renderP2(); draw(); };
-    $('#flipP').onclick = () => { month(k).flip = (month(k).flip||0)+1; save(k); renderP2(); draw(); };
-  };
-  draw();
+  stepSheet(`Flip — ${MESI[S.m]}`, () => month(k).flip||0, v => { month(k).flip = v; save(k); renderP2(); }, 1, 0, v => v);
+}
+// finestra − / + : get() valore attuale, set(v) salva subito; step = di quanto cambia, min = valore minimo
+function stepSheet(title, get, set, step, min, fmt){
+  openSheet(`<h3>${esc(title)}</h3><div class="flipbig"><button id="stM" aria-label="Minus">−</button><b class="hand" id="stV">${fmt(get())}</b><button id="stP" aria-label="Plus">+</button></div>
+    <div class="btns"><button class="ok" id="cx">Done</button></div>`);
+  const show = () => { $('#stV').textContent = fmt(get()); };
+  $('#cx').onclick = closeSheet;
+  $('#stM').onclick = () => { set(Math.max(min, get() - step)); show(); };
+  $('#stP').onclick = () => { set(get() + step); show(); };
 }
 
 // ---------- foto ----------

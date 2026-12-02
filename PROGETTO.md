@@ -58,7 +58,11 @@ Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni e quaderno annuale si
 - Niente barra strumenti. Gli strumenti per scrivere sono solo 3 penne (nera, verde, rossa) e la gomma, sul tavolo sotto il quaderno.
 - Tocchi una penna (si illumina leggermente), poi tocchi la casella.
 - Sì/No: penna verde = Sì, penna rossa = No.
-- Numeri: appare una rotella. Testi: tastiera iPhone. Poi "Confirm" (in fase 5 partirà l'animazione della penna che lo scrive).
+- Numeri, tre modi decisi da Nicolò:
+  - Totali/conteggi (canne del giorno, minuti di Reading, Flip): finestra con − e + che si apre toccando la voce (i pulsanti non si vedono nel quaderno). Canne e Flip di 1 in 1, Reading di 5 minuti in 5. Si salva a ogni tocco, "Done" chiude.
+  - Misure (Sleep, Weight, Social): rotella.
+  - Soldi: importo scritto a mano con la tastiera numerica (es. 12,50).
+- Testi: tastiera iPhone, poi "Confirm" (in fase 5 partirà l'animazione della penna che lo scrive).
 - Mood: tocchi la casella mood, scegli tra 5 colori.
 - Gomma: la tocchi, poi tocchi il dato da cancellare (per qualche secondo compare "Undo" per annullare).
 
@@ -80,8 +84,8 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 ### Doppia pagina 1 — sinistra: griglia + grafici
 - Colonna dei giorni 1–31 dall'alto in basso.
 - Colonne in quest'ordine: Workout, Cold shower | Reading, Social <1h | 420, Alcohol, Procrastination, Gambling | Sex, Snowboard | Mood.
-- 420: dopo il verde l'app chiede il numero di canne, scritto piccolo nella casella senza coprire il colore.
-- Reading: dopo il verde rotella dei minuti; i minuti non si scrivono nella casella, vanno nelle statistiche del mese.
+- 420: dopo il verde si apre la finestra − / + per il numero di canne (parte da 1), scritto piccolo nella casella senza coprire il colore. Toccando di nuovo la casella verde (senza penna) si riapre per correggerlo.
+- Reading: dopo il verde si apre la finestra − / + dei minuti (di 5 in 5, parte da 30); i minuti non si scrivono nella casella, vanno nelle statistiche del mese. Toccando di nuovo la casella verde (senza penna) si riapre.
 - Social <1h: si colora da solo dal tempo sui social inserito nel grafico (meno di 1 ora = verde, altrimenti rosso). Prima era lo screen time totale (< 3 ore): sostituito, ora si segna solo il tempo sui social media.
 - Sex = Sì: apre l'Hoekédex.
 - Procrastination = sega.
@@ -98,7 +102,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 - Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno). Colonne: Moments larga (circa 60%), Song of the day più a destra e più stretta, € in fondo a destra. Titoli delle colonne su una riga, con spazio tra Moments e Song.
 - Moments to remember: testo libero; sempre intero nella riga del suo giorno (se è lungo, più piccolo e al limite su due righe). Toccandolo si apre il testo intero.
 - Song of the day: titolo + artista, con suggerimenti delle canzoni già inserite. Sempre intera: prima un po' più piccola; se non ci sta l'artista diventa le iniziali (YoungBoy Never Broke Again → YBNBA); poi su due righe più piccola.
-- €: cifra + categoria per ogni spesa; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
+- €: importo (scritto a mano) + categoria per ogni spesa; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
 
 ### Doppia pagina 2 — sinistra: Stats
 - Stesso aspetto delle Stats dell'annuale (riquadri).
