@@ -940,7 +940,10 @@ function hoekCardHtml(c, i, total, pen){
           <div class="hk-star main" data-f="lookavg"><span class="hk-lbl">Look</span>${stars(lookAvg(c))}<i>${lookAvg(c) ? fmtNum(+lookAvg(c).toFixed(2)) : ''}</i></div>
           ${HK_STARS.map(([f,l]) => `<button class="hk-star" data-f="${f}"><span class="hk-lbl">${l}</span>${stars(c[f])}<i>${c[f] ? fmtNum(c[f]) : ''}</i></button>`).join('')}
         </div>
-        <button class="hk-rating" data-f="voto"><span class="hk-lbl">Rating</span><b class="hand">${c.voto ? fmtNum(c.voto) : '—'}</b><small>/10</small></button>
+        <div class="hk-right">
+          <button class="hk-rating" data-f="voto"><span class="hk-lbl">Rating</span><b class="hand">${c.voto ? fmtNum(c.voto) : '—'}</b><small>/10</small></button>
+          <button class="hk-star hk-voice" data-f="voice"><span class="hk-lbl">Voice</span>${stars(c.voice)}<i>${c.voice ? fmtNum(c.voice) : ''}</i></button>
+        </div>
       </div>
       <button class="hk-lines" data-f="pensiero">${esc(c.pensiero||'')}</button>
       <p class="hk-pg">${i+1}</p>
@@ -993,7 +996,7 @@ $('#sp3').addEventListener('click', async e => {
   const f = e.target.closest('[data-f]')?.dataset.f; if (!f) return;
   const upd = () => { saveHoek(); renderHoek(); };
   if (f==='stamina') return staminaSheet(c);
-  if (f==='lookavg') return toast('Look is the average of Face, Body, Ass and Tits');
+  if (f==='lookavg') return toast('Look is the average of Face, Body, Ass and Tits (Voice is separate)');
   if (f==='times'){
     if (c.pastTimes==null && !c.past) c.pastTimes = 0;
     return stepSheet(`Times before the journal — ${c.name}`, () => c.pastTimes||0, v => { c.pastTimes = v; saveHoek(); renderHoek(); }, 1, 0,
@@ -1016,7 +1019,7 @@ $('#sp3').addEventListener('click', async e => {
     const list = NAZ.map(k => [k, natName(k)]).sort((a,b) => a[1].localeCompare(b[1],'en'));
     return wheelSheet('Nationality', [{label:'Nationality', values:list.map(([k,l]) => [k, `${flag(k)} ${esc(l)}`]), sel:c.nat||'IT'}], ([v]) => { c.nat = v; upd(); });
   }
-  if (HK_STARS.some(([k]) => k===f)) return wheelSheet(HK_STARS.find(([k]) => k===f)[1], [{label:'Stars', values:range(0.25,5,0.25).map(v => [v, quarterStars(v) + ' ' + fmtNum(v)]), sel:c[f]||3}], ([v]) => { c[f] = +v; upd(); });
+  if (f==='voice' || HK_STARS.some(([k]) => k===f)) return wheelSheet(f==='voice' ? 'Voice' : HK_STARS.find(([k]) => k===f)[1], [{label:'Stars', values:range(0.25,5,0.25).map(v => [v, quarterStars(v) + ' ' + fmtNum(v)]), sel:c[f]||3}], ([v]) => { c[f] = +v; upd(); });
   if (f==='voto') return wheelSheet('Rating', [{label:'Rating', values:range(1,10,0.25).map(v => [v, fmtNum(v)+'/10']), sel:c.voto||6}], ([v]) => { c.voto = +v; upd(); });
   if (f==='pensiero') return textSheet(`Thoughts on ${c.name}`, c.pensiero, v => { if (v) c.pensiero = v; else delete c.pensiero; upd(); });
   const label = {eta:'Age', avv:'Spotted at', catt:'Caught at', ig:'Instagram'}[f];

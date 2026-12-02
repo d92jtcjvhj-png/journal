@@ -571,3 +571,17 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .hk-rating{display:flex;flex-direction:column;align-items:center;line-height:1;padding:6px 10px;border:1.5px solid color-mix(in srgb,var(--ink) 50%,transparent);border-radius:8px}
 .hk-rating b{font-size:40px}
 .hk-rating small{font-family:var(--hb);font-size:15px;color:var(--ink2)}
+
+/* colonna di destra dei punteggi: RATING in alto, VOICE in basso sulla linea di ASS · TITS */
+.hk-scores{align-items:stretch}
+.hk-right{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:6px}
+.hk-voice{justify-content:flex-end}
+.hk-voice .hk-lbl{width:auto}
+.hk-stars{gap:4px 10px}
+.hk-star .hk-lbl{width:38px;margin-right:2px}
+.hk-stars .hk-star:not(.main) .stars{font-size:16px;letter-spacing:0}
+.hk-star i{min-width:30px;margin-left:3px}
+.hk-scores{gap:12px}
+.hk-rating{padding:5px 12px}
+.hk-rating b{font-size:36px}
+.hk-voice .stars{font-size:16px;letter-spacing:0}
