@@ -405,7 +405,7 @@ function renderP2(){
   const top = topSongs(ds.map(x => x.song), 3);
   h += `<h3>Wrapped</h3><div class="wrap-wide">${top.length ? `<ol class="wrap">${top.map(s => `<li><span>${esc(s.t)}${s.a ? `<em>${esc(s.a)}</em>` : ''}</span><b>×${s.n}</b></li>`).join('')}</ol>` : `<p class="dim">No songs yet</p>`}</div>`;
   const kp = mkey(S.y,S.m) + '-';
-  const news = sortedCards().map((c,i) => [c,i]).filter(([c]) => c.entry.startsWith(kp));
+  const news = sortedCards().map((c,i) => [c,i]).filter(([c]) => !c.past && c.entry.startsWith(kp));
   const dreams = Object.keys(S.sogni.items).filter(d => d.startsWith(kp)).sort();
   const boxes = [];
   if (news.length) boxes.push(`<div class="box"><h4>Hoekédex: new entries</h4>${news.map(([c,i]) => `<button class="nx" data-hkgo="${i}"><b>N° ${pad(i+1).padStart(3,'0')}</b> ${esc(c.name)} ${flagImg(c.nat,'flagmini')}<em>${+c.entry.slice(8)} ${MESI3[S.m]}</em></button>`).join('')}</div>`);
@@ -790,7 +790,8 @@ const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2
 const sortedCards = () => S.hoek.cards.slice().sort((a,b) => a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : a.created - b.created);
 const cardNum = id => pad(sortedCards().findIndex(c => c.id===id) + 1).padStart(3,'0');
 function hoekCount(id){
-  let n = 0;
+  let n = S.hoek.cards.find(c => c.id===id)?.pastTimes || 0; // volte prima del journal, segnate a mano
+
   for (const mo of Object.values(S.months)) for (const dd of Object.values(mo.days)) if (dd.yn?.sex===true && dd.hoek===id) n++;
   return n;
 }
@@ -859,8 +860,8 @@ function hoekCardHtml(c, i, total, pen){
       <div class="hk-top">
         <div class="hk-left">
           <button class="hk-name" data-f="name"><span class="hk-num">N° ${pad(i+1).padStart(3,'0')}</span><b>${esc(c.name)}</b></button>
-          <div class="hk-date">since ${fmtDate(c.entry,'en-GB')}</div>
-          <button class="hk-flagbig" data-f="nat">${c.nat ? `${flagImg(c.nat)}<span class="cn">${esc(natName(c.nat))}</span>` : '<span class="dim">flag</span>'}</button>
+          <div class="hk-date">since ${entryText(c)}</div>
+          <button class="hk-flagbig" data-f="nat">${c.nat ? `${flagImg(c.nat)}<span class="cn">${esc(natName(c.nat))}</span>` : '<span class="flagempty">flag</span><span class="cn">&nbsp;</span>'}</button>
         </div>
         <div class="hk-right">${ph('grande','big','big photo')}</div>
       </div>
@@ -873,7 +874,7 @@ function hoekCardHtml(c, i, total, pen){
       </div>
       <div class="hk-row">
         <button class="hk-ig" data-f="ig"><span class="hk-lbl">Instagram</span><b>${c.ig ? esc(c.ig.startsWith('@') ? c.ig : '@'+c.ig) : '—'}</b></button>
-        <span class="hk-lbl">Times</span><div class="hk-tally">${n ? tallySvg(n) : '<span class="dim">—</span>'}</div>
+        <button class="hk-times" data-f="times"><span class="hk-lbl">Times</span></button><div class="hk-tally" data-f="times">${n ? tallySvg(n) : '<span class="dim">—</span>'}</div>
       </div>
       <div class="hk-row">
         <button class="hk-vote" data-f="look"><span class="hk-lbl">Look</span>${stars(c.look)}${c.look ? `<i>${fmtHalf(c.look)}</i>` : ''}</button>
@@ -882,6 +883,26 @@ function hoekCardHtml(c, i, total, pen){
       <button class="hk-lines" data-f="pensiero">${esc(c.pensiero||'')}</button>
       <p class="hk-pg">${i+1}</p>
     </div>`;
+}
+const entryText = c => c.past ? `${MESI[+c.entry.slice(5,7)-1]} ${c.entry.slice(0,4)}` : fmtDate(c.entry,'en-GB');
+// Scheda del passato (ragazze prima del journal): nome + mese e anno di ingresso + volte; si mette in ordine cronologico
+function pastCardSheet(){
+  const now = new Date(), years = range(1990, now.getFullYear()).reverse();
+  openSheet(`<h3>Past card</h3><input id="inp" placeholder="Name (or full name)" autocomplete="off">
+    <div class="row"><select id="pm" aria-label="Month">${opts(MESI.map((m,i)=>[i,m]), now.getMonth())}</select><select id="py" aria-label="Year">${opts(years.map(y=>[y,y]), now.getFullYear()-1)}</select></div>
+    <p class="small">Month and year she entered your life. Times, photos and the rest you fill in the Hoekédex.</p>
+    <div class="btns"><button id="cx">Cancel</button><button class="ok" id="okP">Add</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#okP').onclick = () => {
+    const name = $('#inp').value.trim(); if (!name) return toast('Write her name');
+    const entry = `${$('#py').value}-${pad(+$('#pm').value+1)}-01`;
+    if (entry > todayIso()) return toast('Pick a past month');
+    const c = {id:newId(), created:Date.now(), name, entry, past:true, pastTimes:1, piccole:[]};
+    S.hoek.cards.push(c); saveHoek(); closeSheet();
+    S.hkSpread = Math.floor(sortedCards().findIndex(x => x.id===c.id) / 2); setView('hoek');
+    toast(`${name} added as N° ${cardNum(c.id)}`);
+  };
+  setTimeout(()=>$('#inp')?.focus(), 50);
 }
 const hoekSpreads = () => Math.max(1, Math.ceil(S.hoek.cards.length / 2));
 function renderHoek(){
@@ -909,6 +930,11 @@ $('#sp3').addEventListener('click', async e => {
   if (slotEl) return hoekPhotoTap(c, slotEl.dataset.slot);
   const f = e.target.closest('[data-f]')?.dataset.f; if (!f) return;
   const upd = () => { saveHoek(); renderHoek(); };
+  if (f==='times'){
+    if (c.pastTimes==null && !c.past) c.pastTimes = 0;
+    return stepSheet(`Times before the journal — ${c.name}`, () => c.pastTimes||0, v => { c.pastTimes = v; saveHoek(); renderHoek(); }, 1, 0,
+      v => `${v}` + (hoekCount(c.id) - (c.pastTimes||0) ? ` + ${hoekCount(c.id) - (c.pastTimes||0)} in the journal` : ''));
+  }
   if (f==='name'){
     if (S.tool==='eraser') return deleteCard(c);
     if (S.tool!=='black') return needTool('Take the black pen to write');
@@ -1266,7 +1292,8 @@ $('#menuBtn').onclick = () => {
     <button id="mYear">📘 Yearly notebook</button>
     <button id="mStyle">🎨 Style</button>
     <button id="mOb">＋ Add monthly objective (${MESI[S.m]})</button>
-    <button id="mYOb">＋ Add yearly objective (${S.y})</button></div>
+    <button id="mYOb">＋ Add yearly objective (${S.y})</button>
+    <button id="mPast">＋ Add past card (Hoekédex)</button></div>
     <p class="small">Last backup: ${ago(S.meta?.lastBackup)}. The backup is encrypted: it only opens with your PIN.</p>
     <div class="btns"><button id="cx">Close</button></div>`);
   $('#cx').onclick = closeSheet;
@@ -1276,6 +1303,7 @@ $('#menuBtn').onclick = () => {
   $('#mHoek').onclick = () => { closeSheet(); S.hkSpread = 0; setView('hoek'); };
   $('#mYear').onclick = () => { closeSheet(); setView('year'); };
   $('#mStyle').onclick = themeSheet;
+  $('#mPast').onclick = pastCardSheet;
   $('#mYOb').onclick = () => { const y = S.y; textSheet(`New objective — ${y}`, '', v => { if (v){ year(y).obiettivi.push({t:v, done:false}); saveYear(y); renderAll(); } }); };
   // obiettivo del mese che stai guardando nel mensile
   $('#mOb').onclick = () => { const k = mkey(S.y,S.m); textSheet(`New objective — ${MESI[S.m]} ${S.y}`, '', v => { if (v){ month(k).obiettivi.push({t:v, done:false}); save(k); renderAll(); } }); };

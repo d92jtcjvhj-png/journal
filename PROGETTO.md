@@ -150,6 +150,8 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 - TIMES: contatore con le stanghette (4 dritte + quinta in diagonale).
 - LOOK: stelle da 1 a 5 (anche mezze). RATING: voto personale da 1 a 10.
 - Il pensiero è facoltativo.
+- Schede del passato (ragazze prima del journal): si aggiungono dal menu ⋯ "＋ Add past card": nome + mese e anno di ingresso (es. "since June 2021", senza giorno). Vanno al loro posto in ordine cronologico, quindi vengono prima delle schede create dal mensile; le nuove finiscono dopo da sole. Poi si completano nell'Hoekédex come le altre. Non compaiono tra le "new entries" del mensile.
+- TIMES: toccando TIMES si apre la finestra − / + per le volte prima del journal (segnate a mano; una scheda del passato parte da 1). Le volte segnate nel mensile (Sex = Sì) si sommano sopra: se ricapita con una ragazza del passato, il conteggio sale da solo.
 
 ## Quaderno dei sogni (fase 2)
 
@@ -228,7 +230,7 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
   - `h`: Hoekédex `{cards:[…]}`. `s`: sogni `{items:{'AAAA-MM-GG': testo}}`.
   - Foto (ognuna un record cifrato): `p:AAAA-MM-GG` (giorno), `p:AAAA-MM-mese` (mese), `p:AAAA-anno` (anno), `p:h:<id scheda>:media|grande|<id foto piccola>` (Hoekédex: `grande` = foto grande in alto, `media` = prima foto della fila, più grande; le piccole fino a 4).
 - Bandiere: file SVG in `flags/` (uno per paese dell'elenco, dal pacchetto flag-icons, licenza MIT in `flags/LICENSE-flag-icons.txt`). Sono dentro l'app: nessuna richiesta esterna, funzionano offline. L'emoji della bandiera resta solo nell'elenco di scelta (le liste di sistema non mostrano immagini).
-- Scheda Hoekédex: campo `ig` = Instagram.
+- Scheda Hoekédex: campo `ig` = Instagram; `past: true` = scheda del passato (`entry` = AAAA-MM-01, si mostra solo mese e anno); `pastTimes` = volte segnate a mano, sommate ai giorni del mensile in `hoekCount()`.
 - Le chiavi interne dei dati restano in italiano anche se le scritte sono in inglese (es. `procrast`, `doccia`, `azzardo`, `sonno`, `peso`; `screen`/`screen3` = tempo sui social): non rinominarle, altrimenti si perdono i dati già inseriti.
 - Backup: file `.json` con tutti i record cifrati; si ripristina solo con lo stesso PIN.
 - Salvataggio: ogni modifica si salva da sola dopo 250 ms; se l'app va in background, si chiude o si blocca, quello che è in attesa si salva subito (`flushSaves()`).
@@ -243,7 +245,7 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 - Testi sempre interi: `fitP1()` (righe dei giorni) e `fitBoxes()` (riquadri in alto) misurano con le posizioni reali sullo schermo (`getBoundingClientRect` diviso lo zoom) contro misure fisse (altezza riga `--row`, bordo del riquadro). Non usare `scrollHeight`/`offsetWidth` dei pulsanti: su Safari sbagliano. Si rimisura quando i font sono pronti e comunque dopo 0,4 / 1,5 / 3,5 secondi da ogni aggiornamento (`refitSoon()`), perché Safari non sempre avvisa quando un font è caricato.
 
 ### Collegamenti tra quaderni
-- Il giorno del mensile con Sex = Sì tiene `hoek: <id scheda>`. Le volte della scheda si contano da questi giorni (non c'è un contatore a parte): se cancelli il Sì o lo metti rosso, la scheda scende di 1.
+- Il giorno del mensile con Sex = Sì tiene `hoek: <id scheda>`. Le volte della scheda = volte segnate a mano (`pastTimes`) + questi giorni: se cancelli il Sì o lo metti rosso, la scheda scende di 1.
 - Cancellare una scheda Hoekédex: gomma sul nome (chiede conferma). I Sì nel mensile restano, scollegati.
 - L'annuale è quasi tutto calcolato dai mesi. Thoughts e pics of the month nell'annuale sono in sola lettura: si scrivono nel mensile.
 - Wrapped: conta song del giorno + song del mese con lo stesso titolo e artista.
