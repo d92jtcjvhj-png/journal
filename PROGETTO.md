@@ -28,7 +28,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Per le scelte di layout gli piace vedere più prove (screenshot) e scegliere o mescolarle.
 - Le animazioni devono essere belle: nessun limite di durata imposto.
 - Si lavora sul branch di sviluppo; si porta su `main` (= app pubblicata) quando Nicolò lo chiede, dopo aver fatto i "Controlli prima di ogni pubblicazione".
-- Prove e screenshot solo con il motore di Safari (WebKit), non con Chrome: l'app si usa solo su iPhone e Safari si comporta diversamente.
+- Prove e screenshot solo con il motore di Safari (WebKit), non con Chrome: l'app si usa solo su iPhone e Safari si comporta diversamente. WebKit è installato nell'ambiente cloud "journal" (script di preparazione: `playwright install webkit` + `install-deps webkit`); nei test si usa `webkit` di Playwright con `devices['iPhone 13']`.
 - Ogni modifica decisa va scritta subito in questo file.
 
 ## Decisioni generali
