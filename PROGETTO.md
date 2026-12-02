@@ -224,7 +224,7 @@ Niente mani nelle animazioni (scelta di Nicolò): gli oggetti si muovono da soli
      - Il quaderno viene davanti, la copertina (con spessore) gira sul dorso in 3D, poi si sfogliano tre fogli fino alla pagina giusta.
      - Quaderno aperto dentro la scena: carta tinta dalla luce calda della lampada (come le etichette crema della foto), ombra nella piega, bordo nero della copertina, spessore del blocco pagine.
    - Richieste di Nicolò sulla seconda prova, fatte nella terza (da approvare):
-     - Elastico in 3D: due metà agganciate ai bordi del quaderno; il centro si tira verso destra e l'elastico si allarga a V e si alza, poi scivola oltre l'angolo e cade sul tavolo accanto al quaderno, dove resta (è attaccato alla copertina dietro).
+     - Elastico come quello vero (ricerca fatta): è cucito nella copertina DIETRO, in alto e in basso, vicino al bordo destro; da chiuso passa sopra il bordo alto, attraversa la copertina davanti e torna dal bordo basso. Animazione (quarta prova): il centro si tira verso destra oltre il bordo (si allarga a V e si alza), le due parti scivolano fino agli angoli, poi l'elastico libero scatta attorno al bordo destro e finisce dietro, sotto il quaderno, restando attaccato. Da aperto se ne vede solo un pezzetto sul bordo in basso a destra.
      - L'altro quaderno è spinto più lontano (esce quasi tutto dallo schermo), così il quaderno aperto non ci finisce sopra.
    - Quando ingrandisci con due dita, il quaderno aperto si raddrizza piano (da lontano in prospettiva, da vicino dritto per scrivere comodo) (scelta di Nicolò).
    - Prova: il WebKit dei test qui disegna il 3D piatto (limite del computer di prova, non dell'iPhone); i video del 3D si registrano con Chromium e il controllo finale è sull'iPhone.

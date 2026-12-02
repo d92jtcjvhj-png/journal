@@ -71,11 +71,12 @@ img.fill{position:absolute;inset:0;width:100%;height:100%;display:block}
 #blockL .edgeB{position:absolute;left:0;right:0;bottom:0;height:var(--t);transform-origin:50% 100%;transform:rotateX(-90deg);
   background:repeating-linear-gradient(#c79a6a 0 1px,#9c7349 1px 2px)}
 
-#elx{position:absolute;left:389px;top:-10px;width:60px;height:872px;transform-style:preserve-3d;transform:translateZ(56px)}
-#elT,#elB{position:absolute;left:0;width:100%;height:50%;background:url(img/el-strip.webp) no-repeat;background-size:100% 200%}
+#elx{position:absolute;left:0;top:-10px;width:100%;height:872px;transform-style:preserve-3d;transform:translateZ(56px)}
+#elT,#elB{position:absolute;left:389px;width:60px;height:50%;background:url(img/el-strip.webp) no-repeat;background-size:100% 200%}
+#elStub{position:absolute;left:452px;width:30px;top:calc(100% + 4px);height:10px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(90deg,#060505,#25211d 40%,#0a0908);opacity:0}
 #elT{top:0;transform-origin:50% 0;background-position:0 0}
 #elB{bottom:0;transform-origin:50% 100%;background-position:0 100%}
-#elE{position:absolute;left:8px;right:8px;bottom:0;height:56px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(90deg,#060505,#25211d 30%,#0a0908 55%,#1c1916 80%,#060505)}
+#elE{position:absolute;left:397px;width:44px;bottom:0;height:56px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(90deg,#060505,#25211d 30%,#0a0908 55%,#1c1916 80%,#060505)}
 </style></head><body>
 <div id="cam"><div id="world">
   <img id="desk" src="img/desk-empty.webp" alt="">
@@ -104,6 +105,7 @@ img.fill{position:absolute;inset:0;width:100%;height:100%;display:block}
       </div>
       <!-- elastico: due metà agganciate ai bordi; il centro si tira, si allarga a V, poi scivola oltre l'angolo e cade sul tavolo -->
       <div id="elx"><div id="elT"></div><div id="elB"></div><div id="elE"></div></div>
+      <div id="elStub"></div>
     </div>
   </div></div>
 </div></div>
@@ -122,22 +124,28 @@ function play(){
   // 2. il mensile viene trascinato davanti a te, sul tavolo
   E($('#nb'), [{transform:start},{transform:'translate(0,0) rotate(0) scale(1,1)'}], {duration:1000, delay:T0+250, easing:'cubic-bezier(.45,0,.25,1)'});
   // 3. l'elastico: tirato oltre il bordo, poi lasciato cadere sul tavolo accanto al quaderno
-  const EL = {duration:1000, delay:T0+1200};
-  const kx = [], kt = [], kb = [], ke = [], H2 = 436, X0 = 389, EDGE = 492;
-  const io = v => v<.5 ? 2*v*v : 1 - Math.pow(-2*v+2, 2)/2, out = v => 1 - Math.pow(1-v, 3);
-  for (let i=0;i<=30;i++){
-    const u = i/30; let shift, dx, z, edge;
-    if (u < .55){ const q = io(u/.55); shift = 0; dx = q*(EDGE - X0 - 30 + 40); z = 56 + 22*q; edge = 1; }
-    else { const q = out((u-.55)/.45); shift = q*(EDGE + 16 - X0); dx = (EDGE - X0 + 10)*(1-q); z = (78)*(1-q) + 0*q; edge = 1-q; }
-    const L = Math.hypot(H2, dx), a = Math.atan2(dx, H2)*180/Math.PI;
-    kx.push({transform:`translate(${shift}px,0) translateZ(${z}px)`});
-    kt.push({transform:`rotate(${-a}deg) scaleY(${L/H2})`});
-    kb.push({transform:`rotate(${a}deg) scaleY(${L/H2})`});
-    ke.push({opacity:edge});
+  // Elastico vero: è cucito nella copertina dietro (in alto e in basso, vicino al bordo destro).
+  // 1) il centro si tira verso destra oltre il bordo (V);  2) le due parti scivolano fino agli angoli;
+  // 3) libero, scatta attorno al bordo destro e finisce dietro/sotto il quaderno, dove resta attaccato.
+  const EL = {duration:1150, delay:T0+1200};
+  const kx = [], kt = [], kb = [], ke = [], X = 419, EDGE = 492, H = 872;
+  const io = v => v<.5 ? 2*v*v : 1 - Math.pow(-2*v+2, 2)/2, inq = v => v*v*v;
+  const seg = (ex, ey, mx, my) => { const dx = mx-ex, dy = Math.abs(my-ey); return {a:Math.atan2(dx, dy)*180/Math.PI, s:Math.hypot(dx,dy)/(H/2)}; };
+  for (let i=0;i<=40;i++){
+    const u = i/40; let xe, mx, z, vis = 1, tail = 1, shiftX = 0;
+    if (u < .45){ const q = io(u/.45); xe = X; mx = X + q*(EDGE + 50 - X); z = 56 + 8*q; }
+    else if (u < .7){ const q = io((u-.45)/.25); xe = X + q*(EDGE - 6 - X); mx = EDGE + 50 - q*36; z = 64 - 4*q; }
+    else { const q = inq((u-.7)/.3); xe = EDGE - 6; mx = EDGE + 14; z = 60*(1-q); tail = 0; shiftX = -q*40; vis = u > .97 ? 0 : 1; }
+    const t = seg(xe, 0, mx, H/2), b = seg(xe, H, mx, H/2);
+    kx.push({transform:`translate(${shiftX}px,0) translateZ(${z}px)`, visibility: vis ? 'visible' : 'hidden'});
+    kt.push({transform:`translate(${xe - X}px,0) rotate(${-t.a}deg) scaleY(${t.s})`});
+    kb.push({transform:`translate(${xe - X}px,0) rotate(${b.a}deg) scaleY(${b.s})`});
+    ke.push({transform:`translate(${xe - X}px,0) rotateX(-90deg)`, opacity:tail});
   }
   E($('#elx'), kx, EL); E($('#elT'), kt, EL); E($('#elB'), kb, EL); E($('#elE'), ke, EL);
+  E($('#elStub'), [{opacity:0},{opacity:0,offset:.9},{opacity:1}], EL);
     // 4. la copertina si apre: gira attorno al dorso in 3D vero, con luce e ombra
-  const C = {duration:1100, delay:T0+2150};
+  const C = {duration:1100, delay:T0+2400};
   E($('#cover'), [{transform:'translateZ(54px) rotateY(0deg)', easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'translateZ(54px) rotateY(-95deg)', offset:.5, easing:'cubic-bezier(.1,.4,.25,1)'},{transform:'translateZ(1px) rotateY(-180deg)'}], C);
   // a fine giro la copertina è sotto le pagine di sinistra: la si nasconde (Safari sbaglia l'ordine di profondità)
   E($('#cover .back'), [{visibility:'visible'},{visibility:'visible',offset:.98},{visibility:'hidden'}], {duration:C.duration+700, delay:C.delay});
@@ -148,7 +156,7 @@ function play(){
   E($('#castR'), [{opacity:0},{opacity:.8,offset:.35},{opacity:.35,offset:.6},{opacity:0,offset:.85},{opacity:0}], C);
   E($('#left'), [{visibility:'hidden'},{visibility:'hidden',offset:.6},{visibility:'visible',offset:.6001},{visibility:'visible'}], C);
   // 5. sfoglio fino al giorno giusto: tre fogli, l'ultimo porta la pagina sinistra
-  [['#lf1',3050],['#lf2',3190],['#lf3',3330]].forEach(([id,d],i) => {
+  [['#lf1',3300],['#lf2',3440],['#lf3',3580]].forEach(([id,d],i) => {
     const L = {duration:i===2 ? 800 : 620, delay:T0+d};
     E($(id), [{transform:'translateZ(51px) rotateY(0deg)', easing:'cubic-bezier(.45,0,.9,.7)'},{transform:'translateZ(60px) rotateY(-90deg)', offset:.45, easing:'cubic-bezier(.1,.4,.3,1)'},{transform:`translateZ(${27+i*.3}px) rotateY(-180deg)`}], L);
     E($(id+' .front'), [{opacity:1},{opacity:1,offset:.45},{opacity:0,offset:.4501},{opacity:0}], L);
@@ -156,14 +164,14 @@ function play(){
     E($(id+' .front .shade'), [{opacity:0},{opacity:.35,offset:.45}], L);
     E($(id+' .back .shade'), [{opacity:.45,offset:0},{opacity:.45,offset:.45},{opacity:0}], L);
   });
-  E($('#blockR'), [{'--t':'50px'},{'--t':'26px'}], {duration:900, delay:T0+3100, easing:'ease-in-out'});
-  E($('#blockL'), [{'--t':'0px'},{'--t':'24px'}], {duration:900, delay:T0+3100, easing:'ease-in-out'});
+  E($('#blockR'), [{'--t':'50px'},{'--t':'26px'}], {duration:900, delay:T0+3350, easing:'ease-in-out'});
+  E($('#blockL'), [{'--t':'0px'},{'--t':'24px'}], {duration:900, delay:T0+3350, easing:'ease-in-out'});
   // quando l'ultimo foglio è giù: restano le pagine vere, i fogli girati spariscono (niente problemi di profondità)
-  const endLeaf = T0+3330+800;
+  const endLeaf = T0+3580+800;
   ['#lf1','#lf2','#lf3'].forEach(id => E($(id), [{visibility:'visible'},{visibility:'hidden'}], {duration:1, delay:endLeaf}));
   E($('#pLimg'), [{visibility:'hidden'},{visibility:'visible'}], {duration:1, delay:endLeaf});
   // la vista si avvicina un poco al quaderno aperto
-  E($('#world'), [{transform:'scale(1)'},{transform:'scale(1)',offset:.3},{transform:'translateY(-30px) scale(1.03)'}], {duration:4300, delay:T0, easing:'cubic-bezier(.4,0,.2,1)'});
+  E($('#world'), [{transform:'scale(1)'},{transform:'scale(1)',offset:.3},{transform:'translateY(-30px) scale(1.03)'}], {duration:4550, delay:T0, easing:'cubic-bezier(.4,0,.2,1)'});
 }
 window.play = play;
 </script>
