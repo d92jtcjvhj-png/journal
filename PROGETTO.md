@@ -61,10 +61,10 @@ Hoekédex, quaderno dei sogni e quaderno annuale si aprono anche da qui (oltre c
 
 ## Come si inseriscono i dati
 
-- Niente barra strumenti. Gli strumenti per scrivere sono solo 3 penne (nera, verde, rossa) e la gomma, sul tavolo sotto il quaderno.
+- Niente barra strumenti. Nell'app di oggi gli strumenti sono 3 penne (nera, verde, rossa) e la gomma, in basso sotto il quaderno. Con la scrivania (fase 5) diventeranno gli strumenti veri descritti in "Scrivania e animazioni → Strumenti".
 - Tocchi una penna (si illumina leggermente), poi tocchi la casella.
-- Sì/No: verde = Sì, rosso = No (nella scrivania della fase 5 saranno pennarelli; oggi sono le penne verde e rossa in basso).
-- Obiettivi: verde = ✓ completato, rosso = ✗ non completato (nella fase 5 penna verde e penna rossa dentro l'astuccio).
+- Sì/No: verde = Sì, rosso = No.
+- Obiettivi: verde = ✓ completato, rosso = ✗ non completato.
 - Numeri, tre modi decisi da Nicolò:
   - Totali/conteggi (canne del giorno, minuti di Reading, Flip): finestra con − e + che si apre toccando la voce (i pulsanti non si vedono nel quaderno). Canne e Flip di 1 in 1, Reading di 5 minuti in 5. Si salva a ogni tocco, "Done" chiude.
   - Misure (Sleep, Weight, Social): rotella.
@@ -128,7 +128,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ## Quaderno annuale (fase 3)
 
-Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente voci Sì/No da compilare. Si apre dal menu ⋯ ("Yearly notebook"), titolo "Year 2026", frecce in alto per cambiare anno.
+Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente voci Sì/No da compilare. Si apre dalla scrivania (quaderno con l'anno) o dal menu ⋯ ("Yearly notebook"), titolo "Year 2026", frecce in alto per cambiare anno.
 
 ### Pagina sinistra
 - Mood tracker: 12 righe (mesi), caselle dei giorni da sinistra a destra, senza numeri, colorate col mood.
@@ -145,7 +145,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 
 ## Hoekédex (fase 2)
 
-- Quadernetto piccolo, titolo "Hoekédex", nascosto sulla scrivania (fase 5). Scritto in inglese.
+- Quadernetto piccolo, titolo "Hoekédex", sulla scrivania in alto a destra (si apre toccandolo, o dal menu ⋯). Scritto in inglese.
 - Si apre in automatico quando nel mensile segni Sex = Sì: "Sex, day N — who?", scegli una scheda esistente (volte +1) o "＋ New card", poi torna da solo al mensile. "Later" lascia il Sì senza scheda.
 - Una pagina per ragazza. Aprendo l'Hoekédex si vede una doppia pagina con due ragazze affiancate (una a sinistra, una a destra); sfogliando si passa alle due successive. Schede numerate in ordine cronologico (data di ingresso).
 - Si vede come il mensile: doppia pagina intera rimpicciolita, zoom con due dita, si sfoglia con un colpo di dito di lato o con le frecce in alto. Numero di pagina in fondo a ogni pagina; se le ragazze sono dispari l'ultima pagina a destra resta bianca. Le righe del pensiero arrivano fino in fondo alla pagina.
@@ -154,15 +154,14 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
   - Fila di altre foto: la prima più grande (quadrata, a sinistra) e a destra le piccole, due per riga; all'inizio 2 piccole, se ne possono aggiungere fino a 4 (con la penna nera compare il riquadro "+"). Massimo 6 foto in tutto: grande + media + 4 piccole.
   - Poi i dati: 3 riquadri AGE · SPOTTED AT · CAUGHT AT (testo libero; data e posto = prima volta); poi sulla stessa riga INSTAGRAM (nome utente, testo libero, scritto con @) e TIMES; poi LOOK e RATING.
   - In fondo le righe per il pensiero, fino al fondo della pagina.
-- TIMES: contatore con le stanghette (4 dritte + quinta in diagonale).
 - LOOK: stelle da 1 a 5 (anche mezze). RATING: voto personale da 1 a 10.
 - Il pensiero è facoltativo.
 - Schede del passato (ragazze prima del journal): si aggiungono dal menu ⋯ "＋ Add past card": nome + mese e anno di ingresso (es. "since June 2021", senza giorno). Vanno al loro posto in ordine cronologico, quindi vengono prima delle schede create dal mensile; le nuove finiscono dopo da sole. Poi si completano nell'Hoekédex come le altre. Non compaiono tra le "new entries" del mensile.
-- TIMES: toccando TIMES si apre la finestra − / + per le volte prima del journal (segnate a mano; una scheda del passato parte da 1). Le volte segnate nel mensile (Sex = Sì) si sommano sopra: se ricapita con una ragazza del passato, il conteggio sale da solo.
+- TIMES: contatore con le stanghette (4 dritte + quinta in diagonale). Toccando TIMES si apre la finestra − / + per le volte prima del journal (segnate a mano; una scheda del passato parte da 1). Le volte segnate nel mensile (Sex = Sì) si sommano sopra: se ricapita con una ragazza del passato, il conteggio sale da solo.
 
 ## Quaderno dei sogni (fase 2)
 
-- Quadernetto nascosto sulla scrivania (fase 5), titolo "Dreams". Stile appunti: data + sogno scritto libero, occupa lo spazio che serve.
+- Quadernetto sulla scrivania in alto a destra accanto all'Hoekédex (si apre toccandolo, o dal menu ⋯), titolo "Dreams". Stile appunti: data + sogno scritto libero, occupa lo spazio che serve.
 - Un solo sogno per giorno (si dorme una volta). Data di oggi già pronta, si può cambiare per i giorni passati.
 
 ## Stile (fase 4)
@@ -172,7 +171,7 @@ Direzione decisa da Nicolò:
 - Riferimenti: post Instagram di bullet journal (priyanshuforreal, kuoyin_, thepageofprogress, dominic.hartt).
 - Carta a quadretti in mensile e annuale.
 - Penne: scrittura nera (nello stile 4 l'inchiostro è marrone-nero), verde = Sì, rosso = No. Caselle della griglia piene, colorate verde o rosso.
-- Hoekédex e quaderno dei sogni: stessa struttura dei quaderni (carta vera, scritto a mano); copertine rigide con elastico che arrivano con la scrivania (fase 5): Hoekédex rosso scuro (bordeaux), quaderno dei sogni blu notte.
+- Hoekédex e quaderno dei sogni: stessa struttura dei quaderni (carta vera, scritto a mano). Le copertine sono descritte in "Scrivania e animazioni".
 
 Decisione: niente stile unico. Restano tutti gli stili e si cambia quando si vuole dal menu ⋯ → "🎨 Style":
 - Classic: lo stile di adesso (carta crema, scrittura Caveat).
@@ -188,37 +187,36 @@ In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (
 
 ## Scrivania e animazioni (fase 5)
 
-- Nell'app (fatto): dopo il PIN si apre la scrivania fotografica con l'entrata "ti siedi" (la vista scende e si assesta, il buio si dissolve). Tocchi un quaderno → la vista si avvicina a quel quaderno e si apre: annuale (anno corrente), mensile (mese corrente), Hoekédex, Dreams. Da ogni quaderno il pulsante ⌂ in alto a sinistra torna alla scrivania. Il menu ⋯ c'è anche sulla scrivania. Le etichette dei quaderni (anno e mese) le scrive il codice.
-- Prossimo passo (deciso da Nicolò): toccando un quaderno parte l'animazione "io che apro il quaderno" (tolgo l'elastico, apro la copertina, sfoglio fino alla pagina giusta) e il quaderno APERTO resta appoggiato sulla scrivania, con la scrivania di contorno (legno, lampada, astuccio, penne). Non più una schermata a tutto schermo: le pagine vere dell'app stanno sul quaderno aperto sulla scrivania; zoom con due dita per avvicinarsi e scrivere.
-- Poi: penna che scrive, astuccio che si apre per i colori, foto istantanea che si sviluppa.
+### Aspetto e metodo
+- Scena in prima persona: scrivania di legno caldo medio, di notte, lampada d'ottone in alto a sinistra con luce calda.
+- Aspetto FOTOGRAFICO (scelto da Nicolò dopo 3 prove: illustrata, fotografica, 3D). Metodo (dalla ricerca "Scrivania fotorealistica animata"): una foto AI master + poche varianti con la stessa inquadratura (modifiche della foto), oggetti ritagliati in livelli separati e animati dal codice; ritagli e pulizie fatti in locale gratis. Tutto ciò che cambia nel tempo (etichette anno/mese, scrittura dei dati, colore del pennarello, foto che si sviluppa) lo disegna il codice, così non si rigenera mai niente. Prima di ogni generazione si dice il costo a Nicolò.
+- Immagine master attuale: `assets/scene/src/desk-v2.webp` (job Higgsfield ae218815-730a-4df0-b25e-5881afce8c84; nell'app `assets/scene/desk.webp`).
+- Provato e scartato: il cassetto con Hoekédex e Dreams dentro (l'animazione non convinceva). Le immagini col cassetto (`assets/scene/src/desk-drawer-*.webp`) non si usano più.
 
-- Si parte da scrivania + apertura del quaderno (elastico, sfoglia); le animazioni della penna dopo.
-- Aspetto della scena: FOTOGRAFICO (scelto da Nicolò dopo 3 prove: illustrata, fotografica, 3D). Metodo (dalla ricerca "Scrivania fotorealistica animata"): foto AI master + poche varianti con la stessa inquadratura (edit), oggetti ritagliati in livelli separati animati con GSAP/CSS 3D; ritagli, scrivania vuota e profondità fatti in locale gratis; tutto ciò che cambia (etichette, scrittura dei dati, colore pennarello, foto che si sviluppa) disegnato dal codice. Costo stimato 8–18 crediti Higgsfield; prima di ogni generazione si dice il costo a Nicolò.
-- Niente cassetto (provato e scartato da Nicolò: l'animazione non convinceva). Disposizione sulla scrivania:
-  - In basso, vicino a te: quaderno annuale (grande, a sinistra) e mensile (piccolo, a destra), neri con elastico, etichetta crema VUOTA: anno e mese li scrive il codice (cambiano da soli ogni mese/anno).
-  - In alto a sinistra vicino alla lampada: l'astuccio verde oliva CHIUSO; accanto penna nera, pennarello verde, pennarello rosso e gomma.
-  - In alto a destra, nella zona più buia: Hoekédex e Dreams uno accanto all'altro.
-  - Astuccio: quando serve un colore (mood, ✓/✗ degli obiettivi) parte l'animazione: lo prende, apre la zip, prende il colore, colora e lo rimette via.
-- Immagine master attuale: `assets/scene/src/desk-v2.webp` (job Higgsfield ae218815-730a-4df0-b25e-5881afce8c84). Le immagini col cassetto (`desk-drawer-*.webp`) sono superate.
-- Immagini master generate (Higgsfield GPT Image 2.6, 2k, 1,75 crediti l'una), sorgenti in `assets/scene/src/`: `desk-drawer-closed.webp` (scena iniziale) e `desk-drawer-open.webp` (cassetto aperto). Le due immagini non sono identiche pixel per pixel: nell'animazione si usa la chiusa come base e si sostituisce solo la zona del cassetto. Job Higgsfield: aperto 4633b75b-f1e5-4c92-a935-06b589f2a732, chiuso 52317392-df21-47b5-81ce-89f500df366e (riferimenti per le varianti successive).
-- Colori e oggetti decisi (prima di generare le immagini, per non rigenerarle):
-  - Scrivania di legno caldo medio, di notte, lampada calda (come la foto master).
-  - Quaderno mensile e annuale: neri, elastico nero, etichetta crema scritta a penna (mese / anno).
-  - Quaderno dei sogni: blu scuro, elastico nero, etichetta crema con scritto solo "Dreams".
-  - Hoekédex: rosso bordeaux opaco, elastico nero, stile minimal (base: sketch 3 di Nicolò). Titolo "HOEKÉDEX" impresso a secco nella copertina (niente etichetta crema), linee impresse e i tre pallini rosso/giallo/verde. Copertina DEFINITIVA scelta da Nicolò: `docs/riferimenti/hoekedex-copertina.png` (simbolo a linee curve aperte dentro il cerchio diviso da una linea orizzontale, solo linee impresse, nessun riempimento color pelle), titolo HOEKÉDEX + sottotitolo "FIELD RESEARCH UNIT", tre barre in alto a sinistra, sei pallini in alto a destra, placca scura impressa in basso. Nella scena fotografica: stesso disegno ma in bordeaux opaco.
-  - Astuccio di tela verde oliva con zip.
-- Strumenti:
-  - Fuori sul tavolo (i più usati): penna nera (scrive tutto: testi, numeri, punti dei grafici), pennarello verde (Sì) e pennarello rosso (No) per colorare le caselle del giorno, gomma.
-  - Dentro l'astuccio: i 5 pennarelli del mood, penna verde (✓ sugli obiettivi completati), penna rossa (✗ sugli obiettivi non completati, mensili e annuali).
-  - Il verde del Sì deve restare diverso dal verde scuro del mood 5.
+### Disposizione sulla scrivania
+- In basso, vicino a te: quaderno annuale (grande, a sinistra) e mensile (piccolo, a destra), neri con elastico nero ed etichetta crema VUOTA nella foto: anno e mese li scrive il codice con scrittura a mano e cambiano da soli ogni mese/anno.
+- In alto a sinistra vicino alla lampada: l'astuccio di tela verde oliva con zip, CHIUSO; accanto penna nera, pennarello verde, pennarello rosso e gomma.
+- In alto a destra, nella zona più buia: Hoekédex e Dreams uno accanto all'altro.
+- Copertine:
+  - Mensile e annuale: neri, elastico nero, etichetta crema (testo dal codice).
+  - Dreams: blu scuro, elastico nero, etichetta crema con scritto solo "Dreams".
+  - Hoekédex: rosso bordeaux opaco, elastico nero, titolo "HOEKÉDEX" impresso a secco nella copertina (niente etichetta). Copertina DEFINITIVA scelta da Nicolò: `docs/riferimenti/hoekedex-copertina.png` (simbolo a linee curve aperte dentro il cerchio diviso da una linea orizzontale, solo linee impresse; sottotitolo "FIELD RESEARCH UNIT", tre barre in alto a sinistra, sei pallini in alto a destra, placca scura impressa in basso). Nella foto: stesso disegno in bordeaux opaco.
 
-- Scena in prima persona: scrivania di legno, luce calda.
-- Sul tavolo: quaderno mensile e quaderno annuale, rigidi neri con elastico, etichetta scritta a mano in copertina, dimensioni diverse (annuale più grande).
-- Nascosti sulla scrivania (es. in un cassetto), si aprono toccandoli: Hoekédex e quaderno dei sogni.
-- Scena completa a ogni apertura: ti siedi, prendi il quaderno, elastico, apri, sfogli fino alla pagina corrente. "Tocca per saltare" attivabile dalle impostazioni.
-- Quando inserisci un dato parte l'animazione della penna che lo scrive a mano.
-- Foto: quando aggiungi una foto, arriva, si attacca all'album col nastro e si "sviluppa" dal grigio ai colori come un'istantanea (provata e messa da parte: si fa qui con le altre animazioni).
-- Sul tavolo ai lati del quaderno aperto: astuccio di pennarelli colorati (per il mood la mano prende il pennarello del colore esatto) e, fuori dall'astuccio, 3 penne (nera, verde, rossa) e la gomma.
+### Strumenti
+- Fuori sul tavolo (i più usati): penna nera (scrive tutto: testi, numeri, punti dei grafici), pennarello verde (Sì) e pennarello rosso (No) per colorare le caselle del giorno, gomma.
+- Dentro l'astuccio: i 5 pennarelli del mood, penna verde (✓ sugli obiettivi completati), penna rossa (✗ sugli obiettivi non completati, mensili e annuali).
+- Il verde del Sì deve restare diverso dal verde scuro del mood 5.
+
+### Fatto (nell'app)
+- Dopo il PIN si apre la scrivania con l'entrata "ti siedi" (la vista scende e si assesta, il buio si dissolve).
+- Tocchi un quaderno → la vista si avvicina a quel quaderno e si apre: annuale (anno corrente), mensile (mese corrente), Hoekédex, Dreams. Da ogni quaderno il pulsante ⌂ in alto a sinistra torna alla scrivania. Il menu ⋯ c'è anche sulla scrivania.
+
+### Da fare (decisi da Nicolò)
+1. Apertura del quaderno: toccandolo parte l'animazione "io che apro il quaderno" (tolgo l'elastico, apro la copertina, sfoglio fino alla pagina giusta) e il quaderno APERTO resta appoggiato sulla scrivania con la scrivania di contorno (legno, lampada, astuccio, penne). Non più una schermata a tutto schermo: le pagine vere dell'app stanno sul quaderno aperto; zoom con due dita per avvicinarsi e scrivere. Gli strumenti diventano quelli veri sulla scrivania.
+2. Penna che scrive a mano ogni dato inserito.
+3. Astuccio: quando serve un colore (mood, ✓/✗ degli obiettivi) la mano prende l'astuccio, apre la zip, prende il colore giusto, colora e lo rimette via (servirà un'immagine dell'astuccio aperto).
+4. Foto: quando aggiungi una foto, arriva, si attacca all'album col nastro e si "sviluppa" dal grigio ai colori come un'istantanea (provata e messa da parte per farla con le altre animazioni).
+5. "Tocca per saltare" le animazioni, attivabile dalle impostazioni.
 
 ## Piano a fasi (approvato)
 
@@ -246,7 +244,7 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 ## Note tecniche
 
 ### File e pubblicazione
-- File: `index.html`, `style.css`, `app.js`, `sw.js` (offline), `manifest.webmanifest` (rotazione libera), icone in `icons/`.
+- File: `index.html`, `style.css`, `app.js`, `sw.js` (offline), `manifest.webmanifest` (rotazione libera), icone in `icons/`, bandiere in `flags/`, scrivania in `assets/scene/` (sorgenti in `assets/scene/src/`), riferimenti grafici in `docs/riferimenti/`, prototipi in `prototypes/`.
 - Pubblicazione: GitHub Pages da branch `main`, cartella root (nessun passaggio di build, quindi niente GitHub Actions).
 - `VERSION` in `sw.js`: va aumentata a ogni aggiornamento, altrimenti l'iPhone può tenere i file vecchi (vedi i controlli prima di pubblicare).
 
@@ -276,6 +274,9 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 - Font scritti a mano tramite variabili CSS: `--ht` (titoli) e `--hb` (tutto il resto); ogni stile le cambia. I font arrivano da Google Fonts.
 - Ogni stile è una classe `th-1`…`th-5` su `<body>` (in `style.css`, sezione "FASE 4"); il colore delle caselle piene è in `--cc`.
 - Testi sempre interi: `fitP1()` (righe dei giorni) e `fitBoxes()` (riquadri in alto) misurano con le posizioni reali sullo schermo (`getBoundingClientRect` diviso lo zoom) contro misure fisse (altezza riga `--row`, bordo del riquadro). Non usare `scrollHeight`/`offsetWidth` dei pulsanti: su Safari sbagliano. Si rimisura quando i font sono pronti e comunque dopo 0,4 / 1,5 / 3,5 secondi da ogni aggiornamento (`refitSoon()`), perché Safari non sempre avvisa quando un font è caricato.
+
+### Scrivania
+- `#deskScene` in `index.html`: la foto (1520×2688) copre lo schermo (`--k`); zone da toccare (`data-go`) ed etichette in px della foto. In `app.js`: `setView('desk')`, `deskIntro()`, `deskBack()`, `deskLabels()`. L'immagine è nella cache del service worker (funziona offline).
 
 ### Collegamenti tra quaderni
 - Il giorno del mensile con Sex = Sì tiene `hoek: <id scheda>`. Le volte della scheda = volte segnate a mano (`pastTimes`) + questi giorni: se cancelli il Sì o lo metti rosso, la scheda scende di 1.
