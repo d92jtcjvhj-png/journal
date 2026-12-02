@@ -188,7 +188,17 @@ In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (
 ## Scrivania e animazioni (fase 5)
 
 - Si parte da scrivania + apertura del quaderno (elastico, sfoglia); le animazioni della penna dopo.
-- Aspetto della scena (illustrata / fotografica / 3D): da scegliere guardando 3 prove.
+- Aspetto della scena: FOTOGRAFICO (scelto da Nicolò dopo 3 prove: illustrata, fotografica, 3D). Metodo (dalla ricerca "Scrivania fotorealistica animata"): foto AI master + poche varianti con la stessa inquadratura (edit), oggetti ritagliati in livelli separati animati con GSAP/CSS 3D; ritagli, scrivania vuota e profondità fatti in locale gratis; tutto ciò che cambia (etichette, scrittura dei dati, colore pennarello, foto che si sviluppa) disegnato dal codice. Costo stimato 8–18 crediti Higgsfield; prima di ogni generazione si dice il costo a Nicolò.
+- Colori e oggetti decisi (prima di generare le immagini, per non rigenerarle):
+  - Scrivania di legno caldo medio, di notte, lampada calda (come la foto master).
+  - Quaderno mensile e annuale: neri, elastico nero, etichetta crema scritta a penna (mese / anno).
+  - Quaderno dei sogni: blu scuro, elastico nero, etichetta crema con scritto solo "Dreams".
+  - Hoekédex: rosso (bordeaux), elastico nero, etichetta crema con scritto "Hoekédex" + un simbolo intagliato (impresso) nella copertina: il simbolo lo disegna Nicolò (sketch), da provare insieme.
+  - Astuccio di tela verde oliva con zip.
+- Strumenti:
+  - Fuori sul tavolo (i più usati): penna nera (scrive tutto: testi, numeri, punti dei grafici), pennarello verde (Sì) e pennarello rosso (No) per colorare le caselle del giorno, gomma.
+  - Dentro l'astuccio: i 5 pennarelli del mood, penna verde (✓ sugli obiettivi completati), penna rossa (✗ sugli obiettivi non completati, mensili e annuali).
+  - Il verde del Sì deve restare diverso dal verde scuro del mood 5.
 
 - Scena in prima persona: scrivania di legno, luce calda.
 - Sul tavolo: quaderno mensile e quaderno annuale, rigidi neri con elastico, etichetta scritta a mano in copertina, dimensioni diverse (annuale più grande).
