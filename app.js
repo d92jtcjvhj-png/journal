@@ -1335,7 +1335,7 @@ function applyZoom(){
   sizer.style.height = spreads.offsetHeight*Z.s + 'px';
 }
 function layoutZoom(reset){
-  if ((S.view!=='month' && S.view!=='year') || book.hidden) return;
+  if (!['month','year','hoek'].includes(S.view) || book.hidden) return;
   const was = Z.fit;
   Z.fit = Math.min(1.2, (book.clientWidth - 8) / spreadW());
   if (reset || Math.abs(Z.s - was) < 1e-3) Z.s = Z.fit; // se non era ingrandita resta "intera"

@@ -240,7 +240,8 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 5. Il mensile è sempre alto come un mese da 31 giorni, anche a febbraio; le righe dei giorni di pagina 1 e pagina 2 sono allineate.
 6. Funziona con tutti gli stili del menu "🎨 Style" (font diversi = misure diverse) e tutti i quaderni seguono lo stile scelto (nessun colore fisso).
 7. Le misure vanno verificate anche quando i font arrivano in ritardo (prima apertura su iPhone): Safari si comporta diversamente da Chrome.
-8. Aumentare `VERSION` in `sw.js`.
+8. Ogni quaderno (mensile, annuale, Hoekédex, Dreams) si apre e si vede intero sia dalla scrivania sia dal menu ⋯.
+9. Aumentare `VERSION` in `sw.js`.
 
 ## Note tecniche
 
