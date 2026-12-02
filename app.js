@@ -332,7 +332,7 @@ function renderP1(){
   // in alto: Monthly Objectives · Monthly Expenses · Thought of the month, uno accanto all'altro;
   // sotto la tabella dei giorni a tutta larghezza (righe allineate con la griglia della pagina 1)
   let h = `<div class="p1top">${pageTitle(false)}<div class="p1boxes"><div class="box"><h4>Monthly Objectives</h4><div class="bx">`;
-  h += mo.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-ob="${i}">${o.done?'✓':''}</button><button class="tx" data-obt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
+  h += mo.obiettivi.map((o,i)=>`<div class="ob ${obClass(o)}"><button class="ck" data-ob="${i}">${obMark(o)}</button><button class="tx" data-obt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
   h += `</div></div><div class="box"><h4>Monthly Expenses</h4><div class="bx">${speseRecap(mo)}</div></div>
     <div class="box"><h4>Thought of the month</h4><button class="ypens bx" id="pensiero"><span>${esc(mo.pensiero||'')}</span></button></div></div></div>`;
   h += `<div class="tbl2"><div class="h"></div><div class="h">Moments to remember</div><div class="h">Song of the day</div><div class="h" style="justify-content:flex-end">€</div>`;
@@ -532,6 +532,15 @@ function tapCell(d, k){
   if (yes && k==='sex') hoekPick(keyM, d);
   if (yes && k==='reading') readMins(d);
 }
+// Obiettivi (mensili e annuali): penna verde = ✓ completato, penna rossa = ✗ non completato; la stessa penna di nuovo toglie il segno
+const obClass = o => o.done ? 'done' : o.fail ? 'fail' : '';
+const obMark = o => o.done ? '✓' : o.fail ? '✗' : '';
+function markOb(o, saveFn){
+  if (S.tool==='green'){ o.done = !o.done; if (o.done) delete o.fail; }
+  else if (S.tool==='red'){ o.fail = !o.fail; if (o.fail) o.done = false; else delete o.fail; }
+  else return needTool('Take the green pen (✓ done) or the red pen (✗ not done)');
+  saveFn(); renderAll();
+}
 // totali: finestra con − e + (si apre toccando la voce; nel quaderno non si vedono i pulsanti)
 function joints(d){ const k = mkey(S.y,S.m), dd = day(d, k); if (dd.canne==null) dd.canne = 1;
   stepSheet(`Joints, day ${d}`, () => dd.canne, v => { dd.canne = v; save(k); renderAll(); }, 1, 1, v => v); }
@@ -631,12 +640,12 @@ $('#p1').addEventListener('click', e => {
   const ck = e.target.closest('[data-ob]');
   if (ck){ const o = month().obiettivi[+ck.dataset.ob];
     if (S.tool==='eraser'){ const undo=snapshot(); month().obiettivi.splice(+ck.dataset.ob,1); save(); renderAll(); return toast('Objective erased', undo); }
-    o.done = !o.done; save(); renderAll(); return; }
+    return markOb(o, save); }
   const ot = e.target.closest('[data-obt]');
   if (ot){ const i = +ot.dataset.obt, o = month().obiettivi[i];
     if (S.tool==='eraser'){ const undo=snapshot(); month().obiettivi.splice(i,1); save(); renderAll(); return toast('Objective erased', undo); }
     if (S.tool==='black') return textSheet('Edit objective', o.t, v => { if (v) o.t=v; else month().obiettivi.splice(i,1); save(); renderAll(); });
-    o.done = !o.done; save(); renderAll(); return; }
+    return markOb(o, save); }
 });
 function speseSheet(d){
   const dd = day(d), list = dd.spese ||= [];
@@ -1141,7 +1150,7 @@ function renderYear(){
   const mrow = ([m,v]) => `<li><span>${MESI[m]}</span><span>${fmtEur(v)}</span></li>`;
   h = `<div class="ytop"><div class="box"><h4>Thoughts of the month</h4><div class="ymoments">${monthsOf(y).map((mo,m) => `<button class="ymo" data-ymo="${m}"><b>${MESI[m]}</b><span>${esc(mo?.pensiero||'')}</span></button>`).join('')}</div></div>`;
   h += `<div class="ycol"><div class="box"><h4>Yearly Objectives</h4>`;
-  h += yd.obiettivi.map((o,i)=>`<div class="ob ${o.done?'done':''}"><button class="ck" data-yob="${i}">${o.done?'✓':''}</button><button class="tx" data-yobt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
+  h += yd.obiettivi.map((o,i)=>`<div class="ob ${obClass(o)}"><button class="ck" data-yob="${i}">${obMark(o)}</button><button class="tx" data-yobt="${i}" style="text-align:left">${esc(o.t)}</button></div>`).join('');
   h += `<div class="ys-h">Monthly objectives done</div><div class="yrecap">${monthsOf(y).map((mo,m) => { const ob = mo?.obiettivi||[]; return `<span><b>${MESI3[m]}</b> ${ob.length ? ob.filter(o=>o.done).length+'/'+ob.length : '—'}</span>`; }).join('')}</div></div>`;
   h += `<div class="box"><h4>Thought of the year</h4><button class="ypens" id="yPens">${esc(yd.pensiero||'')}</button></div></div></div>`;
   h += `<div class="box yexp"><h4>Expenses of the year</h4><div class="yexp-in"><div>`;
@@ -1159,12 +1168,12 @@ $('#y1').addEventListener('click', async e => {
   const ck = e.target.closest('[data-yob]');
   if (ck){ const i = +ck.dataset.yob;
     if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.obiettivi.splice(i,1); saveYear(); renderAll(); return toast('Objective erased', undo); }
-    yd.obiettivi[i].done = !yd.obiettivi[i].done; saveYear(); renderAll(); return; }
+    return markOb(yd.obiettivi[i], () => saveYear()); }
   const ot = e.target.closest('[data-yobt]');
   if (ot){ const i = +ot.dataset.yobt, o = yd.obiettivi[i];
     if (S.tool==='eraser'){ const undo = yearSnapshot(); yd.obiettivi.splice(i,1); saveYear(); renderAll(); return toast('Objective erased', undo); }
     if (S.tool==='black') return textSheet('Edit objective', o.t, v => { if (v) o.t = v; else yd.obiettivi.splice(i,1); saveYear(); renderAll(); });
-    o.done = !o.done; saveYear(); renderAll(); return; }
+    return markOb(o, () => saveYear()); }
   const mo = e.target.closest('[data-ymo]');
   if (mo){ const m = +mo.dataset.ymo, t = S.months[mkey(y,m)]?.pensiero;
     if (t) return readSheet(`Thought of ${MESI[m]}`, t);

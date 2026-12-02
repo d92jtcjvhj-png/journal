@@ -531,3 +531,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .hk-times{text-align:left}
 .hk-tally[data-f]{cursor:pointer;min-height:30px;min-width:40px}
 .flagempty{width:100%;aspect-ratio:4/3;border:1.5px dashed color-mix(in srgb,var(--ink) 40%,transparent);display:grid;place-items:center;font-size:18px;color:var(--ink2)}
+
+/* obiettivo non completato: ✗ rossa */
+.ob.fail .ck{color:var(--r);font-weight:700}
+.ob.fail .tx{opacity:.6}

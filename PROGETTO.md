@@ -63,7 +63,8 @@ Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni e quaderno annuale si
 
 - Niente barra strumenti. Gli strumenti per scrivere sono solo 3 penne (nera, verde, rossa) e la gomma, sul tavolo sotto il quaderno.
 - Tocchi una penna (si illumina leggermente), poi tocchi la casella.
-- Sì/No: penna verde = Sì, penna rossa = No.
+- Sì/No: verde = Sì, rosso = No (nella scrivania della fase 5 saranno pennarelli; oggi sono le penne verde e rossa in basso).
+- Obiettivi: verde = ✓ completato, rosso = ✗ non completato (nella fase 5 penna verde e penna rossa dentro l'astuccio).
 - Numeri, tre modi decisi da Nicolò:
   - Totali/conteggi (canne del giorno, minuti di Reading, Flip): finestra con − e + che si apre toccando la voce (i pulsanti non si vedono nel quaderno). Canne e Flip di 1 in 1, Reading di 5 minuti in 5. Si salva a ogni tocco, "Done" chiude.
   - Misure (Sleep, Weight, Social): rotella.
@@ -103,7 +104,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
   - Tocchi la riga del giorno nel grafico → rotella → punto e linea.
 
 ### Doppia pagina 1 — destra
-- In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera con spunta; si aggiungono dal menu ⋯ "Add monthly objective", nel quaderno non c'è il pulsante) · Monthly Expenses (resoconto spese del mese per categoria + totale, automatico) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, la scrittura si rimpicciolisce da sola per starci tutta (mai scorrevole).
+- In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera; si aggiungono dal menu ⋯ "Add monthly objective", nel quaderno non c'è il pulsante; penna verde = ✓ completato, penna rossa = ✗ non completato, la stessa penna di nuovo toglie il segno) · Monthly Expenses (resoconto spese del mese per categoria + totale, automatico) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, la scrittura si rimpicciolisce da sola per starci tutta (mai scorrevole).
 - Sotto, la tabella dei giorni a tutta larghezza del foglio, con le righe allineate alla griglia della pagina 1.
 - Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno). Colonne: Moments larga (circa 60%), Song of the day più a destra e più stretta, € in fondo a destra. Titoli delle colonne su una riga, con spazio tra Moments e Song.
 - Moments to remember: testo libero; sempre intero nella riga del suo giorno (se è lungo, più piccolo e al limite su due righe). Toccandolo si apre il testo intero.
@@ -138,7 +139,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 
 ### Pagina destra
 - In alto a sinistra: Thoughts of the month, 1 colonna da 12 (mese + inizio del testo; tocchi e leggi tutto). Si scrivono nel mensile.
-- In alto a destra: Yearly Objectives (lista libera con spunta; si aggiungono dal menu ⋯ "Add yearly objective", nel quaderno non c'è il pulsante) + riepilogo dei Monthly Objectives completati in ogni mese (es. "Mar 4/6"); sotto il riquadro Thought of the year (pensiero dell'anno, scritto con la penna nera).
+- In alto a destra: Yearly Objectives (lista libera; si aggiungono dal menu ⋯ "Add yearly objective", nel quaderno non c'è il pulsante; ✓ verde / ✗ rossa come nel mensile) + riepilogo dei Monthly Objectives completati (solo le ✓) in ogni mese (es. "Mar 4/6"); sotto il riquadro Thought of the year (pensiero dell'anno, scritto con la penna nera).
 - Sotto, su tutta la larghezza, Expenses of the year: a sinistra totale per categoria + totale speso; a destra i 3 mesi più cari (Most expensive months) e i 3 più economici (Cheapest months). Contano solo i mesi in cui c'è almeno una spesa.
 - In fondo: Pics of the month (le 12 foto del mese) + Pic of the year (scelta tra le 12 oppure caricata nuova).
 
@@ -244,7 +245,7 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 - Record:
   - `meta`: salt, verifica PIN, data ultimo backup (non cifrato).
   - `settings`: categorie di spesa, stile scelto (`theme`: '' = Classic, `th-1`…`th-5`).
-  - `m:AAAA-MM`: dati del mese (giorni, obiettivi, flip, song del mese, pensiero = Thought of the month).
+  - `m:AAAA-MM`: dati del mese (giorni, obiettivi `{t, done, fail}`, flip, song del mese, pensiero = Thought of the month).
   - `y:AAAA`: dati propri dell'anno (`obiettivi`, `pensiero` = Thought of the year, `fotoAnno`).
   - `h`: Hoekédex `{cards:[…]}`. `s`: sogni `{items:{'AAAA-MM-GG': testo}}`.
   - Foto (ognuna un record cifrato): `p:AAAA-MM-GG` (giorno), `p:AAAA-MM-mese` (mese), `p:AAAA-anno` (anno), `p:h:<id scheda>:media|grande|<id foto piccola>` (Hoekédex: `grande` = foto grande in alto, `media` = prima foto della fila, più grande; le piccole fino a 4).
