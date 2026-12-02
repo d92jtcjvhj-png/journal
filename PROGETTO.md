@@ -190,7 +190,12 @@ In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (
 
 - Si parte da scrivania + apertura del quaderno (elastico, sfoglia); le animazioni della penna dopo.
 - Aspetto della scena: FOTOGRAFICO (scelto da Nicolò dopo 3 prove: illustrata, fotografica, 3D). Metodo (dalla ricerca "Scrivania fotorealistica animata"): foto AI master + poche varianti con la stessa inquadratura (edit), oggetti ritagliati in livelli separati animati con GSAP/CSS 3D; ritagli, scrivania vuota e profondità fatti in locale gratis; tutto ciò che cambia (etichette, scrittura dei dati, colore pennarello, foto che si sviluppa) disegnato dal codice. Costo stimato 8–18 crediti Higgsfield; prima di ogni generazione si dice il costo a Nicolò.
-- Cassetto: all'apertura della scena è CHIUSO; si tocca il cassetto per aprirlo e dentro ci sono Hoekédex e Dreams (toccandoli si aprono).
+- Niente cassetto (provato e scartato da Nicolò: l'animazione non convinceva). Disposizione sulla scrivania:
+  - In basso, vicino a te: quaderno annuale (grande, a sinistra) e mensile (piccolo, a destra), neri con elastico, etichetta crema VUOTA: anno e mese li scrive il codice (cambiano da soli ogni mese/anno).
+  - In alto a sinistra vicino alla lampada: l'astuccio verde oliva CHIUSO; accanto penna nera, pennarello verde, pennarello rosso e gomma.
+  - In alto a destra, nella zona più buia: Hoekédex e Dreams uno accanto all'altro.
+  - Astuccio: quando serve un colore (mood, ✓/✗ degli obiettivi) parte l'animazione: lo prende, apre la zip, prende il colore, colora e lo rimette via.
+- Immagine master attuale: `assets/scene/src/desk-v2.webp` (job Higgsfield ae218815-730a-4df0-b25e-5881afce8c84). Le immagini col cassetto (`desk-drawer-*.webp`) sono superate.
 - Immagini master generate (Higgsfield GPT Image 2.6, 2k, 1,75 crediti l'una), sorgenti in `assets/scene/src/`: `desk-drawer-closed.webp` (scena iniziale) e `desk-drawer-open.webp` (cassetto aperto). Le due immagini non sono identiche pixel per pixel: nell'animazione si usa la chiusa come base e si sostituisce solo la zona del cassetto. Job Higgsfield: aperto 4633b75b-f1e5-4c92-a935-06b589f2a732, chiuso 52317392-df21-47b5-81ce-89f500df366e (riferimenti per le varianti successive).
 - Colori e oggetti decisi (prima di generare le immagini, per non rigenerarle):
   - Scrivania di legno caldo medio, di notte, lampada calda (come la foto master).
