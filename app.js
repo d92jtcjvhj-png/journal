@@ -514,7 +514,7 @@ function tapCell(d, k){
   if (k==='screen3') return toast('It fills in by itself: enter the social media time in the graph');
   if (S.tool==='eraser'){
     const undo = snapshot();
-    if (k==='mood') delete dd.mood; else { delete dd.yn[k]; if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex') delete dd.hoek; }
+    if (k==='mood') delete dd.mood; else { delete dd.yn[k]; if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex'){ delete dd.hoek; delete dd.hoekMin; } }
     save(); renderAll(); return toast('Erased', undo);
   }
   if (k==='mood'){
@@ -529,7 +529,7 @@ function tapCell(d, k){
   if (S.tool!=='green' && S.tool!=='red') return needTool('Take the green pen (Yes) or the red pen (No)');
   const yes = S.tool==='green';
   dd.yn[k] = yes;
-  if (!yes){ if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex') delete dd.hoek; }
+  if (!yes){ if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex'){ delete dd.hoek; delete dd.hoekMin; } }
   save(); renderAll(); pop(d,k);
   if (yes && k==='w420') joints(d);
   if (yes && k==='sex') hoekPick(keyM, d);
@@ -821,8 +821,8 @@ function hoekPick(k, d){
   const done = id => {
     dd.hoek = id; save(k);
     const c = S.hoek.cards.find(x => x.id===id);
-    closeSheet();
     toast(`${c.name}: ${hoekCount(id)} ${hoekCount(id)===1 ? 'time' : 'times'}`);
+    durSheet(`Stamina — ${c.name}, day ${d}`, dd.hoekMin, m => { dd.hoekMin = m; save(k); }, 'Later');
   };
   $('#cx').onclick = closeSheet;
   $('#sheet').querySelectorAll('[data-hk]').forEach(b => b.onclick = () => done(b.dataset.hk));
@@ -855,7 +855,49 @@ const tallySvg = n => {
   return s;
 };
 const stars = v => `<span class="stars"><span>★★★★★</span><span class="fg" style="width:${(v||0)/5*100}%">★★★★★</span></span>`;
-const fmtHalf = v => String(v).replace('.',',');
+const fmtNum = v => String(+(+v).toFixed(2)).replace('.',',');
+// LOOKS (viso) e BODY (corpo): stelle da 0,25 a 5 a quarti; RATING (la scopata): da 1 a 10 a quarti
+const quarterStars = v => '★'.repeat(Math.floor(v)) + ({0.25:'¼',0.5:'½',0.75:'¾'}[+(v%1).toFixed(2)] || '');
+// STAMINA: durata di ogni volta (giorni del mensile + durate del passato segnate a mano), in grande la media
+const fmtDur = m => m < 60 ? `${m} min` : `${Math.floor(m/60)}h${m%60 ? ' '+pad(m%60) : ''}`;
+function hoekDurations(c){
+  const out = (c.pastDur||[]).map((m,i) => ({min:m, past:i}));
+  const days = [];
+  for (const [k,mo] of Object.entries(S.months)) for (const [d,dd] of Object.entries(mo.days))
+    if (dd.yn?.sex===true && dd.hoek===c.id && dd.hoekMin) days.push({min:dd.hoekMin, k, d:+d});
+  days.sort((a,b) => (a.k+pad(a.d)) < (b.k+pad(b.d)) ? -1 : 1);
+  return out.concat(days);
+}
+function staminaHtml(c){
+  const ds = hoekDurations(c), avg = ds.length ? Math.round(ds.reduce((a,x)=>a+x.min,0)/ds.length) : 0;
+  const last = ds.slice(-8).map(x => x.min).join(' · ');
+  return `<button class="hk-stamina" data-f="stamina"><span class="hk-lbl">Stamina</span><b>${ds.length ? fmtDur(avg) : '—'}</b>${ds.length > 1 ? `<small>${ds.length > 8 ? '… ' : ''}${last}</small>` : ''}</button>`;
+}
+// rotella ore + minuti (a 5) per una durata
+function durSheet(title, cur, onOk, cancelLabel='Cancel'){
+  const m0 = cur ?? 30;
+  openSheet(`<h3>${esc(title)}</h3><div class="row"><select id="w0" aria-label="Hours">${opts(range(0,5).map(v=>[v,v+' h']), Math.floor(m0/60))}</select><select id="w1" aria-label="Minutes">${opts(range(0,55,5).map(v=>[v,pad(v)+' min']), m0%60 - m0%5)}</select></div>
+    <div class="btns"><button id="cx">${esc(cancelLabel)}</button><button class="ok" id="okw">Confirm</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#okw').onclick = () => { const m = +$('#w0').value*60 + +$('#w1').value; closeSheet(); if (m) onOk(m); };
+}
+function staminaSheet(c){
+  const draw = () => {
+    const ds = hoekDurations(c);
+    openSheet(`<h3>Stamina — ${esc(c.name)}</h3>
+      <div class="exp-list">${ds.map((x,i) => `<div class="exp"><span>${x.past!=null ? 'Before the journal' : `${x.d} ${MESI[+x.k.slice(5)-1]} ${x.k.slice(0,4)}`}</span><span><button data-ed="${i}" style="color:var(--ink)">${fmtDur(x.min)}</button>${x.past!=null ? ` <button data-del="${i}">delete</button>` : ''}</span></div>`).join('') || '<p class="dim">No times yet</p>'}</div>
+      <p class="small">Each time you mark Sex = Yes you can add how long it lasted. Tap a time to change it.</p>
+      <div class="btns"><button id="cx">Close</button><button class="ok" id="addP">＋ Past time</button></div>`);
+    $('#cx').onclick = closeSheet;
+    $('#addP').onclick = () => durSheet('Stamina — before the journal', 30, m => { (c.pastDur ||= []).push(m); saveHoek(); renderHoek(); draw(); });
+    $('#sheet').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { c.pastDur.splice(ds[+b.dataset.del].past,1); saveHoek(); renderHoek(); draw(); });
+    $('#sheet').querySelectorAll('[data-ed]').forEach(b => b.onclick = () => {
+      const x = ds[+b.dataset.ed];
+      durSheet('Stamina', x.min, m => { if (x.past!=null) c.pastDur[x.past] = m; else { month(x.k).days[x.d].hoekMin = m; save(x.k); } saveHoek(); renderHoek(); draw(); });
+    });
+  };
+  draw();
+}
 
 // Una pagina per ragazza: la doppia pagina S.hkSpread mostra le schede 2·i (sinistra) e 2·i+1 (destra).
 // Scheda: in alto nome + data; sotto a sinistra la bandiera grande (tocchi = nazionalità), a destra la foto grande.
@@ -887,10 +929,12 @@ function hoekCardHtml(c, i, total, pen){
       <div class="hk-row">
         <button class="hk-ig" data-f="ig"><span class="hk-lbl">Instagram</span><b>${c.ig ? esc(c.ig.startsWith('@') ? c.ig : '@'+c.ig) : '—'}</b></button>
         <button class="hk-times" data-f="times"><span class="hk-lbl">Times</span></button><div class="hk-tally" data-f="times">${n ? tallySvg(n) : '<span class="dim">—</span>'}</div>
+        ${staminaHtml(c)}
       </div>
-      <div class="hk-row">
-        <button class="hk-vote" data-f="look"><span class="hk-lbl">Look</span>${stars(c.look)}${c.look ? `<i>${fmtHalf(c.look)}</i>` : ''}</button>
-        <button class="hk-vote" data-f="voto"><span class="hk-lbl">Rating</span><b class="hand">${c.voto ? c.voto+'/10' : '—'}</b></button>
+      <div class="hk-row hk-votes">
+        <button class="hk-vote" data-f="look"><span class="hk-lbl">Looks</span>${stars(c.look)}${c.look ? `<i>${fmtNum(c.look)}</i>` : ''}</button>
+        <button class="hk-vote" data-f="body"><span class="hk-lbl">Body</span>${stars(c.body)}${c.body ? `<i>${fmtNum(c.body)}</i>` : ''}</button>
+        <button class="hk-vote" data-f="voto"><span class="hk-lbl">Rating</span><b class="hand">${c.voto ? fmtNum(c.voto)+'/10' : '—'}</b></button>
       </div>
       <button class="hk-lines" data-f="pensiero">${esc(c.pensiero||'')}</button>
       <p class="hk-pg">${i+1}</p>
@@ -942,6 +986,7 @@ $('#sp3').addEventListener('click', async e => {
   if (slotEl) return hoekPhotoTap(c, slotEl.dataset.slot);
   const f = e.target.closest('[data-f]')?.dataset.f; if (!f) return;
   const upd = () => { saveHoek(); renderHoek(); };
+  if (f==='stamina') return staminaSheet(c);
   if (f==='times'){
     if (c.pastTimes==null && !c.past) c.pastTimes = 0;
     return stepSheet(`Times before the journal — ${c.name}`, () => c.pastTimes||0, v => { c.pastTimes = v; saveHoek(); renderHoek(); }, 1, 0,
@@ -964,8 +1009,8 @@ $('#sp3').addEventListener('click', async e => {
     const list = NAZ.map(k => [k, natName(k)]).sort((a,b) => a[1].localeCompare(b[1],'en'));
     return wheelSheet('Nationality', [{label:'Nationality', values:list.map(([k,l]) => [k, `${flag(k)} ${esc(l)}`]), sel:c.nat||'IT'}], ([v]) => { c.nat = v; upd(); });
   }
-  if (f==='look') return wheelSheet('Look', [{label:'Stars', values:range(0.5,5,0.5).map(v => [v, '★'.repeat(Math.floor(v)) + (v%1 ? '½' : '') + ' ' + fmtHalf(v)]), sel:c.look||3}], ([v]) => { c.look = +v; upd(); });
-  if (f==='voto') return wheelSheet('Personal rating', [{label:'Rating', values:range(1,10).map(v => [v, v+'/10']), sel:c.voto||6}], ([v]) => { c.voto = +v; upd(); });
+  if (f==='look' || f==='body') return wheelSheet(f==='look' ? 'Looks (face)' : 'Body', [{label:'Stars', values:range(0.25,5,0.25).map(v => [v, quarterStars(v) + ' ' + fmtNum(v)]), sel:c[f]||3}], ([v]) => { c[f] = +v; upd(); });
+  if (f==='voto') return wheelSheet('Rating', [{label:'Rating', values:range(1,10,0.25).map(v => [v, fmtNum(v)+'/10']), sel:c.voto||6}], ([v]) => { c.voto = +v; upd(); });
   if (f==='pensiero') return textSheet(`Thoughts on ${c.name}`, c.pensiero, v => { if (v) c.pensiero = v; else delete c.pensiero; upd(); });
   const label = {eta:'Age', avv:'Spotted at', catt:'Caught at', ig:'Instagram'}[f];
   return inputSheet(label, c[f], label, v => { if (v) c[f] = v; else delete c[f]; upd(); });
@@ -997,7 +1042,7 @@ async function deleteCard(c){
   for (const slot of ['media','grande', ...(c.piccole||[])]){ await kvDel(`p:h:${c.id}:${slot}`); delete S.photoCache[`h:${c.id}:${slot}`]; }
   for (const [k,mo] of Object.entries(S.months)){
     let ch = false;
-    for (const dd of Object.values(mo.days)) if (dd.hoek===c.id){ delete dd.hoek; ch = true; }
+    for (const dd of Object.values(mo.days)) if (dd.hoek===c.id){ delete dd.hoek; delete dd.hoekMin; ch = true; }
     if (ch) save(k);
   }
   S.hoek.cards = S.hoek.cards.filter(x => x!==c); saveHoek(); renderHoek(); toast('Card deleted');
