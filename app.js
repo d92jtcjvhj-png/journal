@@ -1284,8 +1284,9 @@ window.addEventListener('orientationchange', () => setTimeout(()=>layoutZoom(tru
 function ago(ts){ if (!ts) return 'never'; const d = Math.floor((Date.now()-ts)/86400000); return d===0 ? 'today' : d===1 ? 'yesterday' : `${d} days ago`; }
 $('#menuBtn').onclick = () => {
   openSheet(`<h3>Menu</h3><div class="menu-list">
-    <button id="mBackup">💾 Back up (save it to Google Drive)</button>
-    <button id="mRestore">↩︎ Restore from a backup</button>
+    <button id="mBackup">💾 Back up to Google Drive</button>
+    <button id="mRestore">↩︎ Restore from a backup file</button>
+    <button id="mDrive">☁️ Google Drive backup…</button>
     <button id="mLock">🔒 Lock now</button>
     <button id="mHoek">📕 Hoekédex</button>
     <button id="mSogni">🌙 Dream journal</button>
@@ -1294,11 +1295,12 @@ $('#menuBtn').onclick = () => {
     <button id="mOb">＋ Add monthly objective (${MESI[S.m]})</button>
     <button id="mYOb">＋ Add yearly objective (${S.y})</button>
     <button id="mPast">＋ Add past card (Hoekédex)</button></div>
-    <p class="small">Last backup: ${ago(S.meta?.lastBackup)}. The backup is encrypted: it only opens with your PIN.</p>
+    <p class="small">Last backup: ${ago(S.meta?.lastBackup)}. Automatic every Sunday at 22:00. The backup is encrypted: it only opens with your PIN.</p>
     <div class="btns"><button id="cx">Close</button></div>`);
   $('#cx').onclick = closeSheet;
-  $('#mBackup').onclick = doBackup;
+  $('#mBackup').onclick = () => { if (driveReady() && drive().connected){ closeSheet(); driveBackup(true); } else driveSheet(); };
   $('#mRestore').onclick = () => { closeSheet(); startRestore(); };
+  $('#mDrive').onclick = driveSheet;
   $('#mLock').onclick = showLock;
   $('#mHoek').onclick = () => { closeSheet(); S.hkSpread = 0; setView('hoek'); };
   $('#mYear').onclick = () => { closeSheet(); setView('year'); };
@@ -1324,18 +1326,127 @@ async function doBackup(){
 }
 function startRestore(){ pickingFile = true; $('#fileBackup').value=''; $('#fileBackup').click(); }
 $('#restoreBtn').onclick = startRestore;
+// sulla schermata del PIN: con dati → backup su Drive; telefono nuovo (nessun dato) → ripristino da Drive
+$('#driveLockBtn').onclick = () => { if (S.meta) driveBackup(true); else if (window.confirm('Restore your journal from the backup on Google Drive?')) driveRestore(); };
 $('#fileBackup').addEventListener('change', async () => {
   pickingFile = false;
   const f = $('#fileBackup').files[0]; if (!f) return;
   let data; try{ data = JSON.parse(await f.text()); }catch{ return toast('Invalid backup file'); }
   if (data?.app!=='journal' || !data.meta?.salt) return toast('This is not a Journal backup');
   if (!window.confirm('Restoring replaces ALL the data on this phone with the backup. Continue?')) return;
+  await restoreData(data);
+});
+async function restoreData(data){
+  if (data?.app!=='journal' || !data.meta?.salt) return toast('This is not a Journal backup');
   await kvClear();
   for (const [k,v] of data.records) await kvSet(k, v);
   await kvSet('meta', {...data.meta, lastBackup:data.exported});
   toast('Backup restored. Enter the backup PIN');
   showLock();
-});
+}
+
+// ---------- backup su Google Drive ----------
+// L'app si collega a Drive con il permesso "drive.file": vede solo i file che crea lei.
+// Il file di backup contiene i record già cifrati col PIN, quindi si può caricare anche prima dello sblocco.
+// Ogni backup (automatico o manuale) carica il file nuovo e poi cancella i vecchi: su Drive resta solo il più recente.
+// Automatico: alla prima apertura dopo domenica alle 22:00 (iOS non lascia svegliare un'app web chiusa);
+// se l'app è aperta in quel momento, parte alle 22:00.
+const GOOGLE_CLIENT_ID = ''; // ID client OAuth (Google Cloud → Credenziali → "Applicazione web"). Non è un segreto.
+const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
+const DRIVE_NAME = 'Journal backup.json';
+const LS = { get(k){ try{ return JSON.parse(localStorage.getItem('jr.'+k)); }catch{ return null; } }, set(k,v){ try{ localStorage.setItem('jr.'+k, JSON.stringify(v)); }catch{} } };
+const drive = () => LS.get('drive') || {};               // {connected, last, token, exp}
+const setDrive = patch => LS.set('drive', {...drive(), ...patch});
+const driveReady = () => !!GOOGLE_CLIENT_ID;
+const tokenOk = () => { const d = drive(); return d.token && d.exp > Date.now() + 60000; };
+function lastSunday22(now = new Date()){
+  const t = new Date(now); t.setHours(22,0,0,0); t.setDate(t.getDate() - t.getDay()); // domenica di questa settimana
+  if (t > now) t.setDate(t.getDate() - 7);
+  return t.getTime();
+}
+const weeklyDue = () => driveReady() && drive().connected && (drive().last||0) < lastSunday22();
+
+async function buildBackup(){
+  const all = await kvAll(), meta = all.find(([k]) => k==='meta')?.[1];
+  if (!meta) throw new Error('nothing to back up yet');
+  return {app:'journal', v:1, exported:Date.now(), records:all.filter(([k])=>k!=='meta'), meta:{salt:meta.salt, check:meta.check, created:meta.created}};
+}
+// login Google: si va alla pagina di Google e si torna qui con il permesso (dopo il primo "Consenti" è quasi istantaneo)
+function driveAuth(silent, then){
+  const st = Math.random().toString(36).slice(2);
+  try{ sessionStorage.setItem('jr.oauth', JSON.stringify({st, then, silent})); }catch{}
+  const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
+  u.search = new URLSearchParams({client_id:GOOGLE_CLIENT_ID, redirect_uri:location.origin + location.pathname, response_type:'token',
+    scope:DRIVE_SCOPE, include_granted_scopes:'true', state:st, ...(silent ? {prompt:'none'} : {})});
+  location.href = u.toString();
+}
+async function gapi(url, opts={}){
+  const r = await fetch(url, {...opts, headers:{Authorization:'Bearer '+drive().token, ...(opts.headers||{})}});
+  if (r.status===401){ setDrive({token:null, exp:0}); throw new Error('auth'); }
+  if (!r.ok) throw new Error('Drive ' + r.status);
+  return r;
+}
+async function driveUpload(){
+  const body = JSON.stringify(await buildBackup());
+  // caricamento "resumable": funziona anche con tante foto (file grandi)
+  const start = await gapi('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {method:'POST',
+    headers:{'Content-Type':'application/json; charset=UTF-8', 'X-Upload-Content-Type':'application/json'},
+    body:JSON.stringify({name:DRIVE_NAME, mimeType:'application/json', appProperties:{journal:'backup'}})});
+  const put = await gapi(start.headers.get('Location'), {method:'PUT', headers:{'Content-Type':'application/json'}, body});
+  const {id} = await put.json();
+  // cancella i backup precedenti (solo quelli creati dall'app)
+  const list = await (await gapi("https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent("appProperties has { key='journal' and value='backup' } and trashed=false") + "&fields=files(id)")).json();
+  for (const f of list.files||[]) if (f.id!==id) await gapi('https://www.googleapis.com/drive/v3/files/'+f.id, {method:'DELETE'}).catch(()=>{});
+  const now = Date.now(); setDrive({last:now});
+  try{ const m = await kvGet('meta'); if (m){ m.lastBackup = now; await kvSet('meta', m); if (S.meta) S.meta.lastBackup = now; } }catch{}
+}
+let driveBusy = false;
+async function driveBackup(manual){
+  if (!driveReady() || driveBusy) return;
+  if (!tokenOk()) return driveAuth(!manual, manual ? 'manual' : 'weekly');
+  driveBusy = true;
+  try{ await driveUpload(); toast(manual ? 'Backup saved to Google Drive' : 'Weekly backup saved to Google Drive'); }
+  catch(e){ if (e.message==='auth') return driveAuth(!manual, manual ? 'manual' : 'weekly'); toast('Drive backup failed: ' + e.message); }
+  finally{ driveBusy = false; }
+}
+async function driveRestore(){
+  if (!tokenOk()) return driveAuth(false, 'restore');
+  try{
+    const list = await (await gapi("https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent("appProperties has { key='journal' and value='backup' } and trashed=false") + "&orderBy=createdTime desc&fields=files(id,createdTime)")).json();
+    const f = list.files?.[0]; if (!f) return toast('No backup on Google Drive');
+    const data = await (await gapi('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json();
+    await restoreData(data);
+  }catch(e){ toast('Restore from Drive failed: ' + e.message); }
+}
+// ritorno dalla pagina di Google
+function driveOnLoad(){
+  if (!location.hash.includes('state=')) return null;
+  const h = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, '', location.pathname + location.search);
+  let pend = null; try{ pend = JSON.parse(sessionStorage.getItem('jr.oauth')); sessionStorage.removeItem('jr.oauth'); }catch{}
+  if (!pend || pend.st !== h.get('state')) return null;
+  if (h.get('access_token')){ setDrive({connected:true, token:h.get('access_token'), exp:Date.now() + (+h.get('expires_in')||3600)*1000}); return pend.then; }
+  if (pend.silent) setTimeout(() => lockMsg('Weekly backup: tap "Back up to Drive" below'), 50);
+  else toast('Google Drive: access not given');
+  return null;
+}
+// controllo ogni minuto mentre l'app è aperta (domenica alle 22:00)
+setInterval(() => { if (weeklyDue() && tokenOk()) driveBackup(false); }, 60000);
+function driveSheet(){
+  const d = drive();
+  openSheet(`<h3>Google Drive backup</h3>
+    ${!driveReady() ? '<p class="small">Not set up yet: the Google Client ID is missing in the app.</p>' : ''}
+    <p class="small">${d.connected ? '✓ Connected.' : 'Not connected.'} Last backup on Drive: ${ago(d.last)}.<br>Every Sunday at 22:00 (or the first time you open the app after) the backup goes to Drive by itself and replaces the previous one. It is encrypted: it only opens with your PIN.</p>
+    <div class="menu-list">
+      <button id="dNow" ${driveReady() ? '' : 'disabled'}>☁️ Back up to Drive now</button>
+      <button id="dRest" ${driveReady() ? '' : 'disabled'}>↩︎ Restore from Drive</button>
+      <button id="dFile">📄 Save a copy as a file</button></div>
+    <div class="btns"><button id="cx">Close</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#dNow').onclick = () => { closeSheet(); driveBackup(true); };
+  $('#dRest').onclick = () => { if (window.confirm('Restoring replaces ALL the data on this phone with the backup on Drive. Continue?')){ closeSheet(); driveRestore(); } };
+  $('#dFile').onclick = doBackup;
+}
 
 // ---------- errori visibili (per capire subito cosa non va sull'iPhone) ----------
 const showErr = m => { if (!$('#lock').hidden) lockMsg('Error: ' + m); else toast('Error: ' + m); };
@@ -1344,6 +1455,12 @@ window.addEventListener('unhandledrejection', e => showErr(e.reason?.message || 
 
 // ---------- avvio ----------
 renderKeypad();
-showLock();
+showLock().then(() => {
+  const then = driveOnLoad();
+  if (driveReady()){ $('#driveLockBtn').hidden = false; $('#driveLockBtn').textContent = S.meta ? 'Back up to Google Drive' : 'Restore from Google Drive'; }
+  if (then==='manual' || then==='weekly') driveBackup(then==='manual');
+  else if (then==='restore') driveRestore();
+  else if (weeklyDue()) driveBackup(false);
+});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

@@ -1,6 +1,6 @@
 // Service worker: fa funzionare l'app anche senza internet.
 // Quando cambi il codice, aumenta VERSION.
-const VERSION = 'v39';
+const VERSION = 'v40';
 const CACHE = 'journal-' + VERSION;
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
@@ -14,7 +14,9 @@ self.addEventListener('activate', e => {
 // Font esterni: prima la copia salvata.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  const same = new URL(e.request.url).origin === self.location.origin;
+  const url = new URL(e.request.url), same = url.origin === self.location.origin;
+  // esterni: si tengono in copia solo i font; Google Drive e login vanno sempre in rete (mai dalla copia)
+  if (!same && !/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) return;
   e.respondWith(caches.open(CACHE).then(async c => {
     if (same){
       try { const r = await fetch(e.request, {cache: 'no-cache'}); if (r.ok) c.put(e.request, r.clone()); return r; }

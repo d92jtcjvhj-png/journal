@@ -34,7 +34,12 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 
 - Solo iPhone, app solo personale.
 - Privacy: PIN all'apertura, dati criptati sul telefono.
-- Salvataggio: dati solo sul telefono. Backup su Google Drive manuale con 1 tocco (menu Condividi → Drive); backup automatico più avanti.
+- Salvataggio: dati solo sul telefono (cifrati). Backup su Google Drive:
+  - Automatico ogni domenica alle 22:00. iOS non lascia svegliare un'app web chiusa, quindi parte alla prima apertura dopo domenica 22:00 (anche prima di mettere il PIN: il file è già cifrato); se l'app è aperta in quel momento, parte alle 22:00.
+  - Manuale: menu ⋯ "💾 Back up to Google Drive" (o dalla schermata del PIN).
+  - Ogni backup carica il file nuovo e cancella il precedente: su Drive resta sempre un solo file, il più recente ("Journal backup.json"). Contiene tutto: tutti i quaderni, foto, impostazioni. Si apre solo con il PIN.
+  - Ripristino: menu ⋯ "☁️ Google Drive backup…" → "Restore from Drive"; su un telefono nuovo dalla schermata del PIN. Resta anche il backup/ripristino da file (menu Condividi).
+  - Perché non a orario preciso col telefono spento: i dati esistono solo sull'iPhone (a differenza di un artifact di Claude, che tiene i dati sui server di Claude). Il Drive collegato a Claude non vede i dati del journal.
 - Notifiche: nessuna.
 - Tempo di compilazione libero. Un giorno non compilato resta vuoto finché non lo compili (si possono compilare giorni passati).
 - Tecnologia: web app (PWA) su GitHub Pages pubblico. Codice visibile, dati solo sull'iPhone. Più avanti passaggio a Cloudflare (repo privato + accesso con email).
@@ -47,7 +52,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 
 Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni e quaderno annuale si aprono da qui.
 
-- 💾 Back up (save it to Google Drive) · ↩︎ Restore from a backup · 🔒 Lock now
+- 💾 Back up to Google Drive · ↩︎ Restore from a backup file · ☁️ Google Drive backup… (stato, backup ora, ripristino da Drive, copia come file) · 🔒 Lock now
 - 📕 Hoekédex · 🌙 Dream journal · 📘 Yearly notebook
 - 🎨 Style (scelta dello stile dei quaderni, fase 4)
 - ＋ Add monthly objective (aggiunge un obiettivo al mese che stai guardando) · ＋ Add yearly objective (all'anno che stai guardando)
@@ -196,7 +201,7 @@ In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (
 3. **Quaderno annuale** — riassunto automatico.
 4. **Stile realistico** — carta vera, scrittura a mano.
 5. **Scrivania e animazioni**.
-6. **Sicurezza ed extra** — backup automatico su Google Drive, passaggio a Cloudflare.
+6. **Sicurezza ed extra** — backup automatico su Google Drive (✅ anticipato, vedi Decisioni generali), passaggio a Cloudflare.
 
 Ogni fase si prova sull'iPhone prima di passare alla successiva.
 
@@ -233,6 +238,8 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 - Scheda Hoekédex: campo `ig` = Instagram; `past: true` = scheda del passato (`entry` = AAAA-MM-01, si mostra solo mese e anno); `pastTimes` = volte segnate a mano, sommate ai giorni del mensile in `hoekCount()`.
 - Le chiavi interne dei dati restano in italiano anche se le scritte sono in inglese (es. `procrast`, `doccia`, `azzardo`, `sonno`, `peso`; `screen`/`screen3` = tempo sui social): non rinominarle, altrimenti si perdono i dati già inseriti.
 - Backup: file `.json` con tutti i record cifrati; si ripristina solo con lo stesso PIN.
+- Google Drive: login OAuth "implicit" con redirect alla pagina di Google e ritorno all'app (niente popup, che sulle app web di iPhone non funzionano bene); permesso `drive.file` (l'app vede solo i file che crea). ID client in `GOOGLE_CLIENT_ID` in `app.js` (OAuth "Applicazione web" su Google Cloud, origine autorizzata `https://d92jtcjvhj-png.github.io`, URI di reindirizzamento `https://d92jtcjvhj-png.github.io/journal/`). Il token dura 1 ora: alla domenica l'app torna da Google in automatico (`prompt=none`), senza chiedere nulla se il consenso c'è già. Stato in `localStorage` `jr.drive` (collegato, data ultimo backup, token). I file hanno `appProperties.journal = backup`; dopo ogni caricamento si cancellano gli altri.
+- Service worker: tiene in copia solo i file dell'app e i font; le richieste a Google (Drive, login) vanno sempre in rete.
 - Salvataggio: ogni modifica si salva da sola dopo 250 ms; se l'app va in background, si chiude o si blocca, quello che è in attesa si salva subito (`flushSaves()`).
 
 ### Doppia pagina e zoom
