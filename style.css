@@ -543,7 +543,8 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 #dsPhoto{position:absolute;left:0;top:0;width:1520px;height:2688px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 /* etichette scritte a mano dal codice (cambiano da sole con mese e anno) */
 .ds-label{position:absolute;font-family:Caveat,"Bradley Hand",cursive;font-weight:700;color:#2a221b;white-space:nowrap;
-  transform:translate(-50%,-50%) rotate(var(--r));mix-blend-mode:multiply;opacity:.9;pointer-events:none}
+  transform:translate(-50%,-50%) rotate(var(--r));mix-blend-mode:multiply;opacity:.9;pointer-events:none;
+  padding:.1em .35em .15em; /* margine: la scrittura a mano sporge oltre la sua casella e Safari la taglierebbe */}
 #dsYear{left:493px;top:1636px;font-size:122px;--r:-.4deg}
 #dsMonth{left:1177px;top:1792px;font-size:74px;--r:-.6deg}
 .ds-hot{position:absolute;background:none;border:0;border-radius:24px;padding:0}

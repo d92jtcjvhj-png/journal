@@ -1223,7 +1223,17 @@ async function saveYearPhoto(data, y){
 // La foto (1520×2688) copre lo schermo; le zone da toccare e le etichette sono in px della foto.
 function deskFit(){ $('#dsCam').style.setProperty('--k', Math.max(innerWidth/1520, innerHeight/2688)); }
 addEventListener('resize', () => { if (S.view==='desk') deskFit(); });
-function deskLabels(){ const n = new Date(); $('#dsYear').textContent = n.getFullYear(); $('#dsMonth').textContent = MESI[n.getMonth()]; }
+// etichette: la scritta si rimpicciolisce se è più larga dell'etichetta (es. "September")
+const DS_LABELS = {dsYear:{size:122, max:300}, dsMonth:{size:74, max:236}}; // larghezza utile dell'etichetta, px della foto
+function deskLabels(d = new Date()){
+  $('#dsYear').textContent = d.getFullYear(); $('#dsMonth').textContent = MESI[d.getMonth()];
+  for (const [id, {size, max}] of Object.entries(DS_LABELS)){
+    const el = $('#'+id); let z = size; el.style.fontSize = z+'px';
+    const pad = () => el.offsetWidth - parseFloat(getComputedStyle(el).paddingLeft)*2;
+    while (pad() > max && z > size*0.6){ z -= 2; el.style.fontSize = z+'px'; }
+  }
+}
+document.fonts?.ready.then(() => { if (S.view==='desk') deskLabels(); });
 // Entrata: ti siedi — la vista parte più vicina e alta e si assesta, il buio si dissolve
 function deskIntro(){
   $('#dsWorld').animate([{transform:'translateY(-70px) scale(1.14)'},{transform:'translateY(0) scale(1)'}], {duration:2400, easing:'cubic-bezier(.16,1,.3,1)'});
