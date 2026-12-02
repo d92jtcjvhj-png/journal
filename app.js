@@ -166,7 +166,7 @@ async function openApp(){
     if (k.startsWith('m:')) { try{ S.months[k.slice(2)] = await dec(v); }catch{} }
     if (k.startsWith('y:')) { try{ S.years[k.slice(2)] = await dec(v); }catch{} }
     if (k==='settings') { try{ S.settings = await dec(v); }catch{} }
-    if (k==='h') { try{ S.hoek = await dec(v); }catch{} }
+    if (k==='h') { try{ S.hoek = await dec(v); for (const c of S.hoek.cards||[]) if (c.look!=null && c.face==null){ c.face = c.look; delete c.look; } }catch{} }
     if (k==='s') { try{ S.sogni = await dec(v); }catch{} }
   }
   translateCats();
@@ -855,6 +855,9 @@ const tallySvg = n => {
   return s;
 };
 const stars = v => `<span class="stars"><span>★★★★★</span><span class="fg" style="width:${(v||0)/5*100}%">★★★★★</span></span>`;
+// stelle (5, a quarti): FACE, BODY, ASS, TITS; LOOK = media di quelle segnate (automatico)
+const HK_STARS = [['face','Face'],['body','Body'],['ass','Ass'],['tits','Tits']];
+const lookAvg = c => { const v = HK_STARS.map(([f]) => c[f]).filter(Boolean); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
 const fmtNum = v => String(+(+v).toFixed(2)).replace('.',',');
 // LOOKS (viso) e BODY (corpo): stelle da 0,25 a 5 a quarti; RATING (la scopata): da 1 a 10 a quarti
 const quarterStars = v => '★'.repeat(Math.floor(v)) + ({0.25:'¼',0.5:'½',0.75:'¾'}[+(v%1).toFixed(2)] || '');
@@ -870,8 +873,8 @@ function hoekDurations(c){
 }
 function staminaHtml(c){
   const ds = hoekDurations(c), avg = ds.length ? Math.round(ds.reduce((a,x)=>a+x.min,0)/ds.length) : 0;
-  const last = ds.slice(-8).map(x => x.min).join(' · ');
-  return `<button class="hk-stamina" data-f="stamina"><span class="hk-lbl">Stamina</span><b>${ds.length ? fmtDur(avg) : '—'}</b>${ds.length > 1 ? `<small>${ds.length > 8 ? '… ' : ''}${last}</small>` : ''}</button>`;
+  const all = ds.map(x => x.min).join(' · ');
+  return `<button class="hk-stamina" data-f="stamina"><span class="hk-lbl">Stamina</span><b>${ds.length ? fmtDur(avg) : '—'}</b>${ds.length ? `<small>${all}</small>` : ''}</button>`;
 }
 // rotella ore + minuti (a 5) per una durata
 function durSheet(title, cur, onOk, cancelLabel='Cancel'){
@@ -931,10 +934,12 @@ function hoekCardHtml(c, i, total, pen){
         <button class="hk-times" data-f="times"><span class="hk-lbl">Times</span></button><div class="hk-tally" data-f="times">${n ? tallySvg(n) : '<span class="dim">—</span>'}</div>
         ${staminaHtml(c)}
       </div>
-      <div class="hk-row hk-votes">
-        <button class="hk-vote" data-f="look"><span class="hk-lbl">Looks</span>${stars(c.look)}${c.look ? `<i>${fmtNum(c.look)}</i>` : ''}</button>
-        <button class="hk-vote" data-f="body"><span class="hk-lbl">Body</span>${stars(c.body)}${c.body ? `<i>${fmtNum(c.body)}</i>` : ''}</button>
-        <button class="hk-vote" data-f="voto"><span class="hk-lbl">Rating</span><b class="hand">${c.voto ? fmtNum(c.voto)+'/10' : '—'}</b></button>
+      <div class="hk-scores">
+        <div class="hk-stars">
+          <div class="hk-star main" data-f="lookavg"><span class="hk-lbl">Look</span>${stars(lookAvg(c))}<i>${lookAvg(c) ? fmtNum(+lookAvg(c).toFixed(2)) : ''}</i></div>
+          ${HK_STARS.map(([f,l]) => `<button class="hk-star" data-f="${f}"><span class="hk-lbl">${l}</span>${stars(c[f])}<i>${c[f] ? fmtNum(c[f]) : ''}</i></button>`).join('')}
+        </div>
+        <button class="hk-rating" data-f="voto"><span class="hk-lbl">Rating</span><b class="hand">${c.voto ? fmtNum(c.voto) : '—'}</b><small>/10</small></button>
       </div>
       <button class="hk-lines" data-f="pensiero">${esc(c.pensiero||'')}</button>
       <p class="hk-pg">${i+1}</p>
@@ -987,6 +992,7 @@ $('#sp3').addEventListener('click', async e => {
   const f = e.target.closest('[data-f]')?.dataset.f; if (!f) return;
   const upd = () => { saveHoek(); renderHoek(); };
   if (f==='stamina') return staminaSheet(c);
+  if (f==='lookavg') return toast('Look is the average of Face, Body, Ass and Tits');
   if (f==='times'){
     if (c.pastTimes==null && !c.past) c.pastTimes = 0;
     return stepSheet(`Times before the journal — ${c.name}`, () => c.pastTimes||0, v => { c.pastTimes = v; saveHoek(); renderHoek(); }, 1, 0,
@@ -1009,7 +1015,7 @@ $('#sp3').addEventListener('click', async e => {
     const list = NAZ.map(k => [k, natName(k)]).sort((a,b) => a[1].localeCompare(b[1],'en'));
     return wheelSheet('Nationality', [{label:'Nationality', values:list.map(([k,l]) => [k, `${flag(k)} ${esc(l)}`]), sel:c.nat||'IT'}], ([v]) => { c.nat = v; upd(); });
   }
-  if (f==='look' || f==='body') return wheelSheet(f==='look' ? 'Looks (face)' : 'Body', [{label:'Stars', values:range(0.25,5,0.25).map(v => [v, quarterStars(v) + ' ' + fmtNum(v)]), sel:c[f]||3}], ([v]) => { c[f] = +v; upd(); });
+  if (HK_STARS.some(([k]) => k===f)) return wheelSheet(HK_STARS.find(([k]) => k===f)[1], [{label:'Stars', values:range(0.25,5,0.25).map(v => [v, quarterStars(v) + ' ' + fmtNum(v)]), sel:c[f]||3}], ([v]) => { c[f] = +v; upd(); });
   if (f==='voto') return wheelSheet('Rating', [{label:'Rating', values:range(1,10,0.25).map(v => [v, fmtNum(v)+'/10']), sel:c.voto||6}], ([v]) => { c.voto = +v; upd(); });
   if (f==='pensiero') return textSheet(`Thoughts on ${c.name}`, c.pensiero, v => { if (v) c.pensiero = v; else delete c.pensiero; upd(); });
   const label = {eta:'Age', avv:'Spotted at', catt:'Caught at', ig:'Instagram'}[f];

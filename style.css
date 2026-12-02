@@ -553,6 +553,20 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 /* Hoekédex: STAMINA accanto a TIMES; LOOKS · BODY · RATING sulla stessa riga */
 .hk-stamina{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;text-align:left;margin-left:auto}
 .hk-stamina b{font-family:var(--hb);font-size:22px;font-weight:700}
-.hk-stamina small{flex-basis:100%;font-family:var(--hb);font-size:14px;color:var(--ink2);text-align:right}
+.hk-stamina small{flex-basis:100%;font-family:var(--hb);font-size:14px;color:var(--ink2);text-align:right;line-height:1.25}
 .hk-votes{gap:10px 16px}
 .hk-votes .stars{font-size:19px}
+
+/* punteggi: a sinistra le stelle (LOOK automatico in evidenza + FACE, BODY, ASS, TITS), a destra il RATING grande */
+.hk-scores{display:flex;align-items:center;gap:16px}
+.hk-stars{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.hk-star{display:flex;align-items:center;gap:4px;text-align:left}
+.hk-star .hk-lbl{width:44px;flex:none}
+.hk-star .stars{font-size:18px}
+.hk-star i{font-style:normal;font-family:var(--hb);font-size:16px;color:var(--ink2)}
+.hk-star.main{grid-column:1/-1}
+.hk-star.main .hk-lbl{font-weight:700;color:var(--ink)}
+.hk-star.main .stars{font-size:24px}
+.hk-rating{display:flex;flex-direction:column;align-items:center;line-height:1;padding:6px 10px;border:1.5px solid color-mix(in srgb,var(--ink) 50%,transparent);border-radius:8px}
+.hk-rating b{font-size:40px}
+.hk-rating small{font-family:var(--hb);font-size:15px;color:var(--ink2)}
