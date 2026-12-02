@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Open 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+@property --t{syntax:"<length>";inherits:true;initial-value:0px}
+html,body{margin:0;height:100%;background:#0d0804;overflow:hidden}
+#cam{position:absolute;left:50%;top:50%;width:1520px;height:2688px;transform:translate(-50%,-50%) scale(var(--k));transform-origin:50% 50%}
+#world{position:absolute;inset:0;transform-origin:50% 62%}
+#desk{position:absolute;left:0;top:0;width:1520px;height:2688px;display:block}
+/* Il tavolo in 3D: prospettiva e inclinazione calcolate sulla foto (camera a 2940 px, tavolo inclinato di 19,6°) */
+#view{position:absolute;inset:0;perspective:2940px;perspective-origin:760px 1344px}
+#table{position:absolute;inset:0;transform-origin:760px 1344px;transform:rotateX(19.64deg);transform-style:preserve-3d}
+.p3{position:absolute;transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+img.fill{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* quaderno che non apri */
+#other{left:115px;top:1280px;width:747px;height:1056px;transform:rotate(-2.47deg);
+  box-shadow:14px 22px 34px rgba(0,0,0,.55),3px 6px 8px rgba(0,0,0,.45);border-radius:4px 16px 16px 4px}
+
+/* quaderno che apri: il blocco destro, alla posizione finale (pagina destra) */
+#nb{left:760px;top:1340px;width:480px;height:850px;transform-origin:0 0}
+#nbShadow{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:2px 14px 14px 2px;
+  box-shadow:16px 26px 40px rgba(0,0,0,.6),4px 8px 10px rgba(0,0,0,.45)}
+#backR{position:absolute;left:-2px;top:-10px;right:-12px;bottom:-12px;background:#1d1916;border-radius:2px 16px 16px 2px;transform:translateZ(0)}
+/* blocco delle pagine: spessore visibile sul lato vicino (in basso) */
+#blockR{--t:50px;position:absolute;inset:0;transform:translateZ(1px);transform-style:preserve-3d}
+#blockR .edgeB,#blockL .edgeB{filter:none}
+#blockR .edgeB{position:absolute;left:0;right:0;bottom:0;height:var(--t);transform-origin:50% 100%;transform:rotateX(-90deg);
+  background:repeating-linear-gradient(#c79a6a 0 1px,#9c7349 1px 2px)}
+#blockR .edgeR{position:absolute;top:0;bottom:0;right:0;width:var(--t);transform-origin:100% 50%;transform:rotateY(90deg);
+  background:repeating-linear-gradient(90deg,#efe6d2 0 1px,#cfc1a6 1px 2px)}
+.paper{position:absolute;inset:0;transform:translateZ(var(--t));overflow:hidden;background:#f7f1e3}
+.paper img{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* luce: la lampada è in alto a sinistra, la carta è più scura lontano e vicino alla piega */
+.light{position:absolute;inset:0;pointer-events:none}
+.light{mix-blend-mode:multiply}
+#pR .light{background:
+  linear-gradient(90deg,rgba(120,80,45,1),rgba(205,150,100,1) 5%,rgba(255,220,180,1) 11%,rgba(255,255,255,0) 20%),
+  radial-gradient(ellipse 160% 130% at -15% -5%,rgb(255,214,168) 0%,rgb(240,186,130) 45%,rgb(185,125,75) 100%)}
+#pL .light{background:
+  linear-gradient(270deg,rgba(120,80,45,1),rgba(205,150,100,1) 5%,rgba(255,220,180,1) 11%,rgba(255,255,255,0) 20%),
+  radial-gradient(ellipse 160% 130% at 20% -5%,rgb(255,214,168) 0%,rgb(242,190,135) 45%,rgb(190,130,80) 100%)}
+.leaf .face::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(ellipse 160% 130% at 10% -5%,rgb(255,214,168),rgb(240,186,130) 45%,rgb(185,125,75))}
+#cover .back::before{content:"";position:absolute;inset:0;z-index:1;mix-blend-mode:multiply;background:radial-gradient(ellipse 160% 130% at 30% -5%,rgb(255,214,168),rgb(190,130,80))}
+#castR{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.25) 40%,rgba(0,0,0,0) 85%)}
+
+/* copertina: ruota attorno al dorso (lato sinistro) */
+#cover{position:absolute;inset:-10px -12px -12px -2px;transform-origin:2px 50%;transform:translateZ(54px);transform-style:preserve-3d}
+#cover .front img.fill{border-radius:2px 16px 16px 2px}
+#cover .front{border-radius:2px 16px 16px 2px;overflow:hidden}
+#cover .back{transform:rotateY(180deg) translateZ(.5px);background:#201b17;border-radius:16px 2px 2px 16px;overflow:hidden}
+#cover .back::after{content:"";position:absolute;inset:10px 12px 12px 10px;background:#e9dfc8;border-radius:2px;
+  box-shadow:inset 0 0 30px rgba(80,50,20,.25)}
+.shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;z-index:3}
+#cover .edge{position:absolute;top:0;bottom:0;right:0;width:8px;transform-origin:100% 50%;transform:rotateY(-90deg);background:#0e0c0a}
+.lab{position:absolute;left:51%;top:30.5%;transform:translate(-50%,-50%);font:600 62px Caveat,cursive;color:#2a221b;opacity:.9;padding:0 10px;white-space:nowrap}
+#el{position:absolute;left:0;top:0;width:100%;height:100%;transform:translateZ(1px)}
+
+/* fogli che si sfogliano */
+.leaf{position:absolute;inset:0;transform-origin:0 50%;transform:translateZ(51px);transform-style:preserve-3d}
+.leaf .face{background:#f6efe0;background-image:linear-gradient(rgba(120,110,90,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(120,110,90,.16) 1px,transparent 1px);background-size:22px 22px}
+.leaf .back{transform:rotateY(180deg) translateZ(.3px)}
+.leaf .shade{z-index:2}
+/* lato sinistro: retro della copertina + pile di fogli girati */
+#left{position:absolute;left:-480px;top:0;width:480px;height:850px;transform-style:preserve-3d;visibility:hidden}
+#backL{position:absolute;left:-12px;top:-10px;right:-2px;bottom:-12px;background:#1d1916;border-radius:16px 2px 2px 16px;transform:translateZ(1px)}
+#blockL{--t:0px;position:absolute;inset:0;transform:translateZ(2px);transform-style:preserve-3d}
+#blockL .edgeB{position:absolute;left:0;right:0;bottom:0;height:var(--t);transform-origin:50% 100%;transform:rotateX(-90deg);
+  background:repeating-linear-gradient(#c79a6a 0 1px,#9c7349 1px 2px)}
+
+#elRest{position:absolute;left:100%;top:-10px;width:26px;height:calc(100% + 22px);transform:translateZ(0);opacity:0}
+</style></head><body>
+<div id="cam"><div id="world">
+  <img id="desk" src="img/desk-empty.webp" alt="">
+  <div id="view"><div id="table">
+    <div id="other" class="p3"><img class="fill" src="img/cvw-year.webp" alt=""><img class="fill" src="img/elw-year.webp" alt="">
+      <div class="lab" style="left:49%;top:34.5%;font-size:104px">2026</div></div>
+    <div id="nb" class="p3">
+      <div id="nbShadow"></div>
+      <div id="left">
+        <div id="backL"></div>
+        <div id="blockL"><div class="edgeB"></div>
+          <div class="paper" id="pL"><img id="pLimg" src="img/pL.jpg" alt="" style="visibility:hidden"><div class="light"></div></div>
+        </div>
+      </div>
+      <div id="backR"></div>
+      <div id="blockR"><div class="edgeB"></div><div class="edgeR"></div>
+        <div class="paper" id="pR"><img src="img/pR.jpg" alt=""><div class="light"></div><div id="castR"></div></div>
+      </div>
+      <div class="leaf" id="lf1"><div class="face front"><div class="shade"></div></div><div class="face back"><div class="shade"></div></div></div>
+      <div class="leaf" id="lf2"><div class="face front"><div class="shade"></div></div><div class="face back"><div class="shade"></div></div></div>
+      <div class="leaf" id="lf3"><div class="face front"><div class="shade"></div></div><div class="face back"><img class="fill" src="img/pL.jpg" alt=""><div class="shade"></div></div></div>
+      <div id="cover">
+        <div class="face front"><img class="fill" src="img/cvw-month.webp" alt=""><div class="lab">December</div><div class="shade"></div></div>
+        <div class="face back"><div class="shade"></div></div>
+        <div class="edge"></div>
+        <img id="el" src="img/elw-month.webp" alt="">
+      </div>
+      <img id="elRest" src="img/elw-month.webp" alt="">
+    </div>
+  </div></div>
+</div></div>
+<script>
+const $ = s => document.querySelector(s);
+const k = Math.max(innerWidth/1520, innerHeight/2688); $('#cam').style.setProperty('--k', k);
+// posizione del mensile nella foto (sul tavolo): x, y, larghezza, altezza, rotazione
+const M = {x:935, y:1567, w:452.8, h:730.3, r:-0.0468}, F = {x:760, y:1340, w:480, h:850};
+const start = `translate(${M.x-F.x + M.w/2}px,${M.y-F.y + M.h/2}px) rotate(${M.r}rad) translate(${-M.w/2}px,${-M.h/2}px) scale(${M.w/F.w},${M.h/F.h})`;
+$('#nb').style.transform = start;
+function play(){
+  const E = (el, kf, o) => el.animate(kf, Object.assign({fill:'both'}, o));
+  const T0 = 0;
+  // 1. la mano spinge l'altro quaderno di lato: parte deciso, l'attrito lo rallenta, resta sul tavolo
+  E($('#other'), [{transform:'translate(0,0) rotate(-2.47deg)'},{transform:'translate(-430px,300px) rotate(-11deg)'}], {duration:900, delay:T0, easing:'cubic-bezier(.25,.75,.35,1)'});
+  // 2. il mensile viene trascinato davanti a te, sul tavolo
+  E($('#nb'), [{transform:start},{transform:'translate(0,0) rotate(0) scale(1,1)'}], {duration:1000, delay:T0+250, easing:'cubic-bezier(.45,0,.25,1)'});
+  // 3. l'elastico: tirato oltre il bordo, poi lasciato cadere sul tavolo accanto al quaderno
+  E($('#el'), [{transform:'translateZ(1px)',opacity:1},{transform:'translate(70px,0) translateZ(8px)',opacity:1,offset:.55},{transform:'translate(92px,0) translateZ(-10px)',opacity:1,offset:.999},{opacity:0}], {duration:520, delay:T0+1250, easing:'cubic-bezier(.4,0,.6,1)'});
+  E($('#elRest'), [{opacity:0},{opacity:0,offset:.999},{opacity:1}], {duration:520, delay:T0+1250});
+  // 4. la copertina si apre: gira attorno al dorso in 3D vero, con luce e ombra
+  const C = {duration:1100, delay:T0+1750};
+  E($('#cover'), [{transform:'translateZ(54px) rotateY(0deg)', easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'translateZ(54px) rotateY(-95deg)', offset:.5, easing:'cubic-bezier(.1,.4,.25,1)'},{transform:'translateZ(1px) rotateY(-180deg)'}], C);
+  // a fine giro la copertina è sotto le pagine di sinistra: la si nasconde (Safari sbaglia l'ordine di profondità)
+  E($('#cover .back'), [{visibility:'visible'},{visibility:'visible',offset:.98},{visibility:'hidden'}], {duration:C.duration+700, delay:C.delay});
+  E($('#cover .front'), [{opacity:1},{opacity:1,offset:.47},{opacity:0,offset:.4701},{opacity:0}], C);
+  E($('#cover .back'), [{opacity:0},{opacity:0,offset:.47},{opacity:1,offset:.4701},{opacity:1}], C);
+  E($('#cover .front .shade'), [{opacity:0},{opacity:.15,offset:.25},{opacity:.55,offset:.47}], C);
+  E($('#cover .back .shade'), [{opacity:.6,offset:0},{opacity:.6,offset:.47},{opacity:.1,offset:.8},{opacity:0}], C);
+  E($('#castR'), [{opacity:0},{opacity:.8,offset:.35},{opacity:.35,offset:.6},{opacity:0,offset:.85},{opacity:0}], C);
+  E($('#left'), [{visibility:'hidden'},{visibility:'hidden',offset:.6},{visibility:'visible',offset:.6001},{visibility:'visible'}], C);
+  // 5. sfoglio fino al giorno giusto: tre fogli, l'ultimo porta la pagina sinistra
+  [['#lf1',2650],['#lf2',2790],['#lf3',2930]].forEach(([id,d],i) => {
+    const L = {duration:i===2 ? 800 : 620, delay:T0+d};
+    E($(id), [{transform:'translateZ(51px) rotateY(0deg)', easing:'cubic-bezier(.45,0,.9,.7)'},{transform:'translateZ(60px) rotateY(-90deg)', offset:.45, easing:'cubic-bezier(.1,.4,.3,1)'},{transform:`translateZ(${27+i*.3}px) rotateY(-180deg)`}], L);
+    E($(id+' .front'), [{opacity:1},{opacity:1,offset:.45},{opacity:0,offset:.4501},{opacity:0}], L);
+    E($(id+' .back'), [{opacity:0},{opacity:0,offset:.45},{opacity:1,offset:.4501},{opacity:1}], L);
+    E($(id+' .front .shade'), [{opacity:0},{opacity:.35,offset:.45}], L);
+    E($(id+' .back .shade'), [{opacity:.45,offset:0},{opacity:.45,offset:.45},{opacity:0}], L);
+  });
+  E($('#blockR'), [{'--t':'50px'},{'--t':'26px'}], {duration:900, delay:T0+2700, easing:'ease-in-out'});
+  E($('#blockL'), [{'--t':'0px'},{'--t':'24px'}], {duration:900, delay:T0+2700, easing:'ease-in-out'});
+  // quando l'ultimo foglio è giù: restano le pagine vere, i fogli girati spariscono (niente problemi di profondità)
+  const endLeaf = T0+2930+800;
+  ['#lf1','#lf2','#lf3'].forEach(id => E($(id), [{visibility:'visible'},{visibility:'hidden'}], {duration:1, delay:endLeaf}));
+  E($('#pLimg'), [{visibility:'hidden'},{visibility:'visible'}], {duration:1, delay:endLeaf});
+  // la vista si avvicina un poco al quaderno aperto
+  E($('#world'), [{transform:'scale(1)'},{transform:'scale(1)',offset:.3},{transform:'translateY(-30px) scale(1.03)'}], {duration:3800, delay:T0, easing:'cubic-bezier(.4,0,.2,1)'});
+}
+window.play = play;
+</script>
+</body></html>

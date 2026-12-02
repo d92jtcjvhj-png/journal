@@ -1109,6 +1109,68 @@ async function hoekPhotoTap(c, slot){
   if (has){ const src = await photo(key); openSheet(`<h3>${esc(c.name)}</h3><img class="photo-full" src="${src}" alt=""><div class="btns"><button class="ok" id="cx">Close</button></div>`); $('#cx').onclick = closeSheet; return; }
   needTool('Take the black pen to add the photo');
 }
+// Hoekédex: tieni premuto su una foto → si stacca dalla pagina, la trascini e la lasci su un'altra → si scambiano.
+// Il riquadro decide la misura: una piccola portata sulla grande diventa grande, e viceversa.
+const hkHas = (c, slot) => slot==='media' || slot==='grande' ? !!c[slot] : (c.piccole||[]).includes(slot);
+async function hoekSwap(c, a, b){
+  if (a===b) return;
+  const small = s => s!=='media' && s!=='grande';
+  if (b==='new'){ if (small(a)) return; if ((c.piccole||=[]).length >= HK_SMALL) return toast('No room for another small photo'); b = newId(); c.piccole.push(b); }
+  const pa = c.piccole||[];
+  if (small(a) && small(b) && hkHas(c,b)){ // due piccole: cambia solo l'ordine
+    const i = pa.indexOf(a), j = pa.indexOf(b); [pa[i], pa[j]] = [pa[j], pa[i]];
+  } else {
+    const key = s => `h:${c.id}:${s}`;
+    const da = await photo(key(a)), db = hkHas(c,b) ? await photo(key(b)) : null;
+    const put = async (s, data) => {
+      if (data){ await kvSet('p:'+key(s), await enc(data)); S.photoCache[key(s)] = data; if (!small(s)) c[s] = true; }
+      else { await kvDel('p:'+key(s)); delete S.photoCache[key(s)]; if (small(s)) c.piccole = c.piccole.filter(x => x!==s); else delete c[s]; }
+    };
+    await put(b, da); await put(a, db);
+  }
+  saveHoek(); renderHoek();
+}
+(() => {
+  const sp = $('#sp3'); let lp = null, drag = null, noClick = 0;
+  const end = () => { clearTimeout(lp?.t); lp = null; };
+  sp.addEventListener('touchstart', e => {
+    const el = e.target.closest('.hk-ph.has[data-slot]');
+    if (!el || e.touches.length!==1) return end();
+    const t = e.touches[0];
+    lp = {el, x:t.clientX, y:t.clientY, t:setTimeout(() => lift(el, t.clientX, t.clientY), 450)};
+  }, {passive:true});
+  function lift(el, x, y){
+    const r = el.getBoundingClientRect(), card = el.closest('.hk-card');
+    const g = document.createElement('div'); g.className = 'hk-drag';
+    g.innerHTML = el.innerHTML; g.querySelector('.pol')?.style.setProperty('--rot','0deg');
+    Object.assign(g.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px'});
+    document.body.append(g); el.classList.add('lifted'); swipe = null;
+    drag = {el, g, card, dx:x-r.left, dy:y-r.top, slot:el.dataset.slot, over:null};
+    requestAnimationFrame(() => g.classList.add('up'));
+    navigator.vibrate?.(10);
+  }
+  sp.addEventListener('touchmove', e => {
+    const t = e.touches[0];
+    if (!drag){ if (lp && Math.hypot(t.clientX-lp.x, t.clientY-lp.y) > 10) end(); return; }
+    e.preventDefault(); e.stopPropagation();
+    drag.g.style.left = (t.clientX - drag.dx)+'px'; drag.g.style.top = (t.clientY - drag.dy)+'px';
+    const hit = document.elementFromPoint(t.clientX, t.clientY)?.closest('[data-slot]');
+    const ok = hit && hit!==drag.el && drag.card.contains(hit) ? hit : null;
+    if (ok !== drag.over){ drag.over?.classList.remove('hk-drop'); ok?.classList.add('hk-drop'); drag.over = ok; }
+  }, {passive:false});
+  const drop = async e => {
+    end(); if (!drag) return;
+    e.stopPropagation(); noClick = Date.now();
+    const d = drag; drag = null;
+    d.over?.classList.remove('hk-drop'); d.el.classList.remove('lifted'); d.g.remove();
+    if (!d.over) return;
+    const c = S.hoek.cards.find(x => x.id===d.card.dataset.id); if (!c) return;
+    await hoekSwap(c, d.slot, d.over.dataset.slot);
+  };
+  sp.addEventListener('touchend', drop); sp.addEventListener('touchcancel', drop);
+  // dopo un trascinamento il tocco non deve aprire la foto
+  sp.addEventListener('click', e => { if (Date.now() - noClick < 500){ e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 async function saveHoekPhoto(data, {h, slot}){
   const c = S.hoek.cards.find(x => x.id===h); if (!c) return;
   if (slot==='new'){ if ((c.piccole||=[]).length >= HK_SMALL) return; slot = newId(); c.piccole.push(slot); }

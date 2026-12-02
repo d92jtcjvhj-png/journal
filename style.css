@@ -635,3 +635,12 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .hk-base .hk-lbl{margin-right:2px}
 .hk-base .flagmini{margin:0 2px 0 0;align-self:center}
 .hk-base b{font-weight:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+
+/* Hoekédex: foto da trascinare (tieni premuto) */
+.hk-ph{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.hk-ph img{-webkit-user-drag:none;pointer-events:none}
+.hk-ph.lifted{opacity:.25}
+.hk-ph.hk-drop{outline:3px dashed var(--g,#2e7d32);outline-offset:4px;border-radius:4px}
+.hk-drag{position:fixed;z-index:999;pointer-events:none;transform-origin:50% 50%;transition:transform .18s ease-out,filter .18s ease-out}
+.hk-drag .pol{width:100%;height:100%}
+.hk-drag.up{transform:scale(1.08) rotate(-2deg);filter:drop-shadow(0 14px 18px rgba(0,0,0,.35))}
