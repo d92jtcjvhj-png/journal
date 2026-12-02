@@ -551,9 +551,10 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .ds-menu{position:absolute;right:10px;top:calc(var(--safe-t) + 6px);color:#f3dfbd;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 #dsDark{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0}
 /* Hoekédex: STAMINA accanto a TIMES; LOOKS · BODY · RATING sulla stessa riga */
-.hk-stamina{display:flex;align-items:baseline;gap:4px;flex-wrap:wrap;text-align:left;margin-left:auto}
+.hk-stamina{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;text-align:left;margin-left:18px}
 .hk-stamina b{font-family:var(--hb);font-size:22px;font-weight:700}
-.hk-stamina small{flex-basis:100%;font-family:var(--hb);font-size:14px;color:var(--ink2);text-align:right;line-height:1.25}
+.hk-stamina small{font-family:var(--hb);font-size:15px;color:var(--r);opacity:.85;margin-left:4px}
+.hk-stamina em{font-style:normal;font-family:var(--hb);font-size:14px;color:var(--ink2)}
 .hk-votes{gap:10px 16px}
 .hk-votes .stars{font-size:19px}
 

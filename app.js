@@ -873,8 +873,9 @@ function hoekDurations(c){
 }
 function staminaHtml(c){
   const ds = hoekDurations(c), avg = ds.length ? Math.round(ds.reduce((a,x)=>a+x.min,0)/ds.length) : 0;
+  // una volta sola: solo quella durata; da due volte in su: "avg" + media, poi le singole durate piccole
   const all = ds.map(x => x.min).join(' · ');
-  return `<button class="hk-stamina" data-f="stamina"><span class="hk-lbl">Stamina</span><b>${ds.length ? fmtDur(avg) : '—'}</b>${ds.length ? `<small>${all}</small>` : ''}</button>`;
+  return `<button class="hk-stamina" data-f="stamina"><span class="hk-lbl">Stamina</span>${ds.length > 1 ? '<em>avg</em>' : ''}<b>${ds.length ? fmtDur(avg) : '—'}</b>${ds.length > 1 ? `<small>${all}</small>` : ''}</button>`;
 }
 // rotella ore + minuti (a 5) per una durata
 function durSheet(title, cur, onOk, cancelLabel='Cancel'){
