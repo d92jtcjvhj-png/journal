@@ -860,11 +860,11 @@ const HK_STARS = [['face','Face'],['body','Body'],['ass','Ass'],['tits','Tits']]
 const lookAvg = c => { const v = HK_STARS.map(([f]) => c[f]).filter(Boolean); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
 // BORN: anno di nascita; accanto l'età di oggi calcolata da sola (se è scritto un anno)
 const bornText = v => { const t = esc(v||''); const y = /^\s*(19|20)\d\d\s*$/.test(v||'') ? +v : null; return y ? `${y} <small>· ${new Date().getFullYear() - y}</small>` : t; };
-// dati fisici: altezza (cm), capelli, occhi — una riga piccola sotto nome e "since"
+// dati fisici: altezza (cm), capelli, occhi — piccola scheda tecnica sotto la prima foto
 function physHtml(c, pen){
-  const parts = [c.height ? (c.height/100).toFixed(2).replace('.',',')+' m' : '', c.hair ? esc(c.hair)+' hair' : '', c.eyes ? esc(c.eyes)+' eyes' : ''].filter(Boolean);
-  if (!parts.length && !pen) return '';
-  return `<button class="hk-phys" data-f="phys">${parts.length ? parts.join(' · ') : '<span class="dim">+ height · hair · eyes</span>'}</button>`;
+  const rows = [['Height', c.height ? (c.height/100).toFixed(2).replace('.',',')+' m' : ''], ['Hair', esc(c.hair||'')], ['Eyes', esc(c.eyes||'')]];
+  if (!rows.some(r => r[1])) return pen ? '<button class="hk-phys" data-f="phys"><span class="dim">+ height · hair · eyes</span></button>' : '';
+  return `<button class="hk-phys" data-f="phys">${rows.map(([l,v]) => `<span class="hk-pr"><span class="hk-lbl">${l}</span><b>${v || '—'}</b></span>`).join('')}</button>`;
 }
 function physSheet(c, upd){
   if (S.tool==='eraser'){ const undo = hoekSnapshot(); delete c.height; delete c.hair; delete c.eyes; upd(); return toast('Erased', undo); }
@@ -945,13 +945,12 @@ function hoekCardHtml(c, i, total, pen){
         <div class="hk-left">
           <button class="hk-name" data-f="name"><span class="hk-num">N° ${pad(i+1).padStart(3,'0')}</span><b>${esc(c.name)}</b></button>
           <div class="hk-date">since ${entryText(c)}</div>
-          ${physHtml(c, pen)}
           <button class="hk-flagbig" data-f="nat">${c.nat ? `${flagImg(c.nat)}<span class="cn">${esc(natName(c.nat))}</span>` : '<span class="flagempty">flag</span><span class="cn">&nbsp;</span>'}</button>
         </div>
         <div class="hk-right">${ph('grande','big','big photo')}</div>
       </div>
       <div class="hk-photos" style="--rows:${Math.max(2, Math.ceil(small.length/2))}">
-        ${ph('media','first','photo')}
+        <div class="hk-firstcol">${ph('media','first','photo')}${physHtml(c, pen)}</div>
         ${small.join('')}
       </div>
       <div class="hk-boxes">

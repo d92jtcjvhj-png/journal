@@ -602,5 +602,10 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 /* N° e nome più grandi; riga dei dati fisici; età calcolata accanto all'anno di nascita */
 .hk-card .hk-num{font-size:28px;line-height:1}
 .hk-card .hk-name b{font-size:38px;line-height:1.05}
-.hk-phys{display:block;text-align:left;font-family:var(--hb);font-size:17px;color:var(--ink);margin-top:-2px}
+.hk-firstcol{grid-row:1 / span var(--rows);display:flex;flex-direction:column;gap:10px;min-width:0}
+.hk-firstcol .hk-ph.first{aspect-ratio:1;width:100%;height:auto;grid-row:auto}
+.hk-phys{display:flex;flex-direction:column;gap:3px;text-align:left;font-family:var(--hb);font-size:18px;color:var(--ink);padding:2px 2px 0}
+.hk-pr{display:flex;align-items:baseline;gap:6px;min-width:0}
+.hk-pr .hk-lbl{width:54px;flex:none}
+.hk-pr b{font-weight:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hk-box b small{font-size:.75em;color:var(--ink2);font-weight:400}
