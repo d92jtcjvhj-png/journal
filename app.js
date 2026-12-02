@@ -910,8 +910,11 @@ function staminaSheet(c){
 const HK_SMALL = 4; // grande + prima della fila + 4 piccole = 6 foto
 function hoekCardHtml(c, i, total, pen){
   const n = hoekCount(c.id), pic = c.piccole||[];
-  const ph = (slot, cls, label) => `<button class="hk-ph ${cls}" data-slot="${slot}">${c[slot] ? `<img alt="" data-src="h:${c.id}:${slot}">` : `<span>${label}</span>`}</button>`;
-  const small = pic.map(id => `<button class="hk-ph sm" data-slot="${id}"><img alt="" data-src="h:${c.id}:${id}"></button>`);
+  // foto come istantanee (cornice bianca, nastro, un po' storte), senza scritta sotto
+  const inst = (key, seed) => `<span class="pol free" style="--rot:${tilt(seed)*0.6}deg"><span class="tape"></span><span class="pimg"><img alt="" data-src="${key}"></span><span class="cap"></span></span>`;
+  const seedOf = str => [...str].reduce((a,ch)=>a+ch.charCodeAt(0),0);
+  const ph = (slot, cls, label) => c[slot] ? `<button class="hk-ph ${cls} has" data-slot="${slot}">${inst(`h:${c.id}:${slot}`, seedOf(c.id+slot))}</button>` : `<button class="hk-ph ${cls}" data-slot="${slot}"><span>${label}</span></button>`;
+  const small = pic.map(id => `<button class="hk-ph sm has" data-slot="${id}">${inst(`h:${c.id}:${id}`, seedOf(id))}</button>`);
   if (pic.length < HK_SMALL && (pen || pic.length < 2)) small.push(`<button class="hk-ph sm ${pen ? 'add' : ''}" data-slot="new"><span>${pen ? '+' : 'photo'}</span></button>`);
   while (small.length < 2) small.push(`<button class="hk-ph sm" data-slot="new"><span>photo</span></button>`);
   return `<div class="hk-card" data-id="${c.id}">
@@ -940,7 +943,7 @@ function hoekCardHtml(c, i, total, pen){
           <div class="hk-star main" data-f="lookavg"><span class="hk-lbl">Look</span>${stars(lookAvg(c))}<i>${lookAvg(c) ? fmtNum(+lookAvg(c).toFixed(2)) : ''}</i></div>
           ${HK_STARS.map(([f,l]) => `<button class="hk-star" data-f="${f}"><span class="hk-lbl">${l}</span>${stars(c[f])}<i>${c[f] ? fmtNum(c[f]) : ''}</i></button>`).join('')}
         </div>
-        <div class="hk-right">
+        <div class="hk-scoreR">
           <button class="hk-rating" data-f="voto"><span class="hk-lbl">Rating</span><b class="hand">${c.voto ? fmtNum(c.voto) : '—'}</b><small>/10</small></button>
           <button class="hk-star hk-voice" data-f="voice"><span class="hk-lbl">Voice</span>${stars(c.voice)}<i>${c.voice ? fmtNum(c.voice) : ''}</i></button>
         </div>

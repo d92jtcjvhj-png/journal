@@ -574,8 +574,8 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 
 /* colonna di destra dei punteggi: RATING in alto, VOICE in basso sulla linea di ASS · TITS */
 .hk-scores{align-items:stretch}
-.hk-right{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:6px}
-.hk-voice{justify-content:flex-end}
+.hk-scoreR{display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:6px;padding-left:14px;border-left:1px solid color-mix(in srgb,var(--ink) 30%,transparent)}
+.hk-voice{justify-content:center}
 .hk-voice .hk-lbl{width:auto}
 .hk-stars{gap:4px 10px}
 .hk-star .hk-lbl{width:38px;margin-right:2px}
@@ -585,3 +585,16 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .hk-rating{padding:5px 12px}
 .hk-rating b{font-size:36px}
 .hk-voice .stars{font-size:16px;letter-spacing:0}
+
+/* STAMINA subito dopo TIMES, stessa distanza tra INSTAGRAM · TIMES · STAMINA */
+.hk-card .hk-row:has(.hk-stamina){gap:28px}
+.hk-card .hk-row .hk-ig{margin-right:0}
+.hk-card .hk-row .hk-tally{flex:none}
+.hk-card .hk-row .hk-times{margin-right:-22px}
+.hk-stamina{margin-left:0}
+/* foto dell'Hoekédex come istantanee, senza scritta */
+.hk-ph.has{border:none;background:none;overflow:visible;border-radius:0;padding:0}
+.pol.free{padding:5% 5% 0}
+.pol.free .pimg{aspect-ratio:auto;flex:1;min-height:0}
+.pol.free .cap{flex:none;height:11%;min-height:12px}
+.hk-ph.big.has .pol.free .cap{height:9%}
