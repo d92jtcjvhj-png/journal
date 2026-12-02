@@ -16,6 +16,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 | 3 | Quaderno annuale | ✅ fatta, provata su iPhone |
 | — | Ritocchi mensile: pagina 3 come l'annuale, titoli del mese, riquadri in alto in pagina 2, testi sempre interi | ✅ fatti |
 | 4 | Stile realistico | ✅ fatta: 6 stili da scegliere nel menu "🎨 Style" (in futuro: stile componibile elemento per elemento) |
+| — | Backup automatico su Google Drive (anticipato dalla fase 6) | ✅ fatto, provato su iPhone (cartella "Journal" su Drive) |
 | 5 | Scrivania e animazioni | da fare |
 | 6 | Sicurezza ed extra | da fare |
 
