@@ -172,9 +172,10 @@ async function openApp(){
   translateCats();
   applyTheme();
   const now = new Date(); S.y = now.getFullYear(); S.m = now.getMonth();
-  $('#lock').hidden = true; $('#app').hidden = false; pinBuf=''; setView('month', false);
+  $('#lock').hidden = true; $('#app').hidden = false; pinBuf=''; setView('desk', false);
   if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
   renderAll();
+  deskIntro();
 }
 
 function translateCats(){
@@ -264,13 +265,15 @@ function renderAll(){
 }
 function setView(v, render=true){
   S.view = v;
+  $('#deskScene').hidden = v!=='desk';
+  if (v==='desk'){ deskLabels(); deskFit(); return; }
   const book = v==='month' || v==='year' || v==='hoek'; // mensile, annuale e Hoekédex: quaderno aperto con lo zoom
   $('#book').hidden = !book; $('#sogni').hidden = v!=='sogni';
   $('#sp0').hidden = v!=='month' || Z.spread!==0; $('#sp1').hidden = v!=='month' || Z.spread!==1; $('#sp2').hidden = v!=='year'; $('#sp3').hidden = v!=='hoek';
   $('#tabs').hidden = v!=='month';
   $('#prevM').hidden = $('#nextM').hidden = !book;
   if (v!=='hoek') $('#prevM').disabled = $('#nextM').disabled = false;
-  $('#backBtn').hidden = v==='month';
+  $('#backBtn').hidden = false; // da ogni quaderno si torna alla scrivania
   if (render) renderAll();
   if (book){ $('#book').scrollTo(0,0); requestAnimationFrame(()=>layoutZoom(true)); }
 }
@@ -1215,6 +1218,46 @@ async function saveYearPhoto(data, y){
   year(y).fotoAnno = 'upload'; saveYear(y); renderAll(); toast('Photo saved');
 }
 
+
+// ---------- scrivania (fase 5) ----------
+// La foto (1520×2688) copre lo schermo; le zone da toccare e le etichette sono in px della foto.
+function deskFit(){ $('#dsCam').style.setProperty('--k', Math.max(innerWidth/1520, innerHeight/2688)); }
+addEventListener('resize', () => { if (S.view==='desk') deskFit(); });
+function deskLabels(){ const n = new Date(); $('#dsYear').textContent = n.getFullYear(); $('#dsMonth').textContent = MESI[n.getMonth()]; }
+// Entrata: ti siedi — la vista parte più vicina e alta e si assesta, il buio si dissolve
+function deskIntro(){
+  $('#dsWorld').animate([{transform:'translateY(-70px) scale(1.14)'},{transform:'translateY(0) scale(1)'}], {duration:2400, easing:'cubic-bezier(.16,1,.3,1)'});
+  $('#dsDark').animate([{opacity:1},{opacity:0}], {duration:1400, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards'});
+}
+// Tocchi un quaderno: la vista si avvicina a quel quaderno e si apre il quaderno vero
+let deskBusy = false;
+$('#deskScene').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b || deskBusy) return;
+  deskBusy = true;
+  const go = b.dataset.go, k = parseFloat(getComputedStyle($('#dsCam')).getPropertyValue('--k')) || 1;
+  const cx = parseFloat(b.style.left) + parseFloat(b.style.width)/2, cy = parseFloat(b.style.top) + parseFloat(b.style.height)/2;
+  const dx = 760 - cx, dy = 1344 - cy;
+  $('#dsWorld').animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*1.6}px,${dy*1.6}px) scale(1.6)`}], {duration:650, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'});
+  $('#dsDark').animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}], {duration:650, easing:'ease-in', fill:'forwards'}).onfinish = () => {
+    const n = new Date();
+    if (go==='month'){ S.y = n.getFullYear(); S.m = n.getMonth(); Z.spread = 0; showSpreadReset(); }
+    if (go==='year') S.y = n.getFullYear();
+    if (go==='hoek') S.hkSpread = 0;
+    setView(go);
+    if (go==='sogni'){ const pg = $('#sogni').firstElementChild; pg.scrollTop = 1e9; }
+    $('#app').animate([{opacity:0},{opacity:1}], {duration:350, easing:'ease-out'});
+    $('#dsWorld').getAnimations().forEach(a => a.cancel()); $('#dsDark').getAnimations().forEach(a => a.cancel());
+    deskBusy = false;
+  };
+});
+function showSpreadReset(){ $('#sp0').hidden = false; $('#sp1').hidden = true; document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on', j===0)); }
+// Indietro: dal quaderno alla scrivania (la scrivania riappare e si allontana un po')
+function deskBack(){
+  setView('desk');
+  $('#dsWorld').animate([{transform:'scale(1.08)'},{transform:'scale(1)'}], {duration:600, easing:'cubic-bezier(.2,.8,.2,1)'});
+  $('#dsDark').animate([{opacity:.7},{opacity:0}], {duration:500, easing:'ease-out', fill:'forwards'});
+}
+$('#dsMenu').onclick = () => $('#menuBtn').click();
 // ---------- mesi e pagine ----------
 $('#prevM').onclick = () => { if (S.view==='hoek') return hoekTurn(-1); if (S.view==='year') S.y--; else if (--S.m < 0){ S.m=11; S.y--; } renderAll(); };
 $('#nextM').onclick = () => { if (S.view==='hoek') return hoekTurn(1); if (S.view==='year') S.y++; else if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
@@ -1320,7 +1363,7 @@ $('#menuBtn').onclick = () => {
   $('#mOb').onclick = () => { const k = mkey(S.y,S.m); textSheet(`New objective — ${MESI[S.m]} ${S.y}`, '', v => { if (v){ month(k).obiettivi.push({t:v, done:false}); save(k); renderAll(); } }); };
   $('#mSogni').onclick = () => { closeSheet(); setView('sogni'); const b=$('#sogni'); b.firstElementChild.scrollTop = 1e9; };
 };
-$('#backBtn').onclick = () => setView('month');
+$('#backBtn').onclick = () => deskBack();
 async function doBackup(){
   const all = await kvAll();
   const data = {app:'journal', v:1, exported:Date.now(), records:all.filter(([k])=>k!=='meta'), meta:{salt:S.meta.salt, check:S.meta.check, created:S.meta.created}};

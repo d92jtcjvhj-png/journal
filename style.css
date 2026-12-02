@@ -535,3 +535,17 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 /* obiettivo non completato: ✗ rossa */
 .ob.fail .ck{color:var(--r);font-weight:700}
 .ob.fail .tx{opacity:.6}
+
+/* ---------- Fase 5: scrivania fotografica ---------- */
+.desk-scene{position:fixed;inset:0;z-index:5;background:#0d0804;overflow:hidden}
+#dsCam{position:absolute;left:50%;top:50%;width:1520px;height:2688px;transform:translate(-50%,-50%) scale(var(--k,.3));transform-origin:50% 50%}
+#dsWorld{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
+#dsPhoto{position:absolute;left:0;top:0;width:1520px;height:2688px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+/* etichette scritte a mano dal codice (cambiano da sole con mese e anno) */
+.ds-label{position:absolute;font-family:Caveat,"Bradley Hand",cursive;font-weight:700;color:#2a221b;white-space:nowrap;
+  transform:translate(-50%,-50%) rotate(var(--r));mix-blend-mode:multiply;opacity:.9;pointer-events:none}
+#dsYear{left:493px;top:1636px;font-size:122px;--r:-.4deg}
+#dsMonth{left:1177px;top:1792px;font-size:74px;--r:-.6deg}
+.ds-hot{position:absolute;background:none;border:0;border-radius:24px;padding:0}
+.ds-menu{position:absolute;right:10px;top:calc(var(--safe-t) + 6px);color:#f3dfbd;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#dsDark{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0}

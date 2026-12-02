@@ -34,8 +34,22 @@
 
 <!-- App -->
 <section id="app" class="app" hidden>
+  <!-- Scrivania (fase 5): foto della scrivania; anno e mese sulle etichette li scrive il codice -->
+  <div id="deskScene" class="desk-scene" hidden>
+    <div id="dsCam"><div id="dsWorld">
+      <img id="dsPhoto" src="assets/scene/desk.webp" alt="">
+      <div class="ds-label" id="dsYear"></div>
+      <div class="ds-label" id="dsMonth"></div>
+      <button class="ds-hot" data-go="year"  aria-label="Yearly notebook"  style="left:60px;top:1280px;width:850px;height:1120px"></button>
+      <button class="ds-hot" data-go="month" aria-label="Monthly notebook" style="left:916px;top:1550px;width:560px;height:790px"></button>
+      <button class="ds-hot" data-go="hoek"  aria-label="Hoekédex"         style="left:736px;top:180px;width:434px;height:470px"></button>
+      <button class="ds-hot" data-go="sogni" aria-label="Dreams"           style="left:1110px;top:140px;width:394px;height:460px"></button>
+    </div></div>
+    <button class="icon-btn ds-menu" id="dsMenu" aria-label="Menu">⋯</button>
+    <div id="dsDark"></div>
+  </div>
   <header class="top">
-    <button class="icon-btn" id="backBtn" aria-label="Back to the monthly notebook" hidden>‹</button>
+    <button class="icon-btn" id="backBtn" aria-label="Back to the desk" hidden>⌂</button>
     <button class="icon-btn" id="prevM" aria-label="Previous">‹</button>
     <h2 id="monthTitle" class="hand month-title"></h2>
     <button class="icon-btn" id="nextM" aria-label="Next">›</button>
