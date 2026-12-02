@@ -223,9 +223,9 @@ Niente mani nelle animazioni (scelta di Nicolò): gli oggetti si muovono da soli
      - L'altro quaderno viene spinto di lato (parte deciso, l'attrito lo rallenta, ruota un po') e resta sul tavolo.
      - Il quaderno viene davanti, la copertina (con spessore) gira sul dorso in 3D, poi si sfogliano tre fogli fino alla pagina giusta.
      - Quaderno aperto dentro la scena: carta tinta dalla luce calda della lampada (come le etichette crema della foto), ombra nella piega, bordo nero della copertina, spessore del blocco pagine.
-   - Da migliorare (Nicolò):
-     - L'elastico: ora sembra una cosa piatta che si toglie; deve sfilarsi in 3D in modo realistico (stringe il quaderno: si tira, si allarga, scivola oltre l'angolo).
-     - L'altro quaderno va spinto più lontano, così il quaderno aperto non ci finisce sopra intrecciandosi (in alternativa dovrebbe stargli sopra in 3D vero).
+   - Richieste di Nicolò sulla seconda prova, fatte nella terza (da approvare):
+     - Elastico in 3D: due metà agganciate ai bordi del quaderno; il centro si tira verso destra e l'elastico si allarga a V e si alza, poi scivola oltre l'angolo e cade sul tavolo accanto al quaderno, dove resta (è attaccato alla copertina dietro).
+     - L'altro quaderno è spinto più lontano (esce quasi tutto dallo schermo), così il quaderno aperto non ci finisce sopra.
    - Quando ingrandisci con due dita, il quaderno aperto si raddrizza piano (da lontano in prospettiva, da vicino dritto per scrivere comodo) (scelta di Nicolò).
    - Prova: il WebKit dei test qui disegna il 3D piatto (limite del computer di prova, non dell'iPhone); i video del 3D si registrano con Chromium e il controllo finale è sull'iPhone.
 2. Penna che scrive a mano ogni dato inserito.
