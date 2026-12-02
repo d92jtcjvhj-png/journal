@@ -171,7 +171,7 @@ Direzione decisa da Nicolò:
 - Riferimenti: post Instagram di bullet journal (priyanshuforreal, kuoyin_, thepageofprogress, dominic.hartt).
 - Carta a quadretti in mensile e annuale.
 - Penne: scrittura nera (nello stile 4 l'inchiostro è marrone-nero), verde = Sì, rosso = No. Caselle della griglia piene, colorate verde o rosso.
-- Hoekédex e quaderno dei sogni: stessa struttura dei quaderni (carta vera, scritto a mano); le copertine (rigide con elastico, di un altro colore, da decidere) arrivano con la scrivania (fase 5).
+- Hoekédex e quaderno dei sogni: stessa struttura dei quaderni (carta vera, scritto a mano); copertine rigide con elastico che arrivano con la scrivania (fase 5): Hoekédex rosso scuro (bordeaux), quaderno dei sogni blu notte.
 
 Decisione: niente stile unico. Restano tutti gli stili e si cambia quando si vuole dal menu ⋯ → "🎨 Style":
 - Classic: lo stile di adesso (carta crema, scrittura Caveat).
@@ -186,6 +186,9 @@ Decisione: niente stile unico. Restano tutti gli stili e si cambia quando si vuo
 In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (carta, inchiostro/scrittura, titoli, colori e forma delle caselle, riquadri, decorazioni come nastro o evidenziatore) per comporre la pagina come si vuole.
 
 ## Scrivania e animazioni (fase 5)
+
+- Si parte da scrivania + apertura del quaderno (elastico, sfoglia); le animazioni della penna dopo.
+- Aspetto della scena (illustrata / fotografica / 3D): da scegliere guardando 3 prove.
 
 - Scena in prima persona: scrivania di legno, luce calda.
 - Sul tavolo: quaderno mensile e quaderno annuale, rigidi neri con elastico, etichetta scritta a mano in copertina, dimensioni diverse (annuale più grande).
