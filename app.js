@@ -8,10 +8,12 @@ const MESI = ['January','February','March','April','May','June','July','August',
 const COLS = [
   {k:'workout', l:'Workout'}, {k:'doccia', l:'Cold shower'},
   {k:'reading', l:'Reading', sep:1}, {k:'screen3', l:'Social <1h', auto:1},
-  {k:'w420', l:'420', sep:1}, {k:'alcol', l:'Alcohol'}, {k:'procrast', l:'Procrastination'}, {k:'azzardo', l:'Gambling'},
+  {k:'w420', l:'420', sep:1}, {k:'alcol', l:'NO Alcohol'}, {k:'procrast', l:'NO Procrastination'}, {k:'azzardo', l:'NO Gambling'},
   {k:'sex', l:'Sex', sep:1}, {k:'snow', l:'Snowboard'},
   {k:'mood', l:'Mood', sep:1}
 ];
+// Dal v55 queste colonne sono "NO …": verde = non l'ho fatto. I mesi segnati prima (verde = l'ho fatto) si invertono una volta sola (mo.noV = 1).
+const NO_COLS = ['alcol','procrast','azzardo'];
 const PESO_DAYS = [1,8,15,22,29];
 const SOCIAL_MAX = 60; // minuti sui social: sotto = verde (dato salvato in dd.screen)
 const CAT_INIZIALI = ['Tobacco','Hash','Bar','Restaurant'];
@@ -82,7 +84,7 @@ async function dec(rec, key=KEY){
 const S = { months:{}, settings:{cats:[...CAT_INIZIALI]}, y:0, m:0, tool:null, meta:null, photoCache:{},
   view:'month', hoek:{cards:[]}, sogni:{items:{}}, years:{} };
 function month(k = mkey(S.y,S.m)){
-  return S.months[k] ??= {days:{}, obiettivi:[], flip:0, songMese:null, pensiero:'', fotoMese:null, photos:{}};
+  return S.months[k] ??= {days:{}, noV:1, obiettivi:[], flip:0, songMese:null, pensiero:'', fotoMese:null, photos:{}};
 }
 function day(d, k){ const mo = month(k); return mo.days[d] ??= {yn:{}}; }
 // I salvataggi partono con 250 ms di ritardo (più modifiche di fila = un salvataggio solo).
@@ -170,6 +172,7 @@ async function openApp(){
     if (k==='s') { try{ S.sogni = await dec(v); }catch{} }
   }
   translateCats();
+  flipNoCols();
   applyTheme();
   const now = new Date(); S.y = now.getFullYear(); S.m = now.getMonth();
   $('#lock').hidden = true; $('#app').hidden = false; pinBuf=''; setView('desk', false);
@@ -178,6 +181,13 @@ async function openApp(){
   deskIntro();
 }
 
+function flipNoCols(){
+  for (const [k,mo] of Object.entries(S.months)){
+    if (mo.noV) continue;
+    for (const dd of Object.values(mo.days||{})) for (const c of NO_COLS) if (dd.yn && typeof dd.yn[c]==='boolean') dd.yn[c] = !dd.yn[c];
+    mo.noV = 1; save(k);
+  }
+}
 function translateCats(){
   const tr = c => CAT_EN[c] ?? c;
   const cats = [...new Set(S.settings.cats.map(tr))];
@@ -394,7 +404,7 @@ function renderP2(){
   ];
   // stessi riquadri delle stats dell'annuale; i giorni verdi su quanti giorni ha il mese
   const N = daysIn(S.y,S.m), ds = Object.values(mo.days), pmo = S.months[mkey(pd.getFullYear(),pd.getMonth())];
-  const goodDown = {w420:true, alcol:true, procrast:true, azzardo:true};
+  const goodDown = {w420:true};
   let h = pageTitle(true) + `<h3>Stats</h3><div class="ycards">`;
   h += cards.slice(0,2).map(([l,v,d])=>`<div class="st"><span>${l}</span><b>${v}</b>${d}</div>`).join('');
   h += `<button class="st" id="flipCard"><span>Flip</span><b>${st.flip||0}</b>${delta(st.flip,pv.flip,v=>v,null)}</button>`;
@@ -493,15 +503,25 @@ function fitBoxes(){
     for (const z of [15,14,13,12,11,10,9,8]){ el.style.setProperty('--bxf', z+'px'); if (fits(el)) break; }
   }
 }
+// Hoekédex: il racconto sta sulle righe; se è lungo, righe e scrittura si rimpiccioliscono insieme finché ci sta
+function fitHk(){
+  if ($('#sp3').hidden || $('#book').hidden) return;
+  for (const box of $('#sp3').querySelectorAll('.hk-lines')){
+    const tx = box.firstElementChild; box.style.removeProperty('--lh');
+    if (!tx.textContent) continue;
+    const fits = () => { const z = zoomOf(box); return tx.getBoundingClientRect().bottom <= box.getBoundingClientRect().bottom - 2 * z + 0.5; };
+    for (const l of [30,28,26,24,22,21,20,19,18,17,16,15,14]){ box.style.setProperty('--lh', l+'px'); if (fits()) break; }
+  }
+}
 // Le misure cambiano quando arriva il font vero: rifai quando i font sono pronti e, per sicurezza
 // (Safari non sempre avvisa), anche dopo un attimo da ogni aggiornamento della pagina.
-document.fonts?.addEventListener?.('loadingdone', () => fitP1());
-document.fonts?.ready.then(() => fitP1());
+document.fonts?.addEventListener?.('loadingdone', () => { fitP1(); fitHk(); });
+document.fonts?.ready.then(() => { fitP1(); fitHk(); });
 let refitT = [];
 function refitSoon(){
   refitT.forEach(clearTimeout);
-  refitT = [400, 1500, 3500].map(ms => setTimeout(fitP1, ms));
-  if (document.fonts?.status === 'loading') document.fonts.ready.then(() => fitP1());
+  refitT = [400, 1500, 3500].map(ms => setTimeout(() => { fitP1(); fitHk(); }, ms));
+  if (document.fonts?.status === 'loading') document.fonts.ready.then(() => { fitP1(); fitHk(); });
 }
 
 // ---------- interazioni pagina 1 (griglia) ----------
@@ -866,6 +886,26 @@ function physHtml(c, pen){
   if (!rows.some(r => r[1])) return pen ? '<button class="hk-phys" data-f="phys"><span class="dim">+ height · hair · eyes</span></button>' : '';
   return `<button class="hk-phys" data-f="phys">${rows.map(([l,v]) => `<span class="hk-pr"><span class="hk-lbl">${l}</span><b>${v || '—'}</b></span>`).join('')}</button>`;
 }
+// BASED IN: dove vive (paese con bandierina + città facoltativa), piccolo sotto la nazionalità
+function baseHtml(c, pen){
+  if (!c.liv && !c.city) return pen ? '<button class="hk-base" data-f="base"><span class="dim">+ based in</span></button>' : '';
+  return `<button class="hk-base" data-f="base"><span class="hk-lbl">Based in</span>${flagImg(c.liv,'flagmini')}<b>${esc(c.city || (c.liv ? natName(c.liv) : ''))}</b></button>`;
+}
+function baseSheet(c, upd){
+  if (S.tool==='eraser'){ const undo = hoekSnapshot(); delete c.liv; delete c.city; upd(); return toast('Erased', undo); }
+  if (S.tool!=='black') return needTool('Take the black pen to write');
+  const list = NAZ.map(k => [k, natName(k)]).sort((a,b) => a[1].localeCompare(b[1],'en'));
+  openSheet(`<h3>${esc(c.name)} · based in</h3>
+    <div class="row"><select id="bsC" aria-label="Country">${opts([['','Country —'], ...list.map(([k,l]) => [k, flag(k)+' '+l])], c.liv || '')}</select></div>
+    <div class="row"><input id="bsCity" placeholder="City (e.g. Barcelona)" value="${esc(c.city||'')}" autocomplete="off"></div>
+    <div class="btns"><button id="cx">Cancel</button><button class="ok" id="okBs">Confirm</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#okBs').onclick = () => {
+    const k = $('#bsC').value, city = $('#bsCity').value.trim();
+    if (k) c.liv = k; else delete c.liv; if (city) c.city = city; else delete c.city;
+    closeSheet(); upd();
+  };
+}
 function physSheet(c, upd){
   if (S.tool==='eraser'){ const undo = hoekSnapshot(); delete c.height; delete c.hair; delete c.eyes; upd(); return toast('Erased', undo); }
   if (S.tool!=='black') return needTool('Take the black pen to write');
@@ -946,6 +986,7 @@ function hoekCardHtml(c, i, total, pen){
           <button class="hk-name" data-f="name"><span class="hk-num">N° ${pad(i+1).padStart(3,'0')}</span><b>${esc(c.name)}</b></button>
           <div class="hk-date">since ${entryText(c)}</div>
           <button class="hk-flagbig" data-f="nat">${c.nat ? `${flagImg(c.nat)}<span class="cn">${esc(natName(c.nat))}</span>` : '<span class="flagempty">flag</span><span class="cn">&nbsp;</span>'}</button>
+          ${baseHtml(c, pen)}
         </div>
         <div class="hk-right">${ph('grande','big','big photo')}</div>
       </div>
@@ -971,7 +1012,7 @@ function hoekCardHtml(c, i, total, pen){
           <button class="hk-star hk-voice" data-f="voice"><span class="hk-lbl">Voice</span>${stars(c.voice)}<i>${c.voice ? fmtNum(c.voice) : ''}</i></button>
         </div>
       </div>
-      <button class="hk-lines" data-f="pensiero">${esc(c.pensiero||'')}</button>
+      <div class="hk-lines" role="button" data-f="pensiero"><span class="hk-tx">${esc(c.pensiero||'')}</span></div>
       <p class="hk-pg">${i+1}</p>
     </div>`;
 }
@@ -1004,6 +1045,7 @@ function renderHoek(){
     : `<h3>Hoekédex</h3><p class="hand hk-empty">No cards yet.<br>A card is created when you mark Sex = Yes with the green pen in the monthly notebook.</p>`;
   $('#hk1').innerHTML = cards[a+1] ? hoekCardHtml(cards[a+1], a+1, cards.length, pen) : '';
   $('#prevM').disabled = S.hkSpread===0; $('#nextM').disabled = S.hkSpread>=hoekSpreads()-1;
+  fitHk(); refitSoon();
   (async () => { for (const img of $('#sp3').querySelectorAll('img[data-src]')){ const s = await photo(img.dataset.src); if (s) img.src = s; } })();
 }
 // sfogliare l'Hoekédex: colpo di dito di lato o frecce in alto
@@ -1023,6 +1065,7 @@ $('#sp3').addEventListener('click', async e => {
   const upd = () => { saveHoek(); renderHoek(); };
   if (f==='stamina') return staminaSheet(c);
   if (f==='phys') return physSheet(c, upd);
+  if (f==='base') return baseSheet(c, upd);
   if (f==='lookavg') return toast('Look is the average of Face, Body, Ass and Tits (Voice is separate)');
   if (f==='times'){
     if (c.pastTimes==null && !c.past) c.pastTimes = 0;
@@ -1213,7 +1256,7 @@ function renderYear(){
     ['Weight, start of year', st.pesoIn!=null?f1(st.pesoIn)+' kg':'—', ''],
     ['Weight, end of year', st.pesoFin!=null?f1(st.pesoFin)+' kg':'—', dY(st.pesoFin,pv.pesoFin,v=>f1(v)+' kg',null)],
   ];
-  const goodDown = {w420:true, alcol:true, procrast:true, azzardo:true};
+  const goodDown = {w420:true};
   const green = YN_COLS.map(c => [esc(c.l), st.green ? st.green[c.k] : 0, dY(st.green?.[c.k], pv.green?.[c.k], v=>v+' days', goodDown[c.k] ?? false)]);
   const top = wrapped(y);
   const wrapList = top.length ? `<ol class="wrap">${top.map(s => `<li><span>${esc(s.t)}${s.a ? `<em>${esc(s.a)}</em>` : ''}</span><b>×${s.n}</b></li>`).join('')}</ol>` : `<p class="dim">No songs yet</p>`;

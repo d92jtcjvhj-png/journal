@@ -609,3 +609,29 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .hk-pr .hk-lbl{width:54px;flex:none}
 .hk-pr b{font-weight:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .hk-box b small{font-size:.75em;color:var(--ink2);font-weight:400}
+
+/* Hoekédex: tutte le foto sono quadrate (1:1) dentro la cornice dell'istantanea; i riquadri vuoti hanno la stessa forma */
+.hk-card .hk-ph{aspect-ratio:1/1.06}
+.hk-card .hk-ph.has{aspect-ratio:auto;height:auto;align-self:start}
+.hk-card .hk-ph.has .pol.free{width:100%;height:auto;aspect-ratio:auto}
+.hk-card .pol.free .pimg{aspect-ratio:1;flex:none}
+.hk-card .pol.free .cap{height:0;min-height:0;padding:0 0 11%}
+.hk-card .hk-right{align-items:flex-start}
+.hk-card .hk-right .hk-ph.big{flex:none;width:100%;aspect-ratio:1/1.06}
+.hk-card .hk-right .hk-ph.big.has{aspect-ratio:auto}
+.hk-photos .first,.hk-firstcol .hk-ph.first{aspect-ratio:1/1.06}
+.hk-photos .sm{aspect-ratio:1/1.06}
+.hk-firstcol .hk-ph.first.has,.hk-photos .sm.has{aspect-ratio:auto}
+
+/* Hoekédex: il racconto scritto sulle righe; --lh = distanza tra le righe, la scrittura la segue */
+.hk-card .hk-lines{--lh:30px;display:block;overflow:hidden;cursor:pointer;font-size:calc(var(--lh) * .72);line-height:var(--lh);
+  padding:calc(var(--lh) * .14) 2px 0;
+  background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),color-mix(in srgb,var(--ink) 45%,transparent) calc(var(--lh) - 1px) var(--lh));
+  background-position:0 0}
+.hk-tx{display:block;white-space:pre-wrap;word-break:break-word}
+
+/* BASED IN: riga piccola sotto la nazionalità */
+.hk-base{display:flex;align-items:baseline;gap:4px;text-align:left;font-family:var(--hb);font-size:17px;color:var(--ink);margin-top:-6px;min-width:0}
+.hk-base .hk-lbl{margin-right:2px}
+.hk-base .flagmini{margin:0 2px 0 0;align-self:center}
+.hk-base b{font-weight:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
