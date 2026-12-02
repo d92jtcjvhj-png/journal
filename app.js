@@ -1351,7 +1351,7 @@ async function restoreData(data){
 // Ogni backup (automatico o manuale) carica il file nuovo e poi cancella i vecchi: su Drive resta solo il più recente.
 // Automatico: alla prima apertura dopo domenica alle 22:00 (iOS non lascia svegliare un'app web chiusa);
 // se l'app è aperta in quel momento, parte alle 22:00.
-const GOOGLE_CLIENT_ID = ''; // ID client OAuth (Google Cloud → Credenziali → "Applicazione web"). Non è un segreto.
+const GOOGLE_CLIENT_ID = '555083477313-0sdehohte96eh4nlc6239v6q9i4rsqj9.apps.googleusercontent.com'; // ID client OAuth (Google Cloud → Credenziali → "Applicazione web"). Non è un segreto.
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const DRIVE_NAME = 'Journal backup.json';
 const LS = { get(k){ try{ return JSON.parse(localStorage.getItem('jr.'+k)); }catch{ return null; } }, set(k,v){ try{ localStorage.setItem('jr.'+k, JSON.stringify(v)); }catch{} } };
