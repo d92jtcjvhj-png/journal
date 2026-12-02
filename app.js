@@ -858,6 +858,29 @@ const stars = v => `<span class="stars"><span>★★★★★</span><span class=
 // stelle (5, a quarti): FACE, BODY, ASS, TITS; LOOK = media di quelle segnate (automatico)
 const HK_STARS = [['face','Face'],['body','Body'],['ass','Ass'],['tits','Tits']];
 const lookAvg = c => { const v = HK_STARS.map(([f]) => c[f]).filter(Boolean); return v.length ? v.reduce((a,b)=>a+b,0)/v.length : 0; };
+// BORN: anno di nascita; accanto l'età di oggi calcolata da sola (se è scritto un anno)
+const bornText = v => { const t = esc(v||''); const y = /^\s*(19|20)\d\d\s*$/.test(v||'') ? +v : null; return y ? `${y} <small>· ${new Date().getFullYear() - y}</small>` : t; };
+// dati fisici: altezza (cm), capelli, occhi — una riga piccola sotto nome e "since"
+function physHtml(c, pen){
+  const parts = [c.height ? (c.height/100).toFixed(2).replace('.',',')+' m' : '', c.hair ? esc(c.hair)+' hair' : '', c.eyes ? esc(c.eyes)+' eyes' : ''].filter(Boolean);
+  if (!parts.length && !pen) return '';
+  return `<button class="hk-phys" data-f="phys">${parts.length ? parts.join(' · ') : '<span class="dim">+ height · hair · eyes</span>'}</button>`;
+}
+function physSheet(c, upd){
+  if (S.tool==='eraser'){ const undo = hoekSnapshot(); delete c.height; delete c.hair; delete c.eyes; upd(); return toast('Erased', undo); }
+  if (S.tool!=='black') return needTool('Take the black pen to write');
+  openSheet(`<h3>${esc(c.name)}</h3>
+    <div class="row"><select id="phH" aria-label="Height">${opts([['','Height —'], ...range(140,200).map(v=>[v,(v/100).toFixed(2).replace('.',',')+' m'])], c.height||'')}</select></div>
+    <div class="row"><input id="phHair" placeholder="Hair (e.g. blonde, long)" value="${esc(c.hair||'')}" autocomplete="off"></div>
+    <div class="row"><input id="phEyes" placeholder="Eyes (e.g. green)" value="${esc(c.eyes||'')}" autocomplete="off"></div>
+    <div class="btns"><button id="cx">Cancel</button><button class="ok" id="okPh">Confirm</button></div>`);
+  $('#cx').onclick = closeSheet;
+  $('#okPh').onclick = () => {
+    const h = +$('#phH').value, hair = $('#phHair').value.trim(), eyes = $('#phEyes').value.trim();
+    if (h) c.height = h; else delete c.height; if (hair) c.hair = hair; else delete c.hair; if (eyes) c.eyes = eyes; else delete c.eyes;
+    closeSheet(); upd();
+  };
+}
 const fmtNum = v => String(+(+v).toFixed(2)).replace('.',',');
 // LOOKS (viso) e BODY (corpo): stelle da 0,25 a 5 a quarti; RATING (la scopata): da 1 a 10 a quarti
 const quarterStars = v => '★'.repeat(Math.floor(v)) + ({0.25:'¼',0.5:'½',0.75:'¾'}[+(v%1).toFixed(2)] || '');
@@ -922,6 +945,7 @@ function hoekCardHtml(c, i, total, pen){
         <div class="hk-left">
           <button class="hk-name" data-f="name"><span class="hk-num">N° ${pad(i+1).padStart(3,'0')}</span><b>${esc(c.name)}</b></button>
           <div class="hk-date">since ${entryText(c)}</div>
+          ${physHtml(c, pen)}
           <button class="hk-flagbig" data-f="nat">${c.nat ? `${flagImg(c.nat)}<span class="cn">${esc(natName(c.nat))}</span>` : '<span class="flagempty">flag</span><span class="cn">&nbsp;</span>'}</button>
         </div>
         <div class="hk-right">${ph('grande','big','big photo')}</div>
@@ -931,7 +955,7 @@ function hoekCardHtml(c, i, total, pen){
         ${small.join('')}
       </div>
       <div class="hk-boxes">
-        ${[['eta','Age'],['avv','Spotted at'],['catt','Caught at']].map(([f,l]) => `<button class="hk-box" data-f="${f}"><span>${l}</span><b>${esc(c[f]||'')}</b></button>`).join('')}
+        ${[['eta','Born'],['avv','Spotted at'],['catt','Caught at']].map(([f,l]) => `<button class="hk-box" data-f="${f}"><span>${l}</span><b>${f==='eta' ? bornText(c.eta) : esc(c[f]||'')}</b></button>`).join('')}
       </div>
       <div class="hk-row">
         <button class="hk-ig" data-f="ig"><span class="hk-lbl">Instagram</span><b>${c.ig ? esc(c.ig.startsWith('@') ? c.ig : '@'+c.ig) : '—'}</b></button>
@@ -999,6 +1023,7 @@ $('#sp3').addEventListener('click', async e => {
   const f = e.target.closest('[data-f]')?.dataset.f; if (!f) return;
   const upd = () => { saveHoek(); renderHoek(); };
   if (f==='stamina') return staminaSheet(c);
+  if (f==='phys') return physSheet(c, upd);
   if (f==='lookavg') return toast('Look is the average of Face, Body, Ass and Tits (Voice is separate)');
   if (f==='times'){
     if (c.pastTimes==null && !c.past) c.pastTimes = 0;
@@ -1025,7 +1050,7 @@ $('#sp3').addEventListener('click', async e => {
   if (f==='voice' || HK_STARS.some(([k]) => k===f)) return wheelSheet(f==='voice' ? 'Voice' : HK_STARS.find(([k]) => k===f)[1], [{label:'Stars', values:range(0.25,5,0.25).map(v => [v, quarterStars(v) + ' ' + fmtNum(v)]), sel:c[f]||3}], ([v]) => { c[f] = +v; upd(); });
   if (f==='voto') return wheelSheet('Rating', [{label:'Rating', values:range(1,10,0.25).map(v => [v, fmtNum(v)+'/10']), sel:c.voto||6}], ([v]) => { c.voto = +v; upd(); });
   if (f==='pensiero') return textSheet(`Thoughts on ${c.name}`, c.pensiero, v => { if (v) c.pensiero = v; else delete c.pensiero; upd(); });
-  const label = {eta:'Age', avv:'Spotted at', catt:'Caught at', ig:'Instagram'}[f];
+  const label = {eta:'Born (year)', avv:'Spotted at', catt:'Caught at', ig:'Instagram'}[f];
   return inputSheet(label, c[f], label, v => { if (v) c[f] = v; else delete c[f]; upd(); });
 });
 
