@@ -37,7 +37,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Salvataggio: dati solo sul telefono (cifrati). Backup su Google Drive:
   - Automatico ogni domenica alle 22:00. iOS non lascia svegliare un'app web chiusa, quindi parte alla prima apertura dopo domenica 22:00 (anche prima di mettere il PIN: il file è già cifrato); se l'app è aperta in quel momento, parte alle 22:00.
   - Manuale: menu ⋯ "💾 Back up to Google Drive" (o dalla schermata del PIN).
-  - Ogni backup carica il file nuovo e cancella il precedente: su Drive resta sempre un solo file, il più recente ("Journal backup.json"). Contiene tutto: tutti i quaderni, foto, impostazioni. Si apre solo con il PIN.
+  - Ogni backup carica il file nuovo e cancella il precedente: su Drive resta sempre un solo file, il più recente ("Journal backup.json"), dentro la cartella "Journal" (creata dall'app; si può rinominare o spostare, l'app la ritrova). Contiene tutto: tutti i quaderni, foto, impostazioni. Si apre solo con il PIN.
   - Ripristino: menu ⋯ "☁️ Google Drive backup…" → "Restore from Drive"; su un telefono nuovo dalla schermata del PIN. Resta anche il backup/ripristino da file (menu Condividi).
   - Perché non a orario preciso col telefono spento: i dati esistono solo sull'iPhone (a differenza di un artifact di Claude, che tiene i dati sui server di Claude). Il Drive collegato a Claude non vede i dati del journal.
 - Notifiche: nessuna.

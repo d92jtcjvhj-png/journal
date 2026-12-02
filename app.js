@@ -1386,12 +1386,23 @@ async function gapi(url, opts={}){
   if (!r.ok) throw new Error('Drive ' + r.status);
   return r;
 }
+// cartella "Journal" su Drive (creata dall'app; la ritrova anche se la rinomini o la sposti)
+const DRIVE_FOLDER = 'Journal';
+async function driveFolder(){
+  const q = "appProperties has { key='journal' and value='folder' } and mimeType='application/vnd.google-apps.folder' and trashed=false";
+  const found = await (await gapi('https://www.googleapis.com/drive/v3/files?q=' + encodeURIComponent(q) + '&fields=files(id)')).json();
+  if (found.files?.[0]) return found.files[0].id;
+  const r = await gapi('https://www.googleapis.com/drive/v3/files?fields=id', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name:DRIVE_FOLDER, mimeType:'application/vnd.google-apps.folder', appProperties:{journal:'folder'}})});
+  return (await r.json()).id;
+}
 async function driveUpload(){
   const body = JSON.stringify(await buildBackup());
+  const folder = await driveFolder();
   // caricamento "resumable": funziona anche con tante foto (file grandi)
   const start = await gapi('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {method:'POST',
     headers:{'Content-Type':'application/json; charset=UTF-8', 'X-Upload-Content-Type':'application/json'},
-    body:JSON.stringify({name:DRIVE_NAME, mimeType:'application/json', appProperties:{journal:'backup'}})});
+    body:JSON.stringify({name:DRIVE_NAME, mimeType:'application/json', parents:[folder], appProperties:{journal:'backup'}})});
   const put = await gapi(start.headers.get('Location'), {method:'PUT', headers:{'Content-Type':'application/json'}, body});
   const {id} = await put.json();
   // cancella i backup precedenti (solo quelli creati dall'app)
