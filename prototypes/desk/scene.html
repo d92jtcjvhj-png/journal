@@ -12,16 +12,20 @@ html,body{margin:0;height:100%;background:#0d0804;overflow:hidden;touch-action:m
 #scene img{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
 #desk{left:0;top:0;width:1520px;height:2688px}
 
-/* Cassetto: un unico pezzo (interno + frontale) che scorre verso di te da sotto il bordo della scrivania (y 1888) */
+/* Mobile sotto la scrivania: due cassetti. Quello in alto si apre; quello in basso resta fermo.
+   Il cassetto aperto scorre verso di te (giù) con un filo di prospettiva: il frontale si avvicina e si ingrandisce appena. */
 #drawerWin{position:absolute;left:0;top:1888px;width:1520px;height:800px;overflow:hidden;
-  background:linear-gradient(#120a05,#070403)}  /* lo spazio scuro sotto la scrivania */
-#drawer{position:absolute;left:0;top:0;width:1520px;height:1156px;transform:translateY(-664px);will-change:transform}
-#drawer .box{left:0;top:0;width:1520px;height:664px}
-#drawer .front{left:0;top:664px;width:1520px;height:492px}
-/* ombra del piano della scrivania sul cassetto (sempre in alto) */
-#caseOver{left:0;top:1850px;width:470px;height:180px;filter:drop-shadow(0 14px 14px rgba(0,0,0,.55))}
+  background:linear-gradient(90deg,#1a0d06,#2b170b 4%,#1e1007 50%,#2b170b 96%,#1a0d06)}
+#lower{position:absolute;left:50px;top:510px;width:1420px;height:492px;filter:brightness(.62) saturate(.9)}
+#rail{position:absolute;left:0;right:0;top:492px;height:18px;background:linear-gradient(#0a0503,#3a2010 60%,#1a0c05)}
+#persp{position:absolute;left:50px;top:0;width:1420px;height:1156px;perspective:2600px;perspective-origin:50% -60%}
+#drawer{position:absolute;left:0;top:0;width:1420px;height:1156px;transform:translate3d(0,-664px,0);will-change:transform}
+#drawer .box{left:0;top:0;width:1420px;height:664px}
+#drawer .front{left:0;top:664px;width:1420px;height:492px}
+#boxDark{position:absolute;left:0;top:0;width:1420px;height:664px;background:linear-gradient(rgba(0,0,0,.85),rgba(0,0,0,.45));pointer-events:none}
+#frontShadow{position:absolute;left:0;top:1150px;width:1420px;height:70px;background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,0));pointer-events:none}
 #edgeShade{position:absolute;left:0;top:0;width:100%;height:90px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,0));pointer-events:none}
-#underShade{position:absolute;left:0;right:0;bottom:0;height:320px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none}
+#underShade{display:none}
 
 /* Etichette scritte dal codice: cambiano da sole con il mese e l'anno */
 .label{position:absolute;font-family:Caveat,"Bradley Hand",cursive;font-weight:600;color:#2a221b;white-space:nowrap;
@@ -41,10 +45,14 @@ html,body{margin:0;height:100%;background:#0d0804;overflow:hidden;touch-action:m
   <div class="label" id="lYear"></div>
   <div class="label" id="lMonth"></div>
   <div id="drawerWin">
-    <div id="drawer">
+    <img id="lower" src="img/drawer-front.webp" alt="">
+    <div id="rail"></div>
+    <div id="persp"><div id="drawer">
       <img class="box" src="img/drawer-box.webp" alt="">
+      <div id="boxDark"></div>
       <img class="front" src="img/drawer-front.webp" alt="">
-    </div>
+      <div id="frontShadow"></div>
+    </div></div>
     <div id="underShade"></div>
     <div id="edgeShade"></div>
   </div>
@@ -85,10 +93,12 @@ function intro(){
 let open = false, busy = false;
 function setDrawer(o){
   if (busy || o === open) return; busy = true; open = o;
-  const a = $('#drawer').animate(o
-      ? [{transform:'translateY(-664px)'},{transform:'translateY(14px)',offset:.78},{transform:'translateY(0)'}]
-      : [{transform:'translateY(0)'},{transform:'translateY(-674px)',offset:.82},{transform:'translateY(-664px)'}],
-    {duration: o ? 1150 : 950, easing: o ? 'cubic-bezier(.25,.8,.3,1)' : 'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
+  const d = o ? 1250 : 1000, ease = o ? 'cubic-bezier(.22,.9,.28,1)' : 'cubic-bezier(.55,0,.3,1)';
+  const kf = o
+    ? [{transform:'translate3d(0,-664px,0)'},{transform:'translate3d(0,10px,46px)',offset:.82},{transform:'translate3d(0,0,40px)'}]
+    : [{transform:'translate3d(0,0,40px)'},{transform:'translate3d(0,-672px,0)',offset:.85},{transform:'translate3d(0,-664px,0)'}];
+  const a = $('#drawer').animate(kf, {duration:d, easing:ease, fill:'forwards'});
+  $('#boxDark').animate(o ? [{opacity:1},{opacity:0}] : [{opacity:0},{opacity:1}], {duration:d, easing:'ease-out', fill:'forwards'});
   a.onfinish = () => { busy = false; $('#hHoek').style.display = $('#hDream').style.display = o ? '' : 'none'; };
 }
 function say(t){ const l = $('#log'); l.textContent = t; l.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(()=>l.style.opacity = 0, 1400); }
