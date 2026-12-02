@@ -428,7 +428,7 @@ function polaroid(src, caption, seed){
 async function renderP3(){
   const N = daysIn(S.y,S.m), k = mkey(S.y,S.m), mo = month();
   let h = pageTitle(false) + `<h3>Pics of the month</h3><div class="photos">`;
-  for (let d=1; d<=N; d++) h += mo.photos[d] ? `<button class="ph has" data-ph="${d}">${polaroid(`${k}-${pad(d)}`, d, d)}</button>` : `<button class="ph" data-ph="${d}"><em>${d}</em></button>`;
+  for (let d=1; d<=N; d++) h += mo.photos[d] ? `<button class="ph has" data-ph="${d}">${polaroid(`${k}-${pad(d)}`, `${d} ${MESI3[S.m]}`, d)}</button>` : `<button class="ph" data-ph="${d}"><em>${d}</em></button>`;
   h += `<button class="big ${mo.fotoMese ? 'has' : ''}" id="bigPh">${mo.fotoMese ? polaroid(`${k}-mese`, MESI[S.m], S.m+40) : '<span>pic of the month</span>'}</button></div>`;
   $('#p3').innerHTML = h;
   for (const img of $('#p3').querySelectorAll('img[data-src]')){ const src = await photo(img.dataset.src); if (src) img.src = src; }

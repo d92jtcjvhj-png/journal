@@ -111,7 +111,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ### Doppia pagina 2 — destra: Pics of the month
 - Una foto per giorno (massimo 1). Solo foto, niente video.
-- Le foto sono istantanee stampate: quadrate, cornice bianca più spessa sotto, colori vintage caldi, attaccate all'album con un pezzo di nastro adesivo, un po' storte. Sul bordo bianco sotto è scritto a pennarello il numero del giorno (sulla Pic of the month il mese, sulla Pic of the year l'anno). Vale per foto dei giorni, Pic of the month (anche nell'annuale) e Pic of the year; non per l'Hoekédex.
+- Le foto sono istantanee stampate: quadrate, cornice bianca più spessa sotto, colori vintage caldi, attaccate all'album con un pezzo di nastro adesivo, un po' storte. Sul bordo bianco sotto è scritto a pennarello giorno + mese abbreviato, es. "1 Dec" (sulla Pic of the month il mese, sulla Pic of the year l'anno). Vale per foto dei giorni, Pic of the month (anche nell'annuale) e Pic of the year; non per l'Hoekédex.
 - I giorni senza foto restano un riquadro vuoto con il numero.
 - Pic of the month in grande in basso a destra: scelta tra quelle dei giorni oppure caricata nuova.
 
@@ -168,7 +168,7 @@ Decisione: niente stile unico. Restano tutti gli stili e si cambia quando si vuo
 - 3 · Pastel: carta bianca morbida, colori tenui, caselle arrotondate, nastro adesivo a righe pastello sui titoli, riquadri con angoli tondi.
 - 4 · Vintage fountain pen: carta crema invecchiata con bordi scuri, inchiostro marrone-nero, caselle ad acquerello, riquadri storti fatti a mano, titoli sottolineati a onda.
 - 5 · Marker pop: carta bianca con quadretti azzurri, titoli a pennarello grosso con evidenziatore, caselle a tratteggio, nastro adesivo azzurro sui titoli.
-- Lo stile scelto vale sempre per tutti i quaderni (mensile, annuale, Hoekédex, sogni): carta, quadretti, inchiostro, scrittura, titoli, colori delle caselle, righe e bordi, grafici, stelle e riquadri delle foto. Nel codice nessun colore fisso dentro i quaderni: si usano le variabili dello stile (`--ink`, `--r`, `--g`, `--paper`, `--star`…). Menu, finestre e penne non cambiano: cambieranno con la scrivania (fase 5).
+- Lo stile scelto vale sempre per tutti i quaderni (mensile, annuale, Hoekédex, sogni): carta, quadretti, inchiostro, scrittura, titoli, colori delle caselle, righe e bordi, grafici, stelle, riquadri delle foto e bandiere dell'Hoekédex (colori e bordo adattati allo stile, restano riconoscibili). Nel codice nessun colore fisso dentro i quaderni: si usano le variabili dello stile (`--ink`, `--r`, `--g`, `--paper`, `--star`…). Menu, finestre e penne non cambiano: cambieranno con la scrivania (fase 5).
 - Evidenziatore e nastro adesivo negli stili sono solo decorazione della pagina, non strumenti per scrivere.
 
 In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (carta, inchiostro/scrittura, titoli, colori e forma delle caselle, riquadri, decorazioni come nastro o evidenziatore) per comporre la pagina come si vuole.
