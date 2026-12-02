@@ -17,7 +17,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 | — | Ritocchi mensile: pagina 3 come l'annuale, titoli del mese, riquadri in alto in pagina 2, testi sempre interi | ✅ fatti |
 | 4 | Stile realistico | ✅ fatta: 6 stili da scegliere nel menu "🎨 Style" (in futuro: stile componibile elemento per elemento) |
 | — | Backup automatico su Google Drive (anticipato dalla fase 6) | ✅ fatto, provato su iPhone (cartella "Journal" su Drive) |
-| 5 | Scrivania e animazioni | da fare |
+| 5 | Scrivania e animazioni | 🟡 in corso: scrivania fotografica nell'app (dopo il PIN), tocco sui quaderni per aprirli |
 | 6 | Sicurezza ed extra | da fare |
 
 ## Regole di lavoro con Nicolò
@@ -51,7 +51,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 
 ## Menu ⋯
 
-Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni e quaderno annuale si aprono da qui.
+Hoekédex, quaderno dei sogni e quaderno annuale si aprono anche da qui (oltre che dalla scrivania).
 
 - 💾 Back up to Google Drive · ↩︎ Restore from a backup file · ☁️ Google Drive backup… (stato, backup ora, ripristino da Drive, copia come file) · 🔒 Lock now
 - 📕 Hoekédex · 🌙 Dream journal · 📘 Yearly notebook
@@ -80,7 +80,7 @@ Fino alla fase 5 (scrivania) Hoekédex, quaderno dei sogni e quaderno annuale si
 - Si può girare l'iPhone in orizzontale per vederla più grande (le penne vanno in colonna a destra).
 - Larghezza dei fogli: mensile 600 per foglio (doppia pagina 1200), annuale 700 per foglio (doppia pagina 1400).
 - Il mensile ha sempre la stessa dimensione, alto come un mese da 31 giorni (1062 px): nei mesi più corti resta vuoto sotto. Tutte e due le doppie pagine del mensile hanno la stessa altezza.
-- Mensile: si apre sulla doppia pagina 1; colpo di dito di lato (o i pulsanti in alto "Grid · Moments" / "Stats · Pics") per la doppia pagina 2.
+- Dalla scrivania si apre sempre sul mese/anno corrente. Mensile: si apre sulla doppia pagina 1; colpo di dito di lato (o i pulsanti in alto "Grid · Moments" / "Stats · Pics") per la doppia pagina 2.
 
 ## Quaderno mensile
 
@@ -187,6 +187,9 @@ Decisione: niente stile unico. Restano tutti gli stili e si cambia quando si vuo
 In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (carta, inchiostro/scrittura, titoli, colori e forma delle caselle, riquadri, decorazioni come nastro o evidenziatore) per comporre la pagina come si vuole.
 
 ## Scrivania e animazioni (fase 5)
+
+- Nell'app (fatto): dopo il PIN si apre la scrivania fotografica con l'entrata "ti siedi" (la vista scende e si assesta, il buio si dissolve). Tocchi un quaderno → la vista si avvicina a quel quaderno e si apre: annuale (anno corrente), mensile (mese corrente), Hoekédex, Dreams. Da ogni quaderno il pulsante ⌂ in alto a sinistra torna alla scrivania. Il menu ⋯ c'è anche sulla scrivania. Le etichette dei quaderni (anno e mese) le scrive il codice.
+- Prossimi passi: animazione di apertura del quaderno (elastico, copertina, sfoglia), penna che scrive, astuccio che si apre per i colori, foto istantanea che si sviluppa.
 
 - Si parte da scrivania + apertura del quaderno (elastico, sfoglia); le animazioni della penna dopo.
 - Aspetto della scena: FOTOGRAFICO (scelto da Nicolò dopo 3 prove: illustrata, fotografica, 3D). Metodo (dalla ricerca "Scrivania fotorealistica animata"): foto AI master + poche varianti con la stessa inquadratura (edit), oggetti ritagliati in livelli separati animati con GSAP/CSS 3D; ritagli, scrivania vuota e profondità fatti in locale gratis; tutto ciò che cambia (etichette, scrittura dei dati, colore pennarello, foto che si sviluppa) disegnato dal codice. Costo stimato 8–18 crediti Higgsfield; prima di ogni generazione si dice il costo a Nicolò.
