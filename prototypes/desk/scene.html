@@ -2,84 +2,100 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#0d0804;overflow:hidden;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-/* la scena è la foto 1520x2688 scalata per coprire lo schermo; tutte le posizioni sono in px della foto (variabile --k = scala) */
-#scene{position:absolute;left:50%;top:50%;width:1520px;height:2688px;transform-origin:50% 50%;transform:translate(-50%,-50%) scale(var(--k));}
-#scene img{position:absolute;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
-#base{left:0;top:0;width:1520px;height:2688px}
-/* zona del cassetto: sotto il bordo della scrivania (y 1888) */
-#drawer{position:absolute;left:0;top:1888px;width:1520px;height:800px;overflow:hidden}
-#dOpen{left:0;top:0;width:1520px;height:800px;transform:translateY(-660px)}
-#dClosed{left:0;top:0;width:1520px;height:800px}
-/* ombra che il bordo della scrivania proietta sul contenuto del cassetto */
-#dShade{position:absolute;left:0;top:0;width:100%;height:140px;background:linear-gradient(rgba(0,0,0,.65),transparent);pointer-events:none;opacity:0}
-/* entrata: ti siedi (la vista scende e si assesta), la lampada si accende */
-#light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 18% 8%,rgba(255,190,110,.0),rgba(0,0,0,.0) 60%);mix-blend-mode:soft-light}
+/* La scena è la foto (1520×2688) scalata per coprire lo schermo. Le posizioni sono in px della foto. */
+#cam{position:absolute;left:50%;top:50%;width:1520px;height:2688px;transform:translate(-50%,-50%) scale(var(--k));transform-origin:50% 50%}
+#scene{position:absolute;inset:0;transform-origin:50% 40%;will-change:transform}
+#scene img{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+#desk{left:0;top:0;width:1520px;height:2688px}
+
+/* Cassetto: un unico pezzo (interno + frontale) che scorre verso di te da sotto il bordo della scrivania (y 1888) */
+#drawerWin{position:absolute;left:0;top:1888px;width:1520px;height:800px;overflow:hidden;
+  background:linear-gradient(#120a05,#070403)}  /* lo spazio scuro sotto la scrivania */
+#drawer{position:absolute;left:0;top:0;width:1520px;height:1156px;transform:translateY(-664px);will-change:transform}
+#drawer .box{left:0;top:0;width:1520px;height:664px}
+#drawer .front{left:0;top:664px;width:1520px;height:492px}
+/* ombra del piano della scrivania sul cassetto (sempre in alto) */
+#edgeShade{position:absolute;left:0;top:0;width:100%;height:90px;background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,0));pointer-events:none}
+#underShade{position:absolute;left:0;right:0;bottom:0;height:320px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none}
+
+/* Etichette scritte dal codice: cambiano da sole con il mese e l'anno */
+.label{position:absolute;font-family:Caveat,"Bradley Hand",cursive;font-weight:600;color:#2a221b;white-space:nowrap;
+  transform:translate(-50%,-50%) rotate(var(--r));mix-blend-mode:multiply;opacity:.92;letter-spacing:.01em;pointer-events:none}
+#lYear{left:532px;top:725px;font-size:118px;--r:-8.1deg}
+#lMonth{left:1149px;top:732px;font-size:62px;--r:-7.4deg}
+
+/* luce della lampada che "si accende" all'entrata */
+#warm{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 70% 45% at 22% 12%,rgba(255,170,80,.25),rgba(255,170,80,0) 70%);mix-blend-mode:screen;opacity:0}
 #dark{position:fixed;inset:0;background:#000;pointer-events:none}
-.hot{position:absolute;border-radius:12px}
-.hot:active{background:rgba(255,230,180,.08)}
-#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);text-align:center;font:600 14px -apple-system,sans-serif;color:rgba(255,235,200,.75);letter-spacing:.04em;pointer-events:none;transition:opacity .6s}
+.hot{position:absolute}
+#hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);text-align:center;font:600 14px -apple-system,sans-serif;color:rgba(255,235,200,.75);letter-spacing:.04em;pointer-events:none;opacity:0}
 #log{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;font:600 15px -apple-system,sans-serif;color:#ffe4b0;pointer-events:none;opacity:0;transition:opacity .3s}
 </style></head><body>
-<div id="scene">
-  <img id="base" src="img/base.webp" alt="">
-  <div id="drawer">
-    <img id="dOpen" src="img/drawer-open.webp" alt="">
-    <div id="dShade"></div>
-    <img id="dClosed" src="img/drawer-closed.webp" alt="">
+<div id="cam"><div id="scene">
+  <img id="desk" src="img/desk.webp" alt="">
+  <div class="label" id="lYear"></div>
+  <div class="label" id="lMonth"></div>
+  <div id="drawerWin">
+    <div id="drawer">
+      <img class="box" src="img/drawer-box.webp" alt="">
+      <img class="front" src="img/drawer-front.webp" alt="">
+    </div>
+    <div id="underShade"></div>
+    <div id="edgeShade"></div>
   </div>
-  <!-- zone da toccare (coordinate della foto) -->
+  <div id="warm"></div>
   <div class="hot" id="hYear"  style="left:124px;top:420px;width:846px;height:840px"></div>
   <div class="hot" id="hMonth" style="left:904px;top:544px;width:520px;height:566px"></div>
   <div class="hot" id="hDrawer" style="left:0;top:1888px;width:1520px;height:800px"></div>
   <div class="hot" id="hHoek"  style="left:246px;top:1956px;width:570px;height:584px;display:none"></div>
   <div class="hot" id="hDream" style="left:866px;top:1960px;width:510px;height:560px;display:none"></div>
-</div>
+</div></div>
 <div id="dark"></div>
 <div id="hint">Tap a notebook · tap the drawer</div>
 <div id="log"></div>
 <script>
 const $ = s => document.querySelector(s);
-const scene = $('#scene');
-function fit(){ const k = Math.max(innerWidth/1520, innerHeight/2688); scene.style.setProperty('--k', k); }
-addEventListener('resize', fit); fit();
-const ease = 'cubic-bezier(.2,.75,.25,1)';
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+// mese e anno di oggi (per provare: scene.html?d=2027-02)
+const q = new URLSearchParams(location.search).get('d'), now = q ? new Date(q + '-01T12:00') : new Date();
+$('#lYear').textContent = now.getFullYear();
+$('#lMonth').textContent = MONTHS[now.getMonth()];
 
-// entrata: ti siedi — la vista parte un po' più vicina e alta e si assesta, il buio si dissolve
+function fit(){ $('#cam').style.setProperty('--k', Math.max(innerWidth/1520, innerHeight/2688)); }
+addEventListener('resize', fit); fit();
+
+// Entrata: ti siedi. La vista parte più vicina e più alta, scende e si assesta con calma; la lampada si accende.
 function intro(){
   if (intro.done) return; intro.done = true;
-  scene.animate([{transform:'translate(-50%,-53%) scale(calc(var(--k)*1.12))'},{transform:'translate(-50%,-50%) scale(var(--k))'}],
-    {duration:2200, easing:'cubic-bezier(.25,.6,.2,1)'});
-  $('#dark').animate([{opacity:1},{opacity:0}], {duration:1600, easing:'ease-out', fill:'forwards'});
+  const d = 2600, e = 'cubic-bezier(.16,1,.3,1)';
+  $('#scene').animate([{transform:'translateY(-70px) scale(1.14)'},{transform:'translateY(0) scale(1)'}], {duration:d, easing:e, fill:'both'});
+  $('#dark').animate([{opacity:1},{opacity:0}], {duration:1500, easing:'cubic-bezier(.4,0,.2,1)', fill:'forwards'});
+  $('#warm').animate([{opacity:0},{opacity:1,offset:.55},{opacity:.6}], {duration:d+400, easing:'ease-out', fill:'forwards'});
+  $('#hint').animate([{opacity:0},{opacity:1}], {duration:800, delay:d-400, fill:'forwards'});
 }
 
-// cassetto: il frontale chiuso scende verso di te e svanisce, il contenuto esce da sotto la scrivania
+// Cassetto: un solo movimento continuo (niente dissolvenze), con una leggera spinta finale come un cassetto vero.
 let open = false, busy = false;
 function setDrawer(o){
-  if (busy || o===open) return; busy = true; open = o;
-  const d = 900, opts = {duration:d, easing:ease, fill:'forwards'};
-  const inner = o ? [{transform:'translateY(-660px)'},{transform:'translateY(0)'}] : [{transform:'translateY(0)'},{transform:'translateY(-660px)'}];
-  // il frontale chiuso scivola verso di te e si dissolve presto, così non si vedono due maniglie insieme
-  const front = o ? [{transform:'translateY(0) scale(1)',opacity:1,offset:0},{transform:'translateY(120px) scale(1.03)',opacity:.55,offset:.12},{transform:'translateY(300px) scale(1.06)',opacity:0,offset:.3},{transform:'translateY(660px) scale(1.06)',opacity:0,offset:1}]
-                  : [{transform:'translateY(660px) scale(1.06)',opacity:0,offset:0},{transform:'translateY(300px) scale(1.06)',opacity:0,offset:.7},{transform:'translateY(120px) scale(1.03)',opacity:.55,offset:.88},{transform:'translateY(0) scale(1)',opacity:1,offset:1}];
-  $('#dOpen').animate(inner, opts);
-  $('#dClosed').animate(front, opts);
-  $('#dShade').animate(o ? [{opacity:0},{opacity:1,offset:.3},{opacity:.35}] : [{opacity:.35},{opacity:1,offset:.7},{opacity:0}], opts);
-  setTimeout(() => { busy = false; $('#hHoek').style.display = $('#hDream').style.display = o ? '' : 'none'; }, d);
+  if (busy || o === open) return; busy = true; open = o;
+  const a = $('#drawer').animate(o
+      ? [{transform:'translateY(-664px)'},{transform:'translateY(14px)',offset:.78},{transform:'translateY(0)'}]
+      : [{transform:'translateY(0)'},{transform:'translateY(-674px)',offset:.82},{transform:'translateY(-664px)'}],
+    {duration: o ? 1150 : 950, easing: o ? 'cubic-bezier(.25,.8,.3,1)' : 'cubic-bezier(.5,0,.3,1)', fill:'forwards'});
+  a.onfinish = () => { busy = false; $('#hHoek').style.display = $('#hDream').style.display = o ? '' : 'none'; };
 }
 function say(t){ const l = $('#log'); l.textContent = t; l.style.opacity = 1; clearTimeout(say.t); say.t = setTimeout(()=>l.style.opacity = 0, 1400); }
-$('#hDrawer').onclick = e => {
-  // con il cassetto aperto, un tocco sui quaderni li apre; altrove (frontale) richiude
-  if (open) return setDrawer(false);
-  setDrawer(true); $('#hint').style.opacity = 0;
-};
+$('#hDrawer').onclick = () => { setDrawer(!open); $('#hint').style.opacity = 0; };
 $('#hHoek').onclick = e => { e.stopPropagation(); say('→ Hoekédex'); };
 $('#hDream').onclick = e => { e.stopPropagation(); say('→ Dreams'); };
 $('#hYear').onclick = () => say('→ Yearly notebook');
 $('#hMonth').onclick = () => say('→ Monthly notebook');
 window.__setDrawer = setDrawer;
-Promise.all([...document.images].map(i => i.decode().catch(()=>{}))).then(intro);
-setTimeout(() => { if (getComputedStyle($('#dark')).opacity === '1') intro(); }, 3000); // in ogni caso dopo 3 s
+Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(()=>{}))]).then(intro);
+setTimeout(intro, 3000);
 </script>
 </body></html>
