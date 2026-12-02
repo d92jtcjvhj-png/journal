@@ -194,7 +194,7 @@ In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (
   - Scrivania di legno caldo medio, di notte, lampada calda (come la foto master).
   - Quaderno mensile e annuale: neri, elastico nero, etichetta crema scritta a penna (mese / anno).
   - Quaderno dei sogni: blu scuro, elastico nero, etichetta crema con scritto solo "Dreams".
-  - Hoekédex: rosso (bordeaux), elastico nero, etichetta crema con scritto "Hoekédex" + un simbolo intagliato (impresso) nella copertina: il simbolo lo disegna Nicolò (sketch), da provare insieme.
+  - Hoekédex: rosso bordeaux opaco, elastico nero, stile minimal (base: sketch 3 di Nicolò). Titolo "HOEKÉDEX" impresso a secco nella copertina (niente etichetta crema), linee impresse e i tre pallini rosso/giallo/verde. Simbolo al centro impresso: bozza in arrivo da Nicolò.
   - Astuccio di tela verde oliva con zip.
 - Strumenti:
   - Fuori sul tavolo (i più usati): penna nera (scrive tutto: testi, numeri, punti dei grafici), pennarello verde (Sì) e pennarello rosso (No) per colorare le caselle del giorno, gomma.
