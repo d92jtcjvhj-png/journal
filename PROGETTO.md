@@ -189,7 +189,8 @@ In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (
 ## Scrivania e animazioni (fase 5)
 
 - Nell'app (fatto): dopo il PIN si apre la scrivania fotografica con l'entrata "ti siedi" (la vista scende e si assesta, il buio si dissolve). Tocchi un quaderno → la vista si avvicina a quel quaderno e si apre: annuale (anno corrente), mensile (mese corrente), Hoekédex, Dreams. Da ogni quaderno il pulsante ⌂ in alto a sinistra torna alla scrivania. Il menu ⋯ c'è anche sulla scrivania. Le etichette dei quaderni (anno e mese) le scrive il codice.
-- Prossimi passi: animazione di apertura del quaderno (elastico, copertina, sfoglia), penna che scrive, astuccio che si apre per i colori, foto istantanea che si sviluppa.
+- Prossimo passo (deciso da Nicolò): toccando un quaderno parte l'animazione "io che apro il quaderno" (tolgo l'elastico, apro la copertina, sfoglio fino alla pagina giusta) e il quaderno APERTO resta appoggiato sulla scrivania, con la scrivania di contorno (legno, lampada, astuccio, penne). Non più una schermata a tutto schermo: le pagine vere dell'app stanno sul quaderno aperto sulla scrivania; zoom con due dita per avvicinarsi e scrivere.
+- Poi: penna che scrive, astuccio che si apre per i colori, foto istantanea che si sviluppa.
 
 - Si parte da scrivania + apertura del quaderno (elastico, sfoglia); le animazioni della penna dopo.
 - Aspetto della scena: FOTOGRAFICO (scelto da Nicolò dopo 3 prove: illustrata, fotografica, 3D). Metodo (dalla ricerca "Scrivania fotorealistica animata"): foto AI master + poche varianti con la stessa inquadratura (edit), oggetti ritagliati in livelli separati animati con GSAP/CSS 3D; ritagli, scrivania vuota e profondità fatti in locale gratis; tutto ciò che cambia (etichette, scrittura dei dati, colore pennarello, foto che si sviluppa) disegnato dal codice. Costo stimato 8–18 crediti Higgsfield; prima di ogni generazione si dice il costo a Nicolò.
