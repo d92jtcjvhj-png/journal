@@ -7,12 +7,13 @@ const MESI = ['January','February','March','April','May','June','July','August',
 // Colonne della griglia, nell'ordine deciso: corpo | mente | vizi | svago | mood
 const COLS = [
   {k:'workout', l:'Workout'}, {k:'doccia', l:'Cold shower'},
-  {k:'reading', l:'Reading', sep:1}, {k:'screen3', l:'Screen <3h', auto:1},
+  {k:'reading', l:'Reading', sep:1}, {k:'screen3', l:'Social <1h', auto:1},
   {k:'w420', l:'420', sep:1}, {k:'alcol', l:'Alcohol'}, {k:'procrast', l:'Procrastination'}, {k:'azzardo', l:'Gambling'},
   {k:'sex', l:'Sex', sep:1}, {k:'snow', l:'Snowboard'},
   {k:'mood', l:'Mood', sep:1}
 ];
 const PESO_DAYS = [1,8,15,22,29];
+const SOCIAL_MAX = 60; // minuti sui social: sotto = verde (dato salvato in dd.screen)
 const CAT_INIZIALI = ['Tobacco','Hash','Bar','Restaurant'];
 // Vecchi nomi italiani delle categorie → nomi in inglese (decisi da Nicolò). Convertiti all'apertura.
 const CAT_EN = {'Tabacchi':'Tobacco', 'Fumo (canne)':'Hash', 'Ristorante':'Restaurant'};
@@ -277,7 +278,7 @@ function isToday(d){ const n=new Date(); return n.getFullYear()===S.y && n.getMo
 
 function cellClass(c, dd){
   if (c.k==='mood') return dd?.mood ? 'm'+dd.mood : '';
-  if (c.k==='screen3') return dd?.screen==null ? '' : (dd.screen < 180 ? 'y' : 'n');
+  if (c.k==='screen3') return dd?.screen==null ? '' : (dd.screen < SOCIAL_MAX ? 'y' : 'n');
   const v = dd?.yn?.[c.k]; return v===true ? 'y' : v===false ? 'n' : '';
 }
 const pageTitle = big => `<div class="ptitle ${big ? 'lg' : ''}">${MESI[S.m]} ${S.y}</div>`; // maiuscolo via CSS (uno stile può scriverlo in corsivo normale)
@@ -307,7 +308,7 @@ function renderP0(){
 const GRAPHS = [
   {k:'sonno', label:'Sleep (h)', min:3, max:12, val:dd=>dd?.sonno!=null ? dd.sonno/60 : null, line:7.5},
   {k:'peso', label:'Weight (kg)', min:0, max:0, val:dd=>dd?.peso ?? null, line:68},
-  {k:'screen', label:'Screen (h)', min:0, max:8, val:dd=>dd?.screen!=null ? dd.screen/60 : null, line:3},
+  {k:'screen', label:'Social (h)', min:0, max:3, val:dd=>dd?.screen!=null ? dd.screen/60 : null, line:1},
 ];
 function graphSvg(g, mo, N){
   const pts = [];
@@ -383,7 +384,7 @@ function renderP2(){
     ['Reading minutes', n(st.lettura), delta(st.lettura,pv.lettura,v=>v,false)],
     ['Sex', n(st.sex), delta(st.sex,pv.sex,v=>v,null)],
     ['Avg sleep', st.sonno!=null?fmtHM(Math.round(st.sonno)):'—', delta(st.sonno,pv.sonno,v=>fmtHM(Math.round(v)),false)],
-    ['Avg screen time', st.screen!=null?fmtHM(Math.round(st.screen)):'—', delta(st.screen,pv.screen,v=>fmtHM(Math.round(v)),true)],
+    ['Avg social time', st.screen!=null?fmtHM(Math.round(st.screen)):'—', delta(st.screen,pv.screen,v=>fmtHM(Math.round(v)),true)],
     ['Avg mood', st.mood!=null?f1(st.mood):'—', delta(st.mood,pv.mood,f1,false)],
     ['Weight, start of month', st.pesoIn!=null?f1(st.pesoIn)+' kg':'—', ''],
     ['Weight, end of month', st.pesoFin!=null?f1(st.pesoFin)+' kg':'—', delta(st.pesoFin,pv.pesoFin,v=>f1(v)+' kg',null)],
@@ -507,7 +508,7 @@ $('#p0').addEventListener('click', e => {
 });
 function tapCell(d, k){
   const dd = day(d), keyM = mkey(S.y,S.m);
-  if (k==='screen3') return toast('It fills in by itself: enter the screen time in the graph');
+  if (k==='screen3') return toast('It fills in by itself: enter the social media time in the graph');
   if (S.tool==='eraser'){
     const undo = snapshot();
     if (k==='mood') delete dd.mood; else { delete dd.yn[k]; if (k==='w420') delete dd.canne; if (k==='reading') delete dd.readMin; if (k==='sex') delete dd.hoek; }
@@ -543,10 +544,10 @@ function tapGraph(g, d){
     ], ([h,m]) => { dd.sonno = +h*60 + +m; save(); renderAll(); });
   }
   if (g==='screen'){
-    const cur = dd.screen ?? 180;
-    return wheelSheet(`Screen time, day ${d}`, [
-      {label:'Ore', values:range(0,18).map(v=>[v,v+' h']), sel:Math.floor(cur/60)},
-      {label:'Minuti', values:range(0,55,5).map(v=>[v,pad(v)+' min']), sel:cur%60 - cur%5}
+    const cur = dd.screen ?? 60;
+    return wheelSheet(`Social media, day ${d}`, [
+      {label:'Hours', values:range(0,18).map(v=>[v,v+' h']), sel:Math.floor(cur/60)},
+      {label:'Minutes', values:range(0,55,5).map(v=>[v,pad(v)+' min']), sel:cur%60 - cur%5}
     ], ([h,m]) => { dd.screen = +h*60 + +m; save(); renderAll(); });
   }
   if (g==='peso'){
@@ -1013,7 +1014,7 @@ function yearDays(y){
   return out.sort((a,b) => a[0]-b[0] || a[1]-b[1]);
 }
 const YN_COLS = COLS.filter(c => c.k!=='mood' && c.k!=='sex'); // sex è già tra le stats
-const isGreen = (c, v) => c.k==='screen3' ? (v.screen!=null && v.screen<180) : v.yn?.[c.k]===true;
+const isGreen = (c, v) => c.k==='screen3' ? (v.screen!=null && v.screen<SOCIAL_MAX) : v.yn?.[c.k]===true;
 function yearStats(y){
   if (!monthsOf(y).some(Boolean)) return null;
   const ds = yearDays(y).map(x => x[2]), peso = ds.filter(v => v.peso!=null);
@@ -1076,7 +1077,7 @@ function renderYear(){
     ['Flip', n(st.flip), dY(st.flip,pv.flip,v=>v,null)],
     ['Sex', n(st.sex), dY(st.sex,pv.sex,v=>v,null)],
     ['Avg sleep', st.sonno!=null?fmtHM(Math.round(st.sonno)):'—', dY(st.sonno,pv.sonno,v=>fmtHM(Math.round(v)),false)],
-    ['Avg screen time', st.screen!=null?fmtHM(Math.round(st.screen)):'—', dY(st.screen,pv.screen,v=>fmtHM(Math.round(v)),true)],
+    ['Avg social time', st.screen!=null?fmtHM(Math.round(st.screen)):'—', dY(st.screen,pv.screen,v=>fmtHM(Math.round(v)),true)],
     ['Avg mood', st.mood!=null?f1(st.mood):'—', dY(st.mood,pv.mood,f1,false)],
     ['Weight, start of year', st.pesoIn!=null?f1(st.pesoIn)+' kg':'—', ''],
     ['Weight, end of year', st.pesoFin!=null?f1(st.pesoFin)+' kg':'—', dY(st.pesoFin,pv.pesoFin,v=>f1(v)+' kg',null)],
@@ -1090,7 +1091,7 @@ function renderYear(){
     <h3>Wrapped</h3><div class="wrap-wide">${wrapList}</div>`;
   const sl = monthAvg(y, v => v.sonno!=null ? v.sonno/60 : null), pe = monthAvg(y, v => v.peso ?? null), sc = monthAvg(y, v => v.screen!=null ? v.screen/60 : null);
   const span = Math.max(4, ...pe.filter(v=>v!=null).map(v => Math.ceil(Math.abs(v-68)+1)));
-  h += `<div class="ygraphs">${yGraph('Sleep (h)', sl, 3, 12, 7.5) + yGraph('Weight (kg)', pe, 68-span, 68+span, 68) + yGraph('Screen time (h)', sc, 0, 8, 3)}</div>`;
+  h += `<div class="ygraphs">${yGraph('Sleep (h)', sl, 3, 12, 7.5) + yGraph('Weight (kg)', pe, 68-span, 68+span, 68) + yGraph('Social media (h)', sc, 0, 3, 1)}</div>`;
   $('#y0').innerHTML = h;
 
   // --- pagina destra ---

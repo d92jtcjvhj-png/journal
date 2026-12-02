@@ -79,17 +79,17 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ### Doppia pagina 1 — sinistra: griglia + grafici
 - Colonna dei giorni 1–31 dall'alto in basso.
-- Colonne in quest'ordine: Workout, Cold shower | Reading, Screen <3h | 420, Alcohol, Procrastination, Gambling | Sex, Snowboard | Mood.
+- Colonne in quest'ordine: Workout, Cold shower | Reading, Social <1h | 420, Alcohol, Procrastination, Gambling | Sex, Snowboard | Mood.
 - 420: dopo il verde l'app chiede il numero di canne, scritto piccolo nella casella senza coprire il colore.
 - Reading: dopo il verde rotella dei minuti; i minuti non si scrivono nella casella, vanno nelle statistiche del mese.
-- Screen <3h: si colora da solo dallo screen time inserito (< 3 ore = verde).
+- Social <1h: si colora da solo dal tempo sui social inserito nel grafico (meno di 1 ora = verde, altrimenti rosso). Prima era lo screen time totale (< 3 ore): sostituito, ora si segna solo il tempo sui social media.
 - Sex = Sì: apre l'Hoekédex.
 - Procrastination = sega.
 - Mood: ultima colonna, voto 1–5: 1 rosso, 2 arancio, 3 giallo, 4 verde chiaro, 5 verde scuro.
 - Subito dopo la griglia 3 grafici a linea verticali (scendono con i giorni):
   - Sleep (ore dormite), linea centrale 7,5 h (scala 3–12 h).
   - Weight, giorni fissi 1, 8, 15, 22, 29, linea centrale 68 kg (scala simmetrica attorno a 68).
-  - Screen (ore e minuti), linea a 3 h.
+  - Social (ore e minuti sui social media), linea centrale 1 h (scala 0–3 h).
   - Tocchi la riga del giorno nel grafico → rotella → punto e linea.
 
 ### Doppia pagina 1 — destra
@@ -102,7 +102,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ### Doppia pagina 2 — sinistra: Stats
 - Stesso aspetto delle Stats dell'annuale (riquadri).
-- Numeri: Joints, Reading minutes, Flip (aggiornato a mano: tocchi il riquadro e si apre la finestra con − e +), Sex, Avg sleep, Avg screen time, Avg mood, Weight start/end of month.
+- Numeri: Joints, Reading minutes, Flip (aggiornato a mano: tocchi il riquadro e si apre la finestra con − e +), Sex, Avg sleep, Avg social time, Avg mood, Weight start/end of month.
 - Sotto, senza titolo, i giorni verdi di ogni voce come "6/31" con barretta verde.
 - Tutto con confronto con il mese prima ("vs last month").
 - Sotto: Song of the month, scritta a mano sulla stessa riga del titolo (titolo + artista, con suggerimenti).
@@ -121,10 +121,10 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 
 ### Pagina sinistra
 - Mood tracker: 12 righe (mesi), caselle dei giorni da sinistra a destra, senza numeri, colorate col mood.
-- Stats (su tutta la larghezza, a riquadri): Joints, Reading minutes, Flip, Sex, Avg sleep, Avg screen time, Avg mood, Weight start/end of year. Subito sotto, senza titolo, i giorni verdi di ogni voce come "143/365" (366 negli anni bisestili) con una barretta verde. Sex non si ripete tra i giorni verdi.
+- Stats (su tutta la larghezza, a riquadri): Joints, Reading minutes, Flip, Sex, Avg sleep, Avg social time, Avg mood, Weight start/end of year. Subito sotto, senza titolo, i giorni verdi di ogni voce come "143/365" (366 negli anni bisestili) con una barretta verde. Sex non si ripete tra i giorni verdi.
 - Tutto con confronto con l'anno prima ("vs last year").
 - Wrapped (sotto le stats, su tutta la larghezza): top 5 canzoni apparse più volte come song del giorno o del mese, con ×N.
-- In fondo 3 grafici uno sotto l'altro, larghi quanto tutto il foglio, con le medie mensili da Jan a Dec: Sleep (linea 7,5 h), Weight (linea 68 kg), Screen time (linea 3 h).
+- In fondo 3 grafici uno sotto l'altro, larghi quanto tutto il foglio, con le medie mensili da Jan a Dec: Sleep (linea 7,5 h), Weight (linea 68 kg), Social media (linea 1 h).
 
 ### Pagina destra
 - In alto a sinistra: Thoughts of the month, 1 colonna da 12 (mese + inizio del testo; tocchi e leggi tutto). Si scrivono nel mensile.
@@ -225,7 +225,7 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
   - Foto (ognuna un record cifrato): `p:AAAA-MM-GG` (giorno), `p:AAAA-MM-mese` (mese), `p:AAAA-anno` (anno), `p:h:<id scheda>:media|grande|<id foto piccola>` (Hoekédex: `grande` = foto grande in alto, `media` = prima foto della fila, più grande; le piccole fino a 4).
 - Bandiere: file SVG in `flags/` (uno per paese dell'elenco, dal pacchetto flag-icons, licenza MIT in `flags/LICENSE-flag-icons.txt`). Sono dentro l'app: nessuna richiesta esterna, funzionano offline. L'emoji della bandiera resta solo nell'elenco di scelta (le liste di sistema non mostrano immagini).
 - Scheda Hoekédex: campo `ig` = Instagram.
-- Le chiavi interne dei dati restano in italiano anche se le scritte sono in inglese (es. `procrast`, `doccia`, `azzardo`, `sonno`, `peso`): non rinominarle, altrimenti si perdono i dati già inseriti.
+- Le chiavi interne dei dati restano in italiano anche se le scritte sono in inglese (es. `procrast`, `doccia`, `azzardo`, `sonno`, `peso`; `screen`/`screen3` = tempo sui social): non rinominarle, altrimenti si perdono i dati già inseriti.
 - Backup: file `.json` con tutti i record cifrati; si ripristina solo con lo stesso PIN.
 - Salvataggio: ogni modifica si salva da sola dopo 250 ms; se l'app va in background, si chiude o si blocca, quello che è in attesa si salva subito (`flushSaves()`).
 
