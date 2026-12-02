@@ -955,7 +955,7 @@ function hoekCardHtml(c, i, total, pen){
         ${small.join('')}
       </div>
       <div class="hk-boxes">
-        ${[['eta','Born'],['avv','Spotted at'],['catt','Caught at']].map(([f,l]) => `<button class="hk-box" data-f="${f}"><span>${l}</span><b>${f==='eta' ? bornText(c.eta) : esc(c[f]||'')}</b></button>`).join('')}
+        ${[['eta','Age'],['avv','Spotted at'],['catt','Caught at']].map(([f,l]) => `<button class="hk-box" data-f="${f}"><span>${l}</span><b>${f==='eta' ? bornText(c.eta) : esc(c[f]||'')}</b></button>`).join('')}
       </div>
       <div class="hk-row">
         <button class="hk-ig" data-f="ig"><span class="hk-lbl">Instagram</span><b>${c.ig ? esc(c.ig.startsWith('@') ? c.ig : '@'+c.ig) : '—'}</b></button>
@@ -1050,7 +1050,7 @@ $('#sp3').addEventListener('click', async e => {
   if (f==='voice' || HK_STARS.some(([k]) => k===f)) return wheelSheet(f==='voice' ? 'Voice' : HK_STARS.find(([k]) => k===f)[1], [{label:'Stars', values:range(0.25,5,0.25).map(v => [v, quarterStars(v) + ' ' + fmtNum(v)]), sel:c[f]||3}], ([v]) => { c[f] = +v; upd(); });
   if (f==='voto') return wheelSheet('Rating', [{label:'Rating', values:range(1,10,0.25).map(v => [v, fmtNum(v)+'/10']), sel:c.voto||6}], ([v]) => { c.voto = +v; upd(); });
   if (f==='pensiero') return textSheet(`Thoughts on ${c.name}`, c.pensiero, v => { if (v) c.pensiero = v; else delete c.pensiero; upd(); });
-  const label = {eta:'Born (year)', avv:'Spotted at', catt:'Caught at', ig:'Instagram'}[f];
+  const label = {eta:'Age (birth year)', avv:'Spotted at', catt:'Caught at', ig:'Instagram'}[f];
   return inputSheet(label, c[f], label, v => { if (v) c[f] = v; else delete c[f]; upd(); });
 });
 
