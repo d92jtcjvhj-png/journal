@@ -190,6 +190,8 @@ In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (
 
 - Si parte da scrivania + apertura del quaderno (elastico, sfoglia); le animazioni della penna dopo.
 - Aspetto della scena: FOTOGRAFICO (scelto da Nicolò dopo 3 prove: illustrata, fotografica, 3D). Metodo (dalla ricerca "Scrivania fotorealistica animata"): foto AI master + poche varianti con la stessa inquadratura (edit), oggetti ritagliati in livelli separati animati con GSAP/CSS 3D; ritagli, scrivania vuota e profondità fatti in locale gratis; tutto ciò che cambia (etichette, scrittura dei dati, colore pennarello, foto che si sviluppa) disegnato dal codice. Costo stimato 8–18 crediti Higgsfield; prima di ogni generazione si dice il costo a Nicolò.
+- Cassetto: all'apertura della scena è CHIUSO; si tocca il cassetto per aprirlo e dentro ci sono Hoekédex e Dreams (toccandoli si aprono).
+- Immagini master generate (Higgsfield GPT Image 2.6, 2k, 1,75 crediti l'una), sorgenti in `assets/scene/src/`: `desk-drawer-closed.webp` (scena iniziale) e `desk-drawer-open.webp` (cassetto aperto). Le due immagini non sono identiche pixel per pixel: nell'animazione si usa la chiusa come base e si sostituisce solo la zona del cassetto. Job Higgsfield: aperto 4633b75b-f1e5-4c92-a935-06b589f2a732, chiuso 52317392-df21-47b5-81ce-89f500df366e (riferimenti per le varianti successive).
 - Colori e oggetti decisi (prima di generare le immagini, per non rigenerarle):
   - Scrivania di legno caldo medio, di notte, lampada calda (come la foto master).
   - Quaderno mensile e annuale: neri, elastico nero, etichetta crema scritta a penna (mese / anno).
