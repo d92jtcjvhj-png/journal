@@ -29,7 +29,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Le animazioni devono essere belle: nessun limite di durata imposto.
 - Si lavora sul branch di sviluppo; si porta su `main` (= app pubblicata) quando Nicolò lo chiede, dopo aver fatto i "Controlli prima di ogni pubblicazione".
 - Prove e screenshot solo con il motore di Safari (WebKit), non con Chrome: l'app si usa solo su iPhone e Safari si comporta diversamente. WebKit è installato nell'ambiente cloud "journal" (script di preparazione: `playwright install webkit` + `install-deps webkit`); nei test si usa `webkit` di Playwright con `devices['iPhone 13']`.
-- Ogni modifica decisa va scritta subito in questo file.
+- Ogni modifica decisa va scritta subito in questo file, e ogni volta che lo si aggiorna si ricontrolla che non ci siano doppioni o contraddizioni.
 
 ## Decisioni generali
 
@@ -146,7 +146,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 ## Hoekédex (fase 2)
 
 - Quadernetto piccolo, titolo "Hoekédex", sulla scrivania in alto a destra (si apre toccandolo, o dal menu ⋯). Scritto in inglese.
-- Si apre in automatico quando nel mensile segni Sex = Sì: "Sex, day N — who?", scegli una scheda esistente (volte +1) o "＋ New card", poi torna da solo al mensile. "Later" lascia il Sì senza scheda.
+- Si apre in automatico quando nel mensile segni Sex = Sì: "Sex, day N — who?", scegli una scheda esistente (volte +1) o "＋ New card"; poi compare la rotella della durata (STAMINA) e infine torna da solo al mensile. "Later" lascia il Sì senza scheda (o senza durata).
 - Una pagina per ragazza. Aprendo l'Hoekédex si vede una doppia pagina con due ragazze affiancate (una a sinistra, una a destra); sfogliando si passa alle due successive. Schede numerate in ordine cronologico (data di ingresso).
 - Si vede come il mensile: doppia pagina intera rimpicciolita, zoom con due dita, si sfoglia con un colpo di dito di lato o con le frecce in alto. Numero di pagina in fondo a ogni pagina; se le ragazze sono dispari l'ultima pagina a destra resta bianca. Le righe del pensiero arrivano fino in fondo alla pagina.
 - Disposizione della pagina (dallo schizzo di Nicolò), dall'alto:
@@ -155,10 +155,10 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
   - Poi i dati: 3 riquadri AGE · SPOTTED AT · CAUGHT AT (testo libero; data e posto = prima volta); poi sulla stessa riga INSTAGRAM (nome utente, testo libero, scritto con @), TIMES e STAMINA; poi i punteggi: a sinistra le stelle (LOOK in evidenza, sotto FACE, BODY, ASS, TITS a due colonne), a destra il RATING grande in un riquadro.
   - In fondo le righe per il pensiero, fino al fondo della pagina.
 - FACE, BODY, ASS, TITS: stelle fino a 5, a quarti (es. 4,25 · 4,5 · 4,75), con la penna nera. LOOK: voto estetico complessivo, calcolato da solo come media delle stelle segnate (non si scrive). RATING (la valutazione della scopata): voto su 10, a quarti (es. 9,75/10). Scelta di Nicolò: stelle per l'aspetto, voto su 10 per il rating.
+- TIMES: contatore con le stanghette (4 dritte + quinta in diagonale). Toccando TIMES si apre la finestra − / + per le volte prima del journal (segnate a mano; una scheda del passato parte da 1). Le volte segnate nel mensile (Sex = Sì) si sommano sopra: se ricapita con una ragazza del passato, il conteggio sale da solo.
 - STAMINA (la durata): ogni volta che nel mensile segni Sex = Sì e scegli la ragazza compare la rotella ore + minuti (si può saltare con "Later"). Sulla stessa riga di Instagram e Times: con una sola volta si vede solo quella durata (es. "40 min"); da due volte in su "avg" + la media (es. "avg 48 min") e subito dopo, più piccole e di un altro colore, tutte le singole durate. Toccando STAMINA si apre l'elenco: si correggono le durate e si aggiungono quelle "prima del journal" (per le schede del passato).
 - Il pensiero è facoltativo.
 - Schede del passato (ragazze prima del journal): si aggiungono dal menu ⋯ "＋ Add past card": nome + mese e anno di ingresso (es. "since June 2021", senza giorno). Vanno al loro posto in ordine cronologico, quindi vengono prima delle schede create dal mensile; le nuove finiscono dopo da sole. Poi si completano nell'Hoekédex come le altre. Non compaiono tra le "new entries" del mensile.
-- TIMES: contatore con le stanghette (4 dritte + quinta in diagonale). Toccando TIMES si apre la finestra − / + per le volte prima del journal (segnate a mano; una scheda del passato parte da 1). Le volte segnate nel mensile (Sex = Sì) si sommano sopra: se ricapita con una ragazza del passato, il conteggio sale da solo.
 
 ## Quaderno dei sogni (fase 2)
 
