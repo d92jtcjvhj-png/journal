@@ -1467,22 +1467,17 @@ function nbCopy(sp){
   c.style.transform = `scale(${NB_F.w*2/1200},${NB_F.h/h})`; return c;
 }
 function nbPages(){ const sp = nbSpread(); for (const id of ['#nbPgL','#nbPgR','#nbPgC']) $(id).replaceChildren(nbCopy(sp)); }
-function nbPlay(){
-  const A = NB.anims = [];
-  const E = (el, kf, o) => { o = Object.assign({fill:'both', delay:0}, o); o.endDelay = NB_END - o.delay - o.duration; const a = el.animate(kf, o); A.push(a); return a; };
-  // 1. l'annuale viene spinto di lato: parte deciso, l'attrito lo rallenta, resta sul tavolo
-  E($('#dsYearNb'), [{transform:'translate(0,0) rotate(-2.47deg)'},{transform:'translate(-720px,390px) rotate(-14deg)'}], {duration:900, easing:'cubic-bezier(.25,.75,.35,1)'});
-  // 2. il mensile viene davanti a te, sul tavolo
-  E($('#nb'), [{transform:NB_START},{transform:'translate(0,0) rotate(0) scale(1,1)'}], {duration:1000, delay:250, easing:'cubic-bezier(.45,0,.25,1)'});
-  // 3. l'elastico (ricerca "Elastico quaderno apertura 3D"): cucito nella copertina dietro, si sfila con il centro
-  // che va a destra (curva "<"), gli estremi scivolano agli angoli (prima l'alto), poi scatta attorno al bordo destro
-  // con un piccolo rimbalzo e resta in piedi contro il bordo della copertina dietro
-  const EL = {duration:1500, delay:1200}, N = 14, X = 419, EDGE = 492, H = 872, Z0 = 56, SEG = 100;
-  if (!NB.segs){ NB.segs = []; for (let i=0;i<N;i++){ const d = document.createElement('div'); d.className = 'elseg'; $('#nbElx').append(d); NB.segs.push(d); } }
+// Elastico del mensile: 14 segmenti che seguono una curva; i fotogrammi si calcolano una volta sola.
+// Da chiuso (fotogramma 0) è teso sulla copertina: i segmenti sono creati e messi lì subito, anche prima di aprire.
+const NB_EL = {N:14, X:419, EDGE:492, H:872, Z0:56, SEG:100};
+let nbElCache = null;
+function nbElFrames(){
+  if (nbElCache) return nbElCache;
+  const {N, X, EDGE, H, Z0, SEG} = NB_EL;
   const ks = NB.segs.map(() => []), kx = [], ke = [];
   const sm = v => v<=0 ? 0 : v>=1 ? 1 : v*v*(3-2*v), cl = v => Math.max(0, Math.min(1, v));
   for (let f=0; f<=60; f++){
-    const ms = f/60*EL.duration;
+    const ms = f/60*1500;
     let xt, xb, mx, my, z, tail = 1, wScale = 1;
     const lift = sm(cl(ms/150)), pull = sm(cl((ms-120)/480));
     const slideT = sm(cl((ms-250)/450)), slideB = sm(cl((ms-290)/450));
@@ -1504,6 +1499,22 @@ function nbPlay(){
     kx.push({transform:`translateZ(${z}px)`});
     ke.push({transform:`translate(${xb - X}px,0) rotateX(-90deg)`, opacity:tail});
   }
+  return nbElCache = {ks, kx, ke};
+}
+NB.segs = [];
+for (let i=0;i<NB_EL.N;i++){ const d = document.createElement('div'); d.className = 'elseg'; $('#nbElx').append(d); NB.segs.push(d); }
+{ const {ks} = nbElFrames(); NB.segs.forEach((d,i) => d.style.transform = ks[i][0].transform); }
+function nbPlay(){
+  const A = NB.anims = [];
+  const E = (el, kf, o) => { o = Object.assign({fill:'both', delay:0}, o); o.endDelay = NB_END - o.delay - o.duration; const a = el.animate(kf, o); A.push(a); return a; };
+  // 1. l'annuale viene spinto di lato: parte deciso, l'attrito lo rallenta, resta sul tavolo
+  E($('#dsYearNb'), [{transform:'translate(0,0) rotate(-2.47deg)'},{transform:'translate(-720px,390px) rotate(-14deg)'}], {duration:900, easing:'cubic-bezier(.25,.75,.35,1)'});
+  // 2. il mensile viene davanti a te, sul tavolo
+  E($('#nb'), [{transform:NB_START},{transform:'translate(0,0) rotate(0) scale(1,1)'}], {duration:1000, delay:250, easing:'cubic-bezier(.45,0,.25,1)'});
+  // 3. l'elastico (ricerca "Elastico quaderno apertura 3D"): cucito nella copertina dietro, si sfila con il centro
+  // che va a destra (curva "<"), gli estremi scivolano agli angoli (prima l'alto), poi scatta attorno al bordo destro
+  // con un piccolo rimbalzo e resta in piedi contro il bordo della copertina dietro
+  const EL = {duration:1500, delay:1200}, {ks, kx, ke} = nbElFrames();
   NB.segs.forEach((d,i) => E(d, ks[i], EL)); E($('#nbElx'), kx, EL); E($('#nbElE'), ke, EL);
   E($('#nbElStub'), [{opacity:0},{opacity:0,offset:.85},{opacity:1}], EL);
   // 4. la copertina gira attorno al dorso (lo scambio davanti/retro è fatto a mano: Safari non rispetta sempre backface-visibility)
