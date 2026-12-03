@@ -72,11 +72,11 @@ img.fill{position:absolute;inset:0;width:100%;height:100%;display:block}
   background:repeating-linear-gradient(#c79a6a 0 1px,#9c7349 1px 2px)}
 
 #elx{position:absolute;left:0;top:-10px;width:100%;height:872px;transform-style:preserve-3d;transform:translateZ(56px)}
-#elT,#elB{position:absolute;left:389px;width:60px;height:50%;background:url(img/el-strip.webp) no-repeat;background-size:100% 200%}
-#elStub{position:absolute;left:452px;width:30px;top:calc(100% + 4px);height:10px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(90deg,#060505,#25211d 40%,#0a0908);opacity:0}
-#elT{top:0;transform-origin:50% 0;background-position:0 0}
-#elB{bottom:0;transform-origin:50% 100%;background-position:0 100%}
-#elE{position:absolute;left:397px;width:44px;bottom:0;height:56px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(90deg,#060505,#25211d 30%,#0a0908 55%,#1c1916 80%,#060505)}
+.elseg{position:absolute;left:-13px;top:0;width:26px;height:100px;transform-origin:50% 0;
+  background:linear-gradient(90deg,#070606,#2c2723 22%,#121010 48%,#2a2521 74%,#070606),repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 2px,rgba(0,0,0,.12) 2px 4px);
+  background-blend-mode:multiply;box-shadow:3px 5px 6px rgba(0,0,0,.45)}
+#elStub{position:absolute;left:452px;width:26px;top:calc(100% + 4px);height:10px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(90deg,#060505,#25211d 40%,#0a0908);opacity:0}
+#elE{position:absolute;left:406px;width:26px;bottom:0;height:56px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(90deg,#060505,#25211d 30%,#0a0908 55%,#1c1916 80%,#060505)}
 </style></head><body>
 <div id="cam"><div id="world">
   <img id="desk" src="img/desk-empty.webp" alt="">
@@ -104,7 +104,7 @@ img.fill{position:absolute;inset:0;width:100%;height:100%;display:block}
         <div class="edge"></div>
       </div>
       <!-- elastico: due metà agganciate ai bordi; il centro si tira, si allarga a V, poi scivola oltre l'angolo e cade sul tavolo -->
-      <div id="elx"><div id="elT"></div><div id="elB"></div><div id="elE"></div></div>
+      <div id="elx"><div id="elE"></div></div>
       <div id="elStub"></div>
     </div>
   </div></div>
@@ -124,28 +124,49 @@ function play(){
   // 2. il mensile viene trascinato davanti a te, sul tavolo
   E($('#nb'), [{transform:start},{transform:'translate(0,0) rotate(0) scale(1,1)'}], {duration:1000, delay:T0+250, easing:'cubic-bezier(.45,0,.25,1)'});
   // 3. l'elastico: tirato oltre il bordo, poi lasciato cadere sul tavolo accanto al quaderno
-  // Elastico vero: è cucito nella copertina dietro (in alto e in basso, vicino al bordo destro).
-  // 1) il centro si tira verso destra oltre il bordo (V);  2) le due parti scivolano fino agli angoli;
-  // 3) libero, scatta attorno al bordo destro e finisce dietro/sotto il quaderno, dove resta attaccato.
-  const EL = {duration:1150, delay:T0+1200};
-  const kx = [], kt = [], kb = [], ke = [], X = 419, EDGE = 492, H = 872;
-  const io = v => v<.5 ? 2*v*v : 1 - Math.pow(-2*v+2, 2)/2, inq = v => v*v*v;
-  const seg = (ex, ey, mx, my) => { const dx = mx-ex, dy = Math.abs(my-ey); return {a:Math.atan2(dx, dy)*180/Math.PI, s:Math.hypot(dx,dy)/(H/2)}; };
-  for (let i=0;i<=40;i++){
-    const u = i/40; let xe, mx, z, vis = 1, tail = 1, shiftX = 0;
-    if (u < .45){ const q = io(u/.45); xe = X; mx = X + q*(EDGE + 50 - X); z = 56 + 8*q; }
-    else if (u < .7){ const q = io((u-.45)/.25); xe = X + q*(EDGE - 6 - X); mx = EDGE + 50 - q*36; z = 64 - 4*q; }
-    else { const q = inq((u-.7)/.3); xe = EDGE - 6; mx = EDGE + 14; z = 60*(1-q); tail = 0; shiftX = -q*40; vis = u > .97 ? 0 : 1; }
-    const t = seg(xe, 0, mx, H/2), b = seg(xe, H, mx, H/2);
-    kx.push({transform:`translate(${shiftX}px,0) translateZ(${z}px)`, visibility: vis ? 'visible' : 'hidden'});
-    kt.push({transform:`translate(${xe - X}px,0) rotate(${-t.a}deg) scaleY(${t.s})`});
-    kb.push({transform:`translate(${xe - X}px,0) rotate(${b.a}deg) scaleY(${b.s})`});
-    ke.push({transform:`translate(${xe - X}px,0) rotateX(-90deg)`, opacity:tail});
+  // Elastico (ricerca "Elastico quaderno apertura 3D"): ~6 mm, cucito nella copertina DIETRO in alto e in basso,
+  // vicino al bordo destro; da chiuso passa sopra il bordo alto, scende sulla copertina e torna dal bordo basso.
+  // Si sfila: il centro si alza e va verso destra (curva "<"), gli estremi scivolano lungo i bordi alto e basso
+  // fino agli angoli; prima si libera quello in basso, poi quello in alto; poi scatta (veloce, con un piccolo
+  // rimbalzo) attorno al bordo destro verso il retro, dove resta attaccato (sotto il quaderno: dall'alto non si vede).
+  const EL = {duration:1500, delay:T0+1200}, N = 14, X = 419, EDGE = 492, H = 872, Z0 = 56;
+  const segs = []; for (let i=0;i<N;i++){ const d = document.createElement('div'); d.className = 'elseg'; $('#elx').append(d); segs.push(d); }
+  const ks = segs.map(() => []), kx = [], ke = [];
+  const sm = v => v<=0 ? 0 : v>=1 ? 1 : v*v*(3-2*v), clamp = v => Math.max(0, Math.min(1, v));
+  const SEG = 100; // altezza di base di un segmento (px), poi stirato
+  for (let f=0; f<=60; f++){
+    const ms = f/60*EL.duration;
+    // estremi (in alto e in basso) e punto centrale della curva
+    let xt = X, xb = X, mx = X, my = H/2, z = Z0, vis = 1, tail = 1;
+    const lift = sm(clamp(ms/150));                         // F1: si alza
+    const pull = sm(clamp((ms-120)/480));                    // F2: tirato verso destra
+    const slideT = sm(clamp((ms-250)/450)), slideB = sm(clamp((ms-290)/450)); // gli estremi scivolano (prima l'alto)
+    mx = X + 8*lift + pull*(EDGE + 44 - X - 8);
+    xb = X + slideB*(EDGE + 2 - X); xt = X + slideT*(EDGE + 2 - X);
+    my = H/2 + (slideB - slideT)*90;                          // l'alto si libera prima: la curva si sbilancia
+    z = Z0 + 7*lift;
+    let wScale = 1;
+    if (ms > 780){                                            // F5: scatta attorno al bordo destro e resta in piedi contro il bordo
+      const q = clamp((ms-780)/130), qi = q*q*q;               // veloce (easeInCubic)
+      let xs = EDGE + 44 - qi*(44 - 3);
+      if (ms > 910){ const t = ms - 910; xs = EDGE + 3 + 15*Math.exp(-t/80)*Math.cos(2*Math.PI*t/120); } // F6: rimbalzo smorzato
+      xt = xb = mx = xs; my = H/2; z = Z0 + 7 - qi*(Z0 + 7 - 4); tail = 0; wScale = 1 - 0.8*qi;
+    }
+    // curva quadratica che passa per il punto centrale
+    const P0 = [xt, 0], P2 = [xb, H], C = [2*mx - (xt+xb)/2, 2*my - H/2];
+    const at = t => [(1-t)*(1-t)*P0[0] + 2*(1-t)*t*C[0] + t*t*P2[0], (1-t)*(1-t)*P0[1] + 2*(1-t)*t*C[1] + t*t*P2[1]];
+    for (let i=0;i<N;i++){
+      const p = at(i/N), q2 = at((i+1)/N), dx = q2[0]-p[0], dy = q2[1]-p[1];
+      const ang = Math.atan2(dx, dy)*180/Math.PI, len = Math.hypot(dx, dy) + 1.5;
+      ks[i].push({transform:`translate(${p[0]}px,${p[1]}px) rotate(${-ang}deg) scale(${wScale},${len/SEG})`});
+    }
+    kx.push({transform:`translateZ(${z}px)`, visibility: vis ? 'visible' : 'hidden'});
+    ke.push({transform:`translate(${xb - X}px,0) rotateX(-90deg)`, opacity:tail});
   }
-  E($('#elx'), kx, EL); E($('#elT'), kt, EL); E($('#elB'), kb, EL); E($('#elE'), ke, EL);
-  E($('#elStub'), [{opacity:0},{opacity:0,offset:.9},{opacity:1}], EL);
+  segs.forEach((d,i) => E(d, ks[i], EL)); E($('#elx'), kx, EL); E($('#elE'), ke, EL);
+  E($('#elStub'), [{opacity:0},{opacity:0,offset:.85},{opacity:1}], EL);
     // 4. la copertina si apre: gira attorno al dorso in 3D vero, con luce e ombra
-  const C = {duration:1100, delay:T0+2400};
+  const C = {duration:1100, delay:T0+2750};
   E($('#cover'), [{transform:'translateZ(54px) rotateY(0deg)', easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'translateZ(54px) rotateY(-95deg)', offset:.5, easing:'cubic-bezier(.1,.4,.25,1)'},{transform:'translateZ(1px) rotateY(-180deg)'}], C);
   // a fine giro la copertina è sotto le pagine di sinistra: la si nasconde (Safari sbaglia l'ordine di profondità)
   E($('#cover .back'), [{visibility:'visible'},{visibility:'visible',offset:.98},{visibility:'hidden'}], {duration:C.duration+700, delay:C.delay});
@@ -156,7 +177,7 @@ function play(){
   E($('#castR'), [{opacity:0},{opacity:.8,offset:.35},{opacity:.35,offset:.6},{opacity:0,offset:.85},{opacity:0}], C);
   E($('#left'), [{visibility:'hidden'},{visibility:'hidden',offset:.6},{visibility:'visible',offset:.6001},{visibility:'visible'}], C);
   // 5. sfoglio fino al giorno giusto: tre fogli, l'ultimo porta la pagina sinistra
-  [['#lf1',3300],['#lf2',3440],['#lf3',3580]].forEach(([id,d],i) => {
+  [['#lf1',3650],['#lf2',3790],['#lf3',3930]].forEach(([id,d],i) => {
     const L = {duration:i===2 ? 800 : 620, delay:T0+d};
     E($(id), [{transform:'translateZ(51px) rotateY(0deg)', easing:'cubic-bezier(.45,0,.9,.7)'},{transform:'translateZ(60px) rotateY(-90deg)', offset:.45, easing:'cubic-bezier(.1,.4,.3,1)'},{transform:`translateZ(${27+i*.3}px) rotateY(-180deg)`}], L);
     E($(id+' .front'), [{opacity:1},{opacity:1,offset:.45},{opacity:0,offset:.4501},{opacity:0}], L);
@@ -164,14 +185,14 @@ function play(){
     E($(id+' .front .shade'), [{opacity:0},{opacity:.35,offset:.45}], L);
     E($(id+' .back .shade'), [{opacity:.45,offset:0},{opacity:.45,offset:.45},{opacity:0}], L);
   });
-  E($('#blockR'), [{'--t':'50px'},{'--t':'26px'}], {duration:900, delay:T0+3350, easing:'ease-in-out'});
-  E($('#blockL'), [{'--t':'0px'},{'--t':'24px'}], {duration:900, delay:T0+3350, easing:'ease-in-out'});
+  E($('#blockR'), [{'--t':'50px'},{'--t':'26px'}], {duration:900, delay:T0+3700, easing:'ease-in-out'});
+  E($('#blockL'), [{'--t':'0px'},{'--t':'24px'}], {duration:900, delay:T0+3700, easing:'ease-in-out'});
   // quando l'ultimo foglio è giù: restano le pagine vere, i fogli girati spariscono (niente problemi di profondità)
-  const endLeaf = T0+3580+800;
+  const endLeaf = T0+3930+800;
   ['#lf1','#lf2','#lf3'].forEach(id => E($(id), [{visibility:'visible'},{visibility:'hidden'}], {duration:1, delay:endLeaf}));
   E($('#pLimg'), [{visibility:'hidden'},{visibility:'visible'}], {duration:1, delay:endLeaf});
   // la vista si avvicina un poco al quaderno aperto
-  E($('#world'), [{transform:'scale(1)'},{transform:'scale(1)',offset:.3},{transform:'translateY(-30px) scale(1.03)'}], {duration:4550, delay:T0, easing:'cubic-bezier(.4,0,.2,1)'});
+  E($('#world'), [{transform:'scale(1)'},{transform:'scale(1)',offset:.3},{transform:'translateY(-30px) scale(1.03)'}], {duration:4900, delay:T0, easing:'cubic-bezier(.4,0,.2,1)'});
 }
 window.play = play;
 </script>
