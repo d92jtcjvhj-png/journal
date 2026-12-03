@@ -37,9 +37,34 @@
   <!-- Scrivania (fase 5): foto della scrivania; anno e mese sulle etichette li scrive il codice -->
   <div id="deskScene" class="desk-scene" hidden>
     <div id="dsCam"><div id="dsWorld">
-      <img id="dsPhoto" src="assets/scene/desk.webp" alt="">
-      <div class="ds-label" id="dsYear"></div>
-      <div class="ds-label" id="dsMonth"></div>
+      <img id="dsPhoto" src="assets/scene/desk-empty.webp" alt="">
+      <!-- tavolo in 3D (prospettiva calcolata sulla foto): i due quaderni neri sono ritagli e si muovono davvero -->
+      <div id="dsView"><div id="dsTable">
+        <div id="dsYearNb" class="p3"><img class="fill" src="assets/scene/nb-year.webp" alt=""><img class="fill" src="assets/scene/el-year.webp" alt=""><div class="ds-label" id="dsYear"></div></div>
+        <div id="nb" class="p3">
+          <div id="nbShadow"></div>
+          <div id="nbLeft">
+            <div id="nbBackL"></div>
+            <div id="nbBlockL" class="nb-block"><div class="edgeB"></div>
+              <div class="paper" id="nbPL"><div class="nb-pg" id="nbPgL"></div><div class="light"></div><i class="nb-mk" data-c="tl"></i><i class="nb-mk" data-c="bl"></i></div>
+            </div>
+          </div>
+          <div id="nbBackR"></div>
+          <div id="nbBlockR" class="nb-block"><div class="edgeB"></div><div class="edgeR"></div>
+            <div class="paper" id="nbPR"><div class="nb-pg" id="nbPgR"></div><div class="light"></div><div id="nbCast"></div><i class="nb-mk" data-c="tr"></i><i class="nb-mk" data-c="br"></i></div>
+          </div>
+          <div class="leaf" id="nbLf1"><div class="face front"><div class="shade"></div></div><div class="face back"><div class="shade"></div></div></div>
+          <div class="leaf" id="nbLf2"><div class="face front"><div class="shade"></div></div><div class="face back"><div class="shade"></div></div></div>
+          <div class="leaf" id="nbLf3"><div class="face front"><div class="shade"></div></div><div class="face back"><div class="nb-pg" id="nbPgLf"></div><div class="shade"></div></div></div>
+          <div id="nbCover">
+            <div class="face front"><img class="fill" src="assets/scene/nb-month.webp" alt=""><div class="ds-label" id="dsMonth"></div><div class="shade"></div></div>
+            <div class="face back"><div class="shade"></div></div>
+            <div class="edge"></div>
+          </div>
+          <div id="nbElx"><div id="nbElE"></div></div>
+          <div id="nbElStub"></div>
+        </div>
+      </div></div>
       <button class="ds-hot" data-go="year"  aria-label="Yearly notebook"  style="left:60px;top:1280px;width:850px;height:1120px"></button>
       <button class="ds-hot" data-go="month" aria-label="Monthly notebook" style="left:916px;top:1550px;width:560px;height:790px"></button>
       <button class="ds-hot" data-go="hoek"  aria-label="Hoekédex"         style="left:736px;top:180px;width:434px;height:470px"></button>
@@ -71,6 +96,8 @@
         <div class="spread year" id="sp2" hidden><div class="page" id="y0"></div><div class="page" id="y1"></div></div>
         <!-- Hoekédex: una ragazza per pagina, due per doppia pagina -->
         <div class="spread hoek" id="sp3" hidden><div class="page hk" id="hk0"></div><div class="page hk" id="hk1"></div></div>
+        <!-- luce calda della lampada sul mensile aperto sulla scrivania (solo lì) -->
+        <div class="nb-light"><i></i><i></i></div>
       </div>
     </div>
   </main>

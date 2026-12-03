@@ -212,11 +212,14 @@ In futuro (idea di Nicolò, da fare più avanti): scegliere i singoli elementi (
 
 ### Fatto (nell'app)
 - Dopo il PIN si apre la scrivania con l'entrata "ti siedi" (la vista scende e si assesta, il buio si dissolve).
-- Tocchi un quaderno → la vista si avvicina a quel quaderno e si apre: annuale (anno corrente), mensile (mese corrente), Hoekédex, Dreams. Da ogni quaderno il pulsante ⌂ in alto a sinistra torna alla scrivania. Il menu ⋯ c'è anche sulla scrivania.
+- Tocchi un quaderno → la vista si avvicina a quel quaderno e si apre: annuale (anno corrente), Hoekédex, Dreams. Da ogni quaderno il pulsante ⌂ in alto a sinistra torna alla scrivania. Il menu ⋯ c'è anche sulla scrivania.
+- Mensile (mese corrente): si apre SULLA scrivania con l'animazione 3D del prototipo approvato (annuale spinto via, elastico, copertina, tre fogli). Alla fine le pagine vere del mese stanno sulla carta del quaderno aperto, in prospettiva, con la luce della lampada; si tocca e si scrive anche così. Con due dita ingrandisci: le pagine si raddrizzano piano fino alla pagina dritta e la scrivania dietro si scurisce. ⌂ chiude: tutto si riavvolge (più veloce) e il quaderno torna chiuso al suo posto.
+- Comandi sul mensile aperto (scelta di Nicolò, per ora): restano ‹ mese ›, Grid/Stats, penne e gomma, piccoli e trasparenti sopra la scena. Le penne vere della foto arrivano nel passo dopo.
+- Scena: la foto è `assets/scene/desk-empty.webp` (senza i due quaderni neri); annuale e mensile sono ritagli (`nb-year.webp`, `el-year.webp`, `nb-month.webp`) su un tavolo 3D con la prospettiva della foto, con anno e mese scritti dal codice sulle etichette.
 
 ### Da fare (decisi da Nicolò)
 Niente mani nelle animazioni (scelta di Nicolò): gli oggetti si muovono da soli.
-1. Apertura del quaderno (🟡 prototipo: `prototypes/open/apertura.html`): toccandolo parte l'animazione e il quaderno APERTO resta appoggiato sulla scrivania con la scrivania di contorno (legno, lampada, astuccio, penne). Non più una schermata a tutto schermo: le pagine vere dell'app stanno sul quaderno aperto; zoom con due dita per avvicinarsi e scrivere. Gli strumenti diventano quelli veri sulla scrivania.
+1. Apertura del quaderno (✅ approvata da Nicolò e messa nell'app per il mensile; 🟡 da fare: penne vere sulla scrivania, poi annuale, Hoekédex e Dreams allo stesso modo; prototipo: `prototypes/open/apertura.html`): toccandolo parte l'animazione e il quaderno APERTO resta appoggiato sulla scrivania con la scrivania di contorno (legno, lampada, astuccio, penne). Non più una schermata a tutto schermo: le pagine vere dell'app stanno sul quaderno aperto; zoom con due dita per avvicinarsi e scrivere. Gli strumenti diventano quelli veri sulla scrivania.
    - Fatto nel prototipo (seconda prova, approvata come direzione: "così è già meglio"):
      - 3D vero con la prospettiva della foto: tavolo inclinato di 19,6°, camera a 2940 px, calcolati dai due quaderni della foto.
      - Foto della scrivania senza i due quaderni neri (`assets/scene/src/desk-empty.webp`, generata con Higgsfield, 1,75 crediti); i quaderni sono ritagli della foto vera, raddrizzati.
@@ -293,6 +296,8 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 
 ### Scrivania
 - `#deskScene` in `index.html`: la foto (1520×2688) copre lo schermo (`--k`); zone da toccare (`data-go`) ed etichette in px della foto. In `app.js`: `setView('desk')`, `deskIntro()`, `deskBack()`, `deskLabels()`. L'immagine è nella cache del service worker (funziona offline).
+- Tavolo 3D in `#deskScene`: `#dsView` (perspective 2940px, origine 760/1344) > `#dsTable` (rotateX 19,64°) con `#dsYearNb` (ritaglio annuale) e `#nb` (mensile costruito già aperto, messo all'inizio dov'è nella foto con `NB_START`). In `app.js` (sezione "mensile che si apre sulla scrivania"): `nbOpen()`, `nbPlay()` (tutte le animazioni finiscono a `NB_END` così `nbClose()` le riavvolge insieme con `reverse()`), `nbReset()` (al PIN), `nbPages()` copia `#sp0` (senza id; `#p0/#p1` diventano `.pg0/.pg1`, per questo il CSS usa `:is(#p0,.pg0)`) nella carta 3D, solo da guardare.
+- Pagine vere sul quaderno 3D: classe `desk3d` su `<body>` (scena dietro con z-index 0, comandi sopra). `nbCorners()` legge sullo schermo i 4 angoli della carta (marcatori `.nb-mk`, misurati dal browser con la prospettiva), `homography()` calcola la `matrix3d` che porta `#spreads` su quegli angoli; `nbFit()` (chiamata da `applyZoom()`) mescola quella matrice con lo zoom dritto di sempre in base a quanto hai ingrandito (fino a 1,7× diventa dritta) e scurisce la scena (`#dsDark`). `.nb-light` dentro `#spreads` è la luce della lampada sulle pagine vere.
 
 ### Collegamenti tra quaderni
 - Il giorno del mensile con Sex = Sì tiene `hoek: <id scheda>`. Le volte della scheda = volte segnate a mano (`pastTimes`) + questi giorni: se cancelli il Sì o lo metti rosso, la scheda scende di 1.

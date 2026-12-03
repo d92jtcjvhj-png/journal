@@ -1,8 +1,8 @@
 // Service worker: fa funzionare l'app anche senza internet.
 // Quando cambi il codice, aumenta VERSION.
-const VERSION = 'v56';
+const VERSION = 'v57';
 const CACHE = 'journal-' + VERSION;
-const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'assets/scene/desk.webp'];
+const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'assets/scene/desk-empty.webp', 'assets/scene/nb-month.webp', 'assets/scene/nb-year.webp', 'assets/scene/el-year.webp'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

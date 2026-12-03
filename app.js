@@ -175,7 +175,7 @@ async function openApp(){
   flipNoCols();
   applyTheme();
   const now = new Date(); S.y = now.getFullYear(); S.m = now.getMonth();
-  $('#lock').hidden = true; $('#app').hidden = false; pinBuf=''; setView('desk', false);
+  $('#lock').hidden = true; $('#app').hidden = false; pinBuf=''; nbReset(); setView('desk', false);
   if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
   renderAll();
   deskIntro();
@@ -275,7 +275,9 @@ function renderAll(){
 }
 function setView(v, render=true){
   S.view = v;
-  $('#deskScene').hidden = v!=='desk';
+  const on3d = v==='month' && NB.open; // mensile aperto sulla scrivania: la scena resta dietro
+  $('#deskScene').hidden = v!=='desk' && !on3d;
+  document.body.classList.toggle('desk3d', on3d);
   if (v==='desk'){ deskLabels(); deskFit(); return; }
   const book = v==='month' || v==='year' || v==='hoek'; // mensile, annuale e Hoekédex: quaderno aperto con lo zoom
   $('#book').hidden = !book; $('#sogni').hidden = v!=='sogni';
@@ -1409,9 +1411,9 @@ async function saveYearPhoto(data, y){
 // ---------- scrivania (fase 5) ----------
 // La foto (1520×2688) copre lo schermo; le zone da toccare e le etichette sono in px della foto.
 function deskFit(){ $('#dsCam').style.setProperty('--k', Math.max(innerWidth/1520, innerHeight/2688)); }
-addEventListener('resize', () => { if (S.view==='desk') deskFit(); });
+addEventListener('resize', () => { if (S.view==='desk' || NB.open){ deskFit(); NB.pts = null; } });
 // etichette: la scritta si rimpicciolisce se è più larga dell'etichetta (es. "September")
-const DS_LABELS = {dsYear:{size:122, max:300}, dsMonth:{size:74, max:236}}; // larghezza utile dell'etichetta, px della foto
+const DS_LABELS = {dsYear:{size:104, max:300}, dsMonth:{size:62, max:258}}; // larghezza utile dell'etichetta, px del ritaglio
 function deskLabels(d = new Date()){
   $('#dsYear').textContent = d.getFullYear(); $('#dsMonth').textContent = MESI[d.getMonth()];
   for (const [id, {size, max}] of Object.entries(DS_LABELS)){
@@ -1431,6 +1433,7 @@ let deskBusy = false;
 $('#deskScene').addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b || deskBusy) return;
   deskBusy = true;
+  if (b.dataset.go==='month') return nbOpen();
   const go = b.dataset.go, k = parseFloat(getComputedStyle($('#dsCam')).getPropertyValue('--k')) || 1;
   const cx = parseFloat(b.style.left) + parseFloat(b.style.width)/2, cy = parseFloat(b.style.top) + parseFloat(b.style.height)/2;
   const dx = 760 - cx, dy = 1344 - cy;
@@ -1447,9 +1450,135 @@ $('#deskScene').addEventListener('click', e => {
     deskBusy = false;
   };
 });
+// ---------- mensile che si apre sulla scrivania (fase 5, dal prototipo prototypes/open/apertura.html) ----------
+// Il quaderno 3D è costruito già aperto; all'inizio è messo dov'è nella foto. L'animazione: l'annuale viene spinto
+// via, il mensile viene davanti, l'elastico si sfila, la copertina gira, tre fogli si sfogliano. Alla fine le pagine
+// vere dell'app vengono messe sopra la carta del quaderno (stessa prospettiva) e si raddrizzano quando ingrandisci.
+const NB = {open:false, anims:[], pts:null, segs:null};
+const NB_M = {x:935, y:1567, w:452.8, h:730.3, r:-0.0468}, NB_F = {x:760, y:1340, w:480, h:850};
+const NB_START = `translate(${NB_M.x-NB_F.x + NB_M.w/2}px,${NB_M.y-NB_F.y + NB_M.h/2}px) rotate(${NB_M.r}rad) translate(${-NB_M.w/2}px,${-NB_M.h/2}px) scale(${NB_M.w/NB_F.w},${NB_M.h/NB_F.h})`;
+const NB_END = 5000; // tutte le animazioni finiscono insieme (così chiudendo si riavvolgono insieme)
+$('#nb').style.transform = NB_START;
+// copia delle pagine vere del mese dentro la carta (solo da guardare: niente id, niente tocchi)
+function nbPages(){
+  const sp = $('#sp0'), h = sp.offsetHeight || 1062, sx = NB_F.w*2/1200, sy = NB_F.h/h;
+  const copy = () => { const c = sp.cloneNode(true); c.removeAttribute('id'); c.hidden = false;
+    c.querySelectorAll('[id]').forEach(el => { if (el.id==='p0') el.classList.add('pg0'); if (el.id==='p1') el.classList.add('pg1'); el.removeAttribute('id'); });
+    c.style.transform = `scale(${sx},${sy})`; return c; };
+  $('#nbPgL').replaceChildren(copy()); $('#nbPgR').replaceChildren(copy()); $('#nbPgLf').replaceChildren(copy());
+  $('#nbPgLf').firstChild.style.left = '0';
+}
+function nbPlay(){
+  const A = NB.anims = [];
+  const E = (el, kf, o) => { o = Object.assign({fill:'both', delay:0}, o); o.endDelay = NB_END - o.delay - o.duration; const a = el.animate(kf, o); A.push(a); return a; };
+  // 1. l'annuale viene spinto di lato: parte deciso, l'attrito lo rallenta, resta sul tavolo
+  E($('#dsYearNb'), [{transform:'translate(0,0) rotate(-2.47deg)'},{transform:'translate(-720px,390px) rotate(-14deg)'}], {duration:900, easing:'cubic-bezier(.25,.75,.35,1)'});
+  // 2. il mensile viene davanti a te, sul tavolo
+  E($('#nb'), [{transform:NB_START},{transform:'translate(0,0) rotate(0) scale(1,1)'}], {duration:1000, delay:250, easing:'cubic-bezier(.45,0,.25,1)'});
+  // 3. l'elastico (ricerca "Elastico quaderno apertura 3D"): cucito nella copertina dietro, si sfila con il centro
+  // che va a destra (curva "<"), gli estremi scivolano agli angoli (prima l'alto), poi scatta attorno al bordo destro
+  // con un piccolo rimbalzo e resta in piedi contro il bordo della copertina dietro
+  const EL = {duration:1500, delay:1200}, N = 14, X = 419, EDGE = 492, H = 872, Z0 = 56, SEG = 100;
+  if (!NB.segs){ NB.segs = []; for (let i=0;i<N;i++){ const d = document.createElement('div'); d.className = 'elseg'; $('#nbElx').append(d); NB.segs.push(d); } }
+  const ks = NB.segs.map(() => []), kx = [], ke = [];
+  const sm = v => v<=0 ? 0 : v>=1 ? 1 : v*v*(3-2*v), cl = v => Math.max(0, Math.min(1, v));
+  for (let f=0; f<=60; f++){
+    const ms = f/60*EL.duration;
+    let xt, xb, mx, my, z, tail = 1, wScale = 1;
+    const lift = sm(cl(ms/150)), pull = sm(cl((ms-120)/480));
+    const slideT = sm(cl((ms-250)/450)), slideB = sm(cl((ms-290)/450));
+    mx = X + 8*lift + pull*(EDGE + 44 - X - 8);
+    xb = X + slideB*(EDGE + 2 - X); xt = X + slideT*(EDGE + 2 - X);
+    my = H/2 + (slideB - slideT)*90; z = Z0 + 7*lift;
+    if (ms > 780){
+      const q = cl((ms-780)/130), qi = q*q*q;
+      let xs = EDGE + 44 - qi*41;
+      if (ms > 910){ const t = ms - 910; xs = EDGE + 3 + 15*Math.exp(-t/80)*Math.cos(2*Math.PI*t/120); }
+      xt = xb = mx = xs; my = H/2; z = Z0 + 7 - qi*(Z0 + 3); tail = 0; wScale = 1 - 0.8*qi;
+    }
+    const P0 = [xt, 0], P2 = [xb, H], C = [2*mx - (xt+xb)/2, 2*my - H/2];
+    const at = t => [(1-t)*(1-t)*P0[0] + 2*(1-t)*t*C[0] + t*t*P2[0], (1-t)*(1-t)*P0[1] + 2*(1-t)*t*C[1] + t*t*P2[1]];
+    for (let i=0;i<N;i++){
+      const p = at(i/N), q2 = at((i+1)/N), dx = q2[0]-p[0], dy = q2[1]-p[1];
+      ks[i].push({transform:`translate(${p[0]}px,${p[1]}px) rotate(${-Math.atan2(dx, dy)*180/Math.PI}deg) scale(${wScale},${(Math.hypot(dx, dy) + 1.5)/SEG})`});
+    }
+    kx.push({transform:`translateZ(${z}px)`});
+    ke.push({transform:`translate(${xb - X}px,0) rotateX(-90deg)`, opacity:tail});
+  }
+  NB.segs.forEach((d,i) => E(d, ks[i], EL)); E($('#nbElx'), kx, EL); E($('#nbElE'), ke, EL);
+  E($('#nbElStub'), [{opacity:0},{opacity:0,offset:.85},{opacity:1}], EL);
+  // 4. la copertina gira attorno al dorso (lo scambio davanti/retro è fatto a mano: Safari non rispetta sempre backface-visibility)
+  const C = {duration:1100, delay:2750};
+  E($('#nbCover'), [{transform:'translateZ(54px) rotateY(0deg)', easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'translateZ(54px) rotateY(-95deg)', offset:.5, easing:'cubic-bezier(.1,.4,.25,1)'},{transform:'translateZ(1px) rotateY(-180deg)'}], C);
+  E($('#nbCover .back'), [{visibility:'visible'},{visibility:'visible',offset:.98},{visibility:'hidden'}], {duration:C.duration+700, delay:C.delay});
+  E($('#nbCover .front'), [{opacity:1},{opacity:1,offset:.47},{opacity:0,offset:.4701},{opacity:0}], C);
+  E($('#nbCover .back'), [{opacity:0},{opacity:0,offset:.47},{opacity:1,offset:.4701},{opacity:1}], C);
+  E($('#nbCover .front .shade'), [{opacity:0},{opacity:.15,offset:.25},{opacity:.55,offset:.47}], C);
+  E($('#nbCover .back .shade'), [{opacity:.6,offset:0},{opacity:.6,offset:.47},{opacity:.1,offset:.8},{opacity:0}], C);
+  E($('#nbCast'), [{opacity:0},{opacity:.8,offset:.35},{opacity:.35,offset:.6},{opacity:0,offset:.85},{opacity:0}], C);
+  E($('#nbLeft'), [{visibility:'hidden'},{visibility:'hidden',offset:.6},{visibility:'visible',offset:.6001},{visibility:'visible'}], C);
+  // 5. si sfogliano tre fogli; l'ultimo porta la pagina sinistra
+  [['#nbLf1',3650],['#nbLf2',3790],['#nbLf3',3930]].forEach(([id,d],i) => {
+    const L = {duration:i===2 ? 800 : 620, delay:d};
+    E($(id), [{transform:'translateZ(51px) rotateY(0deg)', easing:'cubic-bezier(.45,0,.9,.7)'},{transform:'translateZ(60px) rotateY(-90deg)', offset:.45, easing:'cubic-bezier(.1,.4,.3,1)'},{transform:`translateZ(${27+i*.3}px) rotateY(-180deg)`}], L);
+    E($(id+' .front'), [{opacity:1},{opacity:1,offset:.45},{opacity:0,offset:.4501},{opacity:0}], L);
+    E($(id+' .back'), [{opacity:0},{opacity:0,offset:.45},{opacity:1,offset:.4501},{opacity:1}], L);
+    E($(id+' .front .shade'), [{opacity:0},{opacity:.35,offset:.45}], L);
+    E($(id+' .back .shade'), [{opacity:.45,offset:0},{opacity:.45,offset:.45},{opacity:0}], L);
+  });
+  E($('#nbBlockR'), [{'--t':'50px'},{'--t':'26px'}], {duration:900, delay:3700, easing:'ease-in-out'});
+  E($('#nbBlockL'), [{'--t':'0px'},{'--t':'24px'}], {duration:900, delay:3700, easing:'ease-in-out'});
+  // quando l'ultimo foglio è giù restano le pagine vere; i fogli girati spariscono (Safari sbaglia l'ordine di profondità)
+  const endLeaf = 3930+800;
+  ['#nbLf1','#nbLf2','#nbLf3'].forEach(id => E($(id), [{visibility:'visible'},{visibility:'hidden'}], {duration:1, delay:endLeaf}));
+  E($('#nbPgL'), [{visibility:'hidden'},{visibility:'visible'}], {duration:1, delay:endLeaf});
+  // la vista si avvicina un poco al quaderno aperto
+  E($('#dsWorld'), [{transform:'scale(1)'},{transform:'scale(1)',offset:.3},{transform:'translateY(-30px) scale(1.03)'}], {duration:4900, easing:'cubic-bezier(.4,0,.2,1)'});
+  return Promise.all(A.map(a => a.finished.catch(()=>{})));
+}
+function nbOpen(){
+  const n = new Date(); S.y = n.getFullYear(); S.m = n.getMonth(); Z.spread = 0; showSpreadReset();
+  NB.open = true; NB.pts = null;
+  $('#dsDark').getAnimations().forEach(a => a.cancel());
+  document.body.classList.add('nbAnim');
+  setView('month');
+  requestAnimationFrame(() => { nbPages(); nbPlay().then(() => {
+    if (!NB.open) return;
+    document.body.classList.remove('nbAnim'); deskBusy = false;
+    layoutZoom(true);
+    if (S.view==='month') for (const el of [$('#app>.top'), $('#tabs'), $('#book'), $('#desk')]) el.animate([{opacity:0},{opacity:1}], {duration:350, easing:'ease-out'});
+  }); });
+}
+// Chiudere: le pagine vere tornano nella copia, tutto si riavvolge (più veloce)
+function nbClose(){
+  if (deskBusy) return; deskBusy = true;
+  if (S.view==='month') nbPages();
+  NB.open = false; NB.pts = null;
+  setView('desk');
+  spreads.style.transform = ''; $('#dsDark').style.opacity = '';
+  NB.anims.forEach(a => { a.playbackRate = 1.8; a.reverse(); });
+  Promise.all(NB.anims.map(a => a.finished.catch(()=>{}))).then(() => { NB.anims.forEach(a => a.cancel()); NB.anims = []; deskBusy = false; });
+}
+// Senza animazione (es. blocco col PIN): il quaderno torna chiuso al suo posto
+function nbReset(){ NB.anims.forEach(a => a.cancel()); NB.anims = []; NB.open = false; NB.pts = null; document.body.classList.remove('desk3d','nbAnim'); spreads.style.transform = ''; deskBusy = false; }
+// Dove stanno sullo schermo i 4 angoli della carta del quaderno aperto (li misura il browser, con la prospettiva)
+function nbCorners(){
+  const p = c => { const r = $(`#nb .nb-mk[data-c=${c}]`).getBoundingClientRect(); return [r.left, r.top]; };
+  return [p('tl'), p('tr'), p('br'), p('bl')];
+}
+// Prospettiva che porta il rettangolo w×h sui 4 punti q (matrice CSS matrix3d)
+function homography(w, h, q){
+  const src = [[0,0],[w,0],[w,h],[0,h]], A = [], B = [];
+  src.forEach(([x,y],i) => { const [X,Y] = q[i]; A.push([x,y,1,0,0,0,-X*x,-X*y]); B.push(X); A.push([0,0,0,x,y,1,-Y*x,-Y*y]); B.push(Y); });
+  for (let c=0;c<8;c++){ let p=c; for (let r=c+1;r<8;r++) if (Math.abs(A[r][c])>Math.abs(A[p][c])) p=r; [A[c],A[p]]=[A[p],A[c]]; [B[c],B[p]]=[B[p],B[c]];
+    for (let r=0;r<8;r++) if (r!==c){ const f=A[r][c]/A[c][c]; for (let k=c;k<8;k++) A[r][k]-=f*A[c][k]; B[r]-=f*B[c]; } }
+  const [a,b,c,d,e,f,g,hh] = B.map((v,i)=>v/A[i][i]);
+  return [a,d,0,g, b,e,0,hh, 0,0,1,0, c,f,0,1];
+}
 function showSpreadReset(){ $('#sp0').hidden = false; $('#sp1').hidden = true; document.querySelectorAll('#tabs button').forEach((b,j)=>b.classList.toggle('on', j===0)); }
 // Indietro: dal quaderno alla scrivania (la scrivania riappare e si allontana un po')
 function deskBack(){
+  if (NB.open) return nbClose();
   setView('desk');
   $('#dsWorld').animate([{transform:'scale(1.08)'},{transform:'scale(1)'}], {duration:600, easing:'cubic-bezier(.2,.8,.2,1)'});
   $('#dsDark').animate([{opacity:.7},{opacity:0}], {duration:500, easing:'ease-out', fill:'forwards'});
@@ -1468,6 +1597,19 @@ function applyZoom(){
   spreads.style.width = spreadW() + 'px';
   sizer.style.width = spreadW()*Z.s + 'px';
   sizer.style.height = spreads.offsetHeight*Z.s + 'px';
+  if (S.view==='month' && NB.open && !document.body.classList.contains('nbAnim')) nbFit();
+}
+// Mensile sulla scrivania: da lontano le pagine stanno sulla carta del quaderno 3D (prospettiva); ingrandendo con
+// due dita si raddrizzano piano fino alla pagina dritta di sempre, e la scrivania dietro si scurisce.
+function nbFit(){
+  if (!NB.pts) NB.pts = nbCorners();
+  const r = sizer.getBoundingClientRect(), q = NB.pts.map(([x,y]) => [x - r.left, y - r.top]);
+  const Hm = homography(spreadW(), spreads.offsetHeight, q);
+  const u = Math.max(0, Math.min(1, (Z.s/Z.fit - 1)/0.7)), e = u*u*(3-2*u);
+  const F = [Z.s,0,0,0, 0,Z.s,0,0, 0,0,1,0, 0,0,0,1];
+  spreads.style.transform = `matrix3d(${Hm.map((v,i) => v + (F[i]-v)*e).join(',')})`;
+  $('#dsDark').style.opacity = (e*0.75).toFixed(3);
+  $('#spreads .nb-light').style.opacity = (1 - e).toFixed(3);
 }
 function layoutZoom(reset){
   if (!['month','year','hoek'].includes(S.view) || book.hidden) return;
