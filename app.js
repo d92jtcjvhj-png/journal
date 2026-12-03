@@ -1454,19 +1454,23 @@ $('#deskScene').addEventListener('click', e => {
 // Il quaderno 3D è costruito già aperto; all'inizio è messo dov'è nella foto. L'animazione: l'annuale viene spinto
 // via, il mensile viene davanti, l'elastico si sfila, la copertina gira, tre fogli si sfogliano. Alla fine le pagine
 // vere dell'app vengono messe sopra la carta del quaderno (stessa prospettiva) e si raddrizzano quando ingrandisci.
-const NB = {open:false, anims:[], pts:null, segs:null};
+const NB = {open:false, anims:[], pts:null, segs:null, gen:0}; // gen: i timer di un'apertura/chiusura vecchia non fanno più niente
 const NB_M = {x:935, y:1567, w:452.8, h:730.3, r:-0.0468}, NB_F = {x:760, y:1340, w:480, h:850};
 const NB_START = `translate(${NB_M.x-NB_F.x + NB_M.w/2}px,${NB_M.y-NB_F.y + NB_M.h/2}px) rotate(${NB_M.r}rad) translate(${-NB_M.w/2}px,${-NB_M.h/2}px) scale(${NB_M.w/NB_F.w},${NB_M.h/NB_F.h})`;
 const NB_END = 4300; // tutte le animazioni finiscono insieme (così chiudendo si riavvolgono insieme)
 $('#nb').style.transform = NB_START;
 // copia delle pagine vere (solo da guardare: niente id, niente tocchi) dentro la carta del quaderno 3D
 const nbSpread = () => Z.spread===1 ? $('#sp1') : $('#sp0');
-function nbCopy(sp){
+// side 'l' o 'r': si copia solo quella pagina (l'altra resta vuota), così il quaderno 3D resta leggero per Safari
+function nbCopy(sp, side){
   const h = sp.offsetHeight || 1062, c = sp.cloneNode(true); c.removeAttribute('id'); c.hidden = false;
+  c.children[side==='l' ? 1 : 0].replaceChildren();
   c.querySelectorAll('[id]').forEach(el => { if (el.id==='p0') el.classList.add('pg0'); if (el.id==='p1') el.classList.add('pg1'); el.removeAttribute('id'); });
   c.style.transform = `scale(${NB_F.w*2/1200},${NB_F.h/h})`; return c;
 }
-function nbPages(){ const sp = nbSpread(); for (const id of ['#nbPgL','#nbPgR','#nbPgC']) $(id).replaceChildren(nbCopy(sp)); }
+function nbPages(){ const sp = nbSpread(); $('#nbPgL').replaceChildren(nbCopy(sp,'l')); $('#nbPgR').replaceChildren(nbCopy(sp,'r')); }
+// quando sopra ci sono le pagine vere, le copie sotto non servono: si tolgono (meno memoria sull'iPhone)
+function nbFree(){ for (const el of document.querySelectorAll('#nb .nb-pg')) el.replaceChildren(); }
 // Elastico del mensile: 14 segmenti che seguono una curva; i fotogrammi si calcolano una volta sola.
 // Da chiuso (fotogramma 0) è teso sulla copertina: i segmenti sono creati e messi lì subito, anche prima di aprire.
 const NB_EL = {N:14, X:419, EDGE:492, H:872, Z0:56, SEG:100};
@@ -1527,40 +1531,41 @@ function nbPlay(){
   E($('#nbCover .back .shade'), [{opacity:.6,offset:0},{opacity:.6,offset:.47},{opacity:.1,offset:.8},{opacity:0}], C);
   E($('#nbCast'), [{opacity:0},{opacity:.8,offset:.35},{opacity:.35,offset:.6},{opacity:0,offset:.85},{opacity:0}], C);
   E($('#nbLeft'), [{visibility:'hidden'},{visibility:'hidden',offset:.6},{visibility:'visible',offset:.6001},{visibility:'visible'}], C);
-  // 5. il quaderno di ogni mese si apre all'inizio: la prima pagina sinistra è dentro la copertina, niente fogli da sfogliare
-  E($('#nbPgL'), [{visibility:'hidden'},{visibility:'visible'}], {duration:1, delay:C.delay+C.duration});
+  // 5. il quaderno di ogni mese si apre all'inizio (niente fogli da sfogliare): appena la copertina è giù compare la prima pagina sinistra
+  E($('#nbPgL'), [{opacity:0},{opacity:1}], {duration:250, delay:C.delay+C.duration});
   // la vista si avvicina un poco al quaderno aperto
   E($('#dsWorld'), [{transform:'scale(1)'},{transform:'scale(1)',offset:.3},{transform:'translateY(-30px) scale(1.03)'}], {duration:4100, easing:'cubic-bezier(.4,0,.2,1)'});
-  return Promise.all(A.map(a => a.finished.catch(()=>{})));
+  // fine con un timer: su Safari a volte la promessa "finished" delle animazioni non arriva mai (l'app restava bloccata)
+  return new Promise(r => setTimeout(r, NB_END + 60));
 }
 function nbOpen(){
   const n = new Date(); S.y = n.getFullYear(); S.m = n.getMonth(); Z.spread = 0; showSpreadReset();
-  NB.open = true; NB.pts = null; camSet(1, 0, 0);
+  NB.open = true; NB.pts = null; camSet(1, 0, 0); const g = ++NB.gen;
   $('#dsDark').getAnimations().forEach(a => a.cancel());
   document.body.classList.add('nbAnim');
   setView('month');
   requestAnimationFrame(() => { nbPages(); nbPlay().then(() => {
-    if (!NB.open) return;
+    if (!NB.open || g!==NB.gen) return;
     document.body.classList.remove('nbAnim'); deskBusy = false;
-    layoutZoom(true);
+    layoutZoom(true); nbFree();
     if (S.view==='month') for (const el of [$('#app>.top'), $('#tabs'), $('#book'), $('#desk')]) el.animate([{opacity:0},{opacity:1}], {duration:350, easing:'ease-out'});
   }); });
 }
 // Chiudere: le pagine vere tornano nella copia, tutto si riavvolge (più veloce)
 function nbClose(){
   if (deskBusy) return; deskBusy = true;
-  if (S.view==='month'){ nbPages(); $('#dsMonth').textContent = MESI[S.m]; } // si chiude il quaderno del mese che guardavi
-  NB.open = false; NB.pts = null;
+  nbPages(); $('#dsMonth').textContent = MESI[S.m]; // si chiude il quaderno del mese che guardavi
+  NB.open = false; NB.pts = null; const g = ++NB.gen;
   setView('desk');
   spreads.style.transform = '';
   const back = () => { NB.anims.forEach(a => { a.playbackRate = 1.8; a.reverse(); });
-    Promise.all(NB.anims.map(a => a.finished.catch(()=>{}))).then(() => { NB.anims.forEach(a => a.cancel()); NB.anims = []; deskBusy = false; deskLabels(); }); };
+    setTimeout(() => { if (g!==NB.gen) return; NB.anims.forEach(a => a.cancel()); NB.anims = []; deskBusy = false; deskLabels(); }, NB_END/1.8 + 80); };
   // se eri ingrandito, prima la vista torna indietro
-  if (CAM.s > 1.001){ const sc = $('#deskScene'), from = sc.style.transform; camSet(1, 0, 0); sc.animate([{transform:from},{transform:'none'}], {duration:350, easing:'cubic-bezier(.3,0,.2,1)'}).finished.then(back); }
+  if (CAM.s > 1.001){ const sc = $('#deskScene'), from = sc.style.transform; camSet(1, 0, 0); sc.animate([{transform:from},{transform:'none'}], {duration:350, easing:'cubic-bezier(.3,0,.2,1)'}); setTimeout(back, 360); }
   else back();
 }
 // Senza animazione (es. blocco col PIN): il quaderno torna chiuso al suo posto
-function nbReset(){ NB.anims.forEach(a => a.cancel()); NB.anims = []; NB.open = false; NB.pts = null; NB.turning = false; camSet(1, 0, 0); document.body.classList.remove('desk3d','nbAnim','nbTurn'); spreads.style.transform = ''; deskBusy = false; }
+function nbReset(){ NB.gen++; NB.anims.forEach(a => a.cancel()); NB.anims = []; NB.open = false; NB.pts = null; NB.turning = false; camSet(1, 0, 0); document.body.classList.remove('desk3d','nbAnim','nbTurn'); spreads.style.transform = ''; deskBusy = false; }
 // Zoom sul mensile aperto: si ingrandisce tutta la scena insieme, come una foto (la pagina resta giù sul tavolo, in prospettiva)
 const CAM = {s:1, x:0, y:0}, CAM_MAX = 4;
 function camSet(s, x, y){
@@ -1573,9 +1578,9 @@ function camSet(s, x, y){
 // change() cambia doppia pagina o mese; le pagine vere si nascondono mentre gira e ricompaiono sopra la carta nuova.
 function nbTurn(dir, change){
   if (NB.turning) return; NB.turning = true;
-  const oldSp = nbCopy.bind(null, nbSpread()); const oL = oldSp(), oR = oldSp();
+  const old = nbSpread(), oL = nbCopy(old,'l'), oR = nbCopy(old,'r');
   change();
-  const nw = nbSpread(); const nL = nbCopy(nw), nR = nbCopy(nw), nL2 = nbCopy(nw), nR2 = nbCopy(nw);
+  const nw = nbSpread(), nL = nbCopy(nw,'l'), nR = nbCopy(nw,'r');
   const leaf = $('#nbLeaf'), [front, back] = leaf.querySelectorAll('.nb-pg');
   document.body.classList.add('nbTurn');
   if (dir > 0){ $('#nbPgR').replaceChildren(nR); $('#nbPgL').replaceChildren(oL); front.replaceChildren(oR); back.replaceChildren(nL); }
@@ -1588,11 +1593,10 @@ function nbTurn(dir, change){
     leaf.querySelector('.front .shade').animate([{opacity:0},{opacity:.35,offset:.45}], T),
     leaf.querySelector('.back .shade').animate([{opacity:.45,offset:0},{opacity:.45,offset:.45},{opacity:0}], T),
   ];
-  Promise.all(as.map(a => a.finished.catch(()=>{}))).then(() => {
-    $('#nbPgL').replaceChildren(nL2); $('#nbPgR').replaceChildren(nR2);
+  setTimeout(() => {
     as.forEach(a => a.cancel()); NB.turning = false;
-    document.body.classList.remove('nbTurn'); layoutZoom(true);
-  });
+    document.body.classList.remove('nbTurn'); layoutZoom(true); nbFree();
+  }, 780);
 }
 const nbOn = () => S.view==='month' && NB.open;
 // Dove stanno sullo schermo i 4 angoli della carta del quaderno aperto (li misura il browser, con la prospettiva)
