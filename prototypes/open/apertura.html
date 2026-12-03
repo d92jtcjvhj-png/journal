@@ -195,5 +195,10 @@ function play(){
   E($('#world'), [{transform:'scale(1)'},{transform:'scale(1)',offset:.3},{transform:'translateY(-30px) scale(1.03)'}], {duration:4900, delay:T0, easing:'cubic-bezier(.4,0,.2,1)'});
 }
 window.play = play;
+// Prova sull'iPhone: parte da sola quando le immagini sono pronte; tocca per rivederla.
+if (!/[?&]manual/.test(location.search)){
+  Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(()=>{}))]).then(() => setTimeout(play, 600));
+  addEventListener('click', () => { document.getAnimations().forEach(a => a.cancel()); setTimeout(play, 300); });
+}
 </script>
 </body></html>
