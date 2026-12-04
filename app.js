@@ -1732,6 +1732,7 @@ const ZMAX = 3, spreadW = () => nbOn() ? NB.cfg.sw : S.view==='year' ? 1400 : 12
 const book = $('#book'), sizer = $('#sizer'), spreads = $('#spreads');
 const Z = {s:1, fit:1, spread:0};
 function applyZoom(){
+  if (nbOn()) nbScale(); // prima la larghezza vera della doppia pagina (Hoekédex: dipende dall'altezza), poi le misure
   spreads.style.transform = `scale(${Z.s})`;
   spreads.style.width = spreadW() + 'px';
   sizer.style.width = spreadW()*Z.s + 'px';
@@ -1746,7 +1747,7 @@ function nbScale(){
   c.s = c.ph/h; c.sw = 2*c.pw/c.s; document.body.style.setProperty('--nbSW', c.sw+'px');
 }
 function nbFit(){
-  nbScale();
+  nbScale(); spreads.style.width = spreadW() + 'px'; // il contenitore (e la luce .nb-light dentro) largo quanto la doppia pagina
   if (!NB.pts) NB.pts = nbCorners().map(([x,y]) => [(x - CAM.x)/CAM.s, (y - CAM.y)/CAM.s]); // angoli con la vista non ingrandita
   const r = sizer.getBoundingClientRect(), q = NB.pts.map(([x,y]) => [x*CAM.s + CAM.x - r.left, y*CAM.s + CAM.y - r.top]);
   spreads.style.transform = `matrix3d(${homography(spreadW(), spreads.offsetHeight, q).join(',')})`;
