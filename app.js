@@ -272,6 +272,7 @@ function renderAll(){
   renderP0(); renderP1(); renderP2(); renderP3();
   fitP1(); refitSoon();
   layoutZoom();
+  if (NB.open && !NB.turning) nbSync();
 }
 function setView(v, render=true){
   S.view = v;
@@ -1469,8 +1470,15 @@ function nbCopy(sp, side){
   c.style.transform = `scale(${NB_F.w*2/1200},${NB_F.h/h})`; return c;
 }
 function nbPages(){ const sp = nbSpread(); $('#nbPgL').replaceChildren(nbCopy(sp,'l')); $('#nbPgR').replaceChildren(nbCopy(sp,'r')); }
-// quando sopra ci sono le pagine vere, le copie sotto non servono: si tolgono (meno memoria sull'iPhone)
-function nbFree(){ for (const el of document.querySelectorAll('#nb .nb-pg')) el.replaceChildren(); }
+// Le copie sulla carta restano sotto le pagine vere: quando scrivi un dato Safari ridisegna le pagine vere (in prospettiva
+// ci mette un attimo) e intanto si vede la copia sotto invece della carta vuota. La copia si aggiorna dopo, quando
+// le pagine vere sono già ridisegnate (così non si vede mai il bianco). Il foglio che gira invece si svuota.
+function nbFree(){ for (const el of document.querySelectorAll('#nbLeaf .nb-pg')) el.replaceChildren(); }
+let nbSyncT = 0;
+function nbSync(){
+  clearTimeout(nbSyncT);
+  nbSyncT = setTimeout(() => { if (nbOn() && !NB.turning && !document.body.classList.contains('nbAnim')) nbPages(); }, 900);
+}
 // Elastico del mensile: 14 segmenti che seguono una curva; i fotogrammi si calcolano una volta sola.
 // Da chiuso (fotogramma 0) è teso sulla copertina: i segmenti sono creati e messi lì subito, anche prima di aprire.
 const NB_EL = {N:14, X:419, EDGE:492, H:872, Z0:56, SEG:100};
