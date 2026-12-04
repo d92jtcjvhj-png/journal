@@ -15,6 +15,7 @@
   --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* Safari su iPhone ingrandiva da solo il testo delle pagine larghe (la scrittura non stava più sulle righe) */
 html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;background:var(--desk);color:var(--paper);
   font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overscroll-behavior:none}
 button{touch-action:manipulation;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
@@ -648,7 +649,19 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .desk3d #spreads .spread{box-shadow:none;border-radius:0}
 .nb-light{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none}
 .nb-light>i{right:auto;width:50%}.nb-light>i+i{left:50%;right:0}
+/* luce della lampada sulle pagine vere: quasi tutta dipinta nello sfondo della doppia pagina (background-blend-mode). Prima era
+   tutta in un livello in mix-blend-mode sopra le pagine, e Safari a volte non lo disegnava a strisce: la pagina restava bianca lì */
+.desk3d #spreads>.spread{background-color:var(--paper);background-repeat:no-repeat;background-size:50% 100%;background-position:0 0,0 0,100% 0,100% 0;background-blend-mode:multiply;
+  background-image:linear-gradient(270deg,rgba(120,80,45,1),rgba(205,150,100,1) 5%,rgba(255,220,180,1) 11%,rgba(255,255,255,0) 20%),
+    radial-gradient(ellipse 160% 130% at 20% -5%,rgb(255,230,198) 0%,rgb(248,214,171) 45%,rgb(214,167,116) 100%),
+    linear-gradient(90deg,rgba(120,80,45,1),rgba(205,150,100,1) 5%,rgba(255,220,180,1) 11%,rgba(255,255,255,0) 20%),
+    radial-gradient(ellipse 160% 130% at -15% -5%,rgb(255,230,198) 0%,rgb(247,212,167) 45%,rgb(211,163,110) 100%)}
+/* sopra resta una luce leggera in multiply (tinge anche foto e riquadri bianchi): se Safari non la disegna in un punto
+   la differenza si vede appena. Sfondo × luce leggera = la luce piena di prima. */
 .desk3d .nb-light{display:block}
+.desk3d .nb-light>i:first-child{background:radial-gradient(ellipse 160% 130% at 20% -5%,rgb(255,237,216) 0%,rgb(249,226,201) 45%,rgb(226,199,176) 100%)}
+.desk3d .nb-light>i+i{background:radial-gradient(ellipse 160% 130% at -15% -5%,rgb(255,237,216) 0%,rgb(248,224,199) 45%,rgb(224,196,174) 100%)}
+.desk3d #spreads .page,.desk3d #spreads .hk-card .hk-lines{background-color:transparent}
 .nbAnim #app>.top,.nbAnim #app>.tabs,.nbAnim #app>main,.nbAnim #app>.desk,.nbTurn #book{visibility:hidden}
 .ds-hot{position:absolute;background:none;border:0;border-radius:24px;padding:0}
 .ds-menu{position:absolute;right:10px;top:calc(var(--safe-t) + 6px);color:#f3dfbd;text-shadow:0 1px 4px rgba(0,0,0,.6)}
