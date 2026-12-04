@@ -258,7 +258,7 @@ function toast(msg, undo){
   const t = $('#toast'); clearTimeout(toastT);
   t.innerHTML = esc(msg) + (undo ? ' <button>Undo</button>' : '');
   t.hidden = false;
-  if (undo) t.querySelector('button').onclick = () => { undo(); t.hidden = true; };
+  if (undo) t.querySelector('button').onclick = () => { PW.skip = Date.now(); undo(); t.hidden = true; }; // annulla: niente penna che scrive
   toastT = setTimeout(()=> t.hidden = true, undo ? 4500 : 2200);
 }
 function snapshot(k = mkey(S.y,S.m)){ const copy = JSON.parse(JSON.stringify(month(k))); return () => { S.months[k] = copy; save(k); renderAll(); }; }
@@ -301,7 +301,12 @@ let nbHoldT = 0;
 function nbHold(){
   if (!nbOn() || document.body.classList.contains('nbAnim') || NB.turning) return;
   document.body.classList.add('nbHold'); clearTimeout(nbHoldT);
-  nbHoldT = setTimeout(() => { document.body.classList.remove('nbHold'); spreads.animate([{opacity:.01},{opacity:1}], {duration:180, easing:'ease-out'}); }, 750);
+  nbHoldT = setTimeout(nbRelease, 750);
+}
+function nbRelease(){
+  if (PW.on) return;   // mentre la penna scrive si vede la copia: la pagina vera ricompare alla fine
+  if (!document.body.classList.contains('nbHold')) return;
+  document.body.classList.remove('nbHold'); spreads.animate([{opacity:.01},{opacity:1}], {duration:180, easing:'ease-out'});
 }
 function setView(v, render=true){
   S.view = v;
@@ -1569,7 +1574,7 @@ function nbCopy(sp, side){
   const h = sp.offsetHeight || NB.cfg.ch, k = NB.cfg.ph/h;   // stessa scala in larghezza e altezza: niente foto schiacciate
   c.style.setProperty('--nbSW', 2*NB.cfg.pw/k + 'px'); c.style.transform = `scale(${k})`; return c;
 }
-function nbPages(){ const sp = nbSpread(); $('#nbPgL').replaceChildren(nbCopy(sp,'l')); $('#nbPgR').replaceChildren(nbCopy(sp,'r')); }
+function nbPages(){ const sp = nbSpread(); PW.key = pwKey(); $('#nbPgL').replaceChildren(nbCopy(sp,'l')); $('#nbPgR').replaceChildren(nbCopy(sp,'r')); }
 // Le copie sulla carta restano sotto le pagine vere: quando scrivi un dato Safari ridisegna le pagine vere (in prospettiva
 // ci mette un attimo) e intanto si vede la copia sotto invece della carta vuota. La copia si aggiorna dopo, quando
 // le pagine vere sono già ridisegnate (così non si vede mai il bianco). Il foglio che gira invece si svuota.
@@ -1577,7 +1582,149 @@ function nbFree(){ for (const el of document.querySelectorAll('#nbLeaf .nb-pg'))
 let nbSyncT = 0;
 function nbSync(){
   clearTimeout(nbSyncT);
-  nbSyncT = setTimeout(() => { if (nbOn() && !NB.turning && !document.body.classList.contains('nbAnim')) nbPages(); }, 1100);
+  nbSyncT = setTimeout(() => { if (PW.on) return nbSync(); if (nbOn() && !NB.turning && !document.body.classList.contains('nbAnim')) nbPages(); }, 1100);
+}
+// ---------- penna che scrive (v71) ----------
+// Quaderno aperto sulla scrivania con una penna in mano: quando un dato cambia sulla pagina, la penna vera vola sulla
+// pagina, lo scrive (il testo compare dietro la punta, riga per riga) e torna al suo posto; i pennarelli colorano la
+// casella con due passate; la gomma strofina e la scritta sparisce. In tutto ~1,2 s.
+// Come: la pagina vera resta invisibile (nbHold) e l'animazione si fa sulla COPIA sotto (nbPgL/nbPgR), confrontata
+// con la pagina vera nuova: si sostituiscono nella copia solo i pezzi cambiati. Alla fine la pagina vera ricompare.
+const PW = {on:false, gen:0, key:'', tapX:0, tapY:0, skip:0};
+const PEN_TIP = {black:[8,480], green:[25,478], red:[18,481], eraser:[71,128]}; // punta nel ritaglio (px della foto)
+const pwKey = () => [NB.kind, S.view, Z.spread, S.y, S.m, S.hkSpread, S.sgSpread].join();
+function pwSig(el){
+  let s = el.tagName + '|' + (el.hidden ? 'h' : '');
+  for (const a of el.attributes){ if (a.name==='id' || a.name==='style') continue;
+    s += '|' + a.name + '=' + (a.name==='class' ? a.value.replace(/\bpg[01]\b/g,'').trim() : a.value); }
+  for (const n of el.childNodes) if (n.nodeType===3) s += '|' + n.data;
+  return s;
+}
+// copia di un pezzo della pagina vera come fa nbCopy (niente id; le pagine #p0/#p1 tengono il loro stile)
+function pwClone(n){ const c = n.cloneNode(true); for (const el of [c, ...c.querySelectorAll('[id]')]){ if (el.id==='p0') el.classList.add('pg0'); if (el.id==='p1') el.classList.add('pg1'); el.removeAttribute('id'); } return c; }
+const pwTop = els => els.filter(e => !els.some(o => o!==e && o.contains(e)));
+const pwPath = (el, root) => { const p = []; while (el && el!==root){ p.unshift([...el.parentNode.children].indexOf(el)); el = el.parentNode; } return p; };
+const pwAt = (root, p) => p.reduce((e,i) => e?.children[i], root);
+function pwRect(rs){ const l=Math.min(...rs.map(r=>r.left)), t=Math.min(...rs.map(r=>r.top)), r=Math.max(...rs.map(r=>r.right)), b=Math.max(...rs.map(r=>r.bottom)); return {left:l, top:t, right:r, bottom:b, width:r-l, height:b-t}; }
+const pwNear = (rs) => { let bi = 0, bd = Infinity; rs.forEach((r,i) => { const dx = Math.max(r.left-PW.tapX, 0, PW.tapX-r.right), dy = Math.max(r.top-PW.tapY, 0, PW.tapY-r.bottom), d = dx*dx+dy*dy; if (d<bd){ bd=d; bi=i; } }); return bi; };
+// cosa è cambiato in una pagina (side 0/1): coppie vecchio→nuovo da sostituire nella copia
+function pwDiff(side){
+  const real = nbSpread()?.children[side], copy = $(side ? '#nbPgR' : '#nbPgL').firstElementChild?.children[side];
+  if (!real || !copy) return null;
+  const A = [...copy.querySelectorAll('*')], B = [...real.querySelectorAll('*')];
+  if (A.length===B.length){
+    const ch = []; for (let i=0;i<A.length;i++) if (pwSig(A[i])!==pwSig(B[i])) ch.push(i);
+    if (!ch.length) return null;
+    const olds = pwTop(ch.map(i => A[i])), set = new Set(olds);
+    return {pairs: ch.filter(i => set.has(A[i])).map(i => [A[i], B[i]])};
+  }
+  // elementi aggiunti o tolti: si sostituisce il più piccolo contenitore comune
+  let p = 0; while (p<A.length && p<B.length && pwSig(A[p])===pwSig(B[p])) p++;
+  let s = 0; while (s<A.length-p && s<B.length-p && pwSig(A[A.length-1-s])===pwSig(B[B.length-1-s])) s++;
+  const nb = B.slice(p, B.length-s), na = A.slice(p, A.length-s);
+  // contenitore comune (stesso percorso nella copia e nella pagina vera) che contiene tutti i pezzi tolti e aggiunti
+  const ps = [...pwTop(nb).map(e => pwPath(e.parentNode, real)), ...pwTop(na).map(e => pwPath(e.parentNode, copy))];
+  if (!ps.length) return null;
+  const cp = ps.reduce((a, b) => { let n = 0; while (n<a.length && n<b.length && a[n]===b[n]) n++; return a.slice(0, n); });
+  const lca = pwAt(real, cp), oldL = pwAt(copy, cp);
+  if (!lca || !oldL || oldL.tagName!==lca.tagName) return {whole:true};
+  return {pairs:[[oldL, lca]], inner: pwTop(nb).map(e => pwPath(e, lca)), olds: pwTop(na)};
+}
+function pwWatch(){
+  if (!nbOn() || NB.turning || document.body.classList.contains('nbAnim')) return;
+  if (pwKey()!==PW.key) return;   // le copie sono di un'altra doppia pagina
+  if (PW.on) return;   // mentre la penna lavora, altri ritocchi della pagina (adattamenti, ecc.) li sistema nbSync alla fine
+  if (!S.tool || Date.now()-PW.skip < 600 || !$('#nbPgL').firstElementChild) return;
+  const ds = [0,1].map(pwDiff).filter(Boolean);
+  if (!ds.length || ds.some(d => d.whole)) return;
+  pwRun(ds);
+}
+setTimeout(() => new MutationObserver(() => pwWatch()).observe(spreads, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['class','hidden','src','d','points','cx','cy','r','x','y','width','height']}));
+document.addEventListener('click', e => { if (e.target.closest?.('#book')) { PW.tapX = e.clientX; PW.tapY = e.clientY; } }, true);
+function pwRun(ds){
+  const tool = S.tool, gen = ++PW.gen;
+  // nella copia: i pezzi nuovi (nascosti dove la penna deve ancora passare) al posto dei vecchi
+  const items = [];   // {el (nella copia), old}
+  const olds = [];
+  for (const d of ds) for (const [o, n] of d.pairs){
+    if (tool==='eraser'){ olds.push(...(d.olds || [o])); items.push({o, n}); continue; }
+    const c = pwClone(n); o.replaceWith(c);
+    const tgts = d.inner ? d.inner.map(p => pwAt(c, p)).filter(Boolean) : [c];
+    tgts.forEach(t => items.push({el:t}));
+  }
+  document.body.classList.add('nbHold'); clearTimeout(nbHoldT);
+  PW.on = true;
+  const pen = document.querySelector(`.ds-pen[data-tool="${tool}"]`), pn = pen.querySelector('.pn');
+  // dove scrivere: il pezzo più vicino al tocco (gli altri compaiono alla fine)
+  let main, rest;
+  if (tool==='eraser'){ main = olds; rest = []; }
+  else { const rs = items.map(i => i.el.getBoundingClientRect()), k = pwNear(rs); main = [items[k].el]; rest = items.filter((_,i) => i!==k).map(i => i.el); }
+  rest.forEach(e => e.style.visibility = 'hidden');
+  // righe da percorrere (rettangoli sullo schermo)
+  const box = pwRect(main.map(e => e.getBoundingClientRect()));
+  let lines = [];
+  if (tool!=='eraser'){
+    const el = main[0], hasText = /\S/.test(el.textContent) && el.tagName!=='IMG' && !el.closest('svg');
+    if (hasText){ const r = document.createRange(); r.selectNodeContents(el);
+      const rs = [...r.getClientRects()].filter(q => q.width>1 && q.height>1);
+      for (const q of rs){ const L = lines.find(x => Math.abs(x.top-q.top) < q.height*.5);   // stessa riga
+        if (L){ L.left = Math.min(L.left,q.left); L.right = Math.max(L.right,q.right); L.bottom = Math.max(L.bottom,q.bottom); } else lines.push({left:q.left,right:q.right,top:q.top,bottom:q.bottom}); }
+      lines.sort((a,b) => a.top-b.top); }
+    if (!lines.length) lines = [{left:box.left,right:box.right,top:box.top,bottom:box.top+box.height/2},{left:box.left,right:box.right,top:box.top+box.height/2,bottom:box.bottom}];
+    lines = lines.slice(0, 8);
+  }
+  // la penna che vola: stessa grandezza di quella sul tavolo
+  const pr = pn.getBoundingClientRect(), sc = pr.width / parseFloat(pn.style.width), [tx,ty] = PEN_TIP[tool];
+  const fly = document.createElement('img'); fly.id = 'penFly'; fly.src = pn.src; fly.alt = '';
+  fly.style.width = pr.width+'px'; fly.style.height = pr.height+'px'; fly.style.filter = `drop-shadow(${22*sc}px ${32*sc}px ${16*sc}px rgba(0,0,0,.55))`;
+  document.body.appendChild(fly); pen.classList.add('fly');
+  const home = [pr.left + tx*sc, pr.top + ty*sc];
+  const place = (x, y, rot=0) => fly.style.transform = `translate(${x - tx*sc}px,${y - ty*sc}px) rotate(${rot}deg)`;
+  place(...home);
+  const FLY = 260, WORK = 700, BACK = 260, T = FLY+WORK+BACK;
+  const ease = q => q<.5 ? 2*q*q : 1-Math.pow(-2*q+2,2)/2;
+  // percorso della punta mentre lavora: p 0..1 → [x,y]; e quanto si vede del pezzo nuovo
+  const total = lines.reduce((s,L) => s + (L.right-L.left), 0) || 1;
+  const at = p => { let d = p*total;
+    for (let i=0;i<lines.length;i++){ const L = lines[i], w = L.right-L.left; if (d <= w || i===lines.length-1) return {i, f: w ? Math.min(1, d/w) : 1}; d -= w; } };
+  const tipAt = (p, t) => {
+    if (tool==='eraser'){ const k = Math.sin(p*Math.PI*7), ax = Math.max(box.width*.42, pr.width*.22), ay = Math.max(box.height*.25, pr.width*.06);
+      return [box.left + box.width/2 + ax*k, box.top + box.height/2 + ay*Math.sin(p*Math.PI*2.5)]; }
+    const {i, f} = at(p), L = lines[i], h = L.bottom-L.top;
+    return [L.left + f*(L.right-L.left), L.bottom - h*.25 + Math.sin(t/22)*h*.12];
+  };
+  const el0 = main[0], er = el0.getBoundingClientRect();
+  const clip = p => {   // percentuali dentro il pezzo: righe già scritte intere, quella corrente fino alla punta
+    const {i, f} = at(p), L = lines[i], W = er.width||1, H = er.height||1;
+    const top = Math.max(0, (L.top-er.top)/H*100), bot = i===lines.length-1 ? 100 : Math.min(100, (lines[i+1].top-er.top)/H*100);
+    const x = Math.min(100, Math.max(0, (L.left + f*(L.right-L.left) - er.left)/W*100 + 1));
+    el0.style.clipPath = `polygon(0% 0%,100% 0%,100% ${top}%,${x}% ${top}%,${x}% ${bot}%,0% ${bot}%)`;
+  };
+  if (tool!=='eraser') clip(0);
+  const start = tipAt(0, 0), t0 = performance.now();
+  let done = false;
+  const finish = PW.finish = () => {
+    if (done) return; done = true; fly.remove(); pen.classList.remove('fly');
+    if (tool==='eraser') for (const {o, n} of items) o.replaceWith(pwClone(n));
+    else { el0.style.clipPath = ''; rest.forEach(e => e.style.visibility = ''); }
+    PW.on = false; PW.finish = null; nbRelease(); nbSync();
+  };
+  const frame = now => {
+    if (done || gen!==PW.gen) return;
+    const t = now - t0;
+    if (t < FLY){ const q = ease(t/FLY), lift = Math.sin(q*Math.PI)*40*sc*3;
+      place(home[0] + (start[0]-home[0])*q, home[1] + (start[1]-home[1])*q - lift); }
+    else if (t < FLY+WORK){ const p = (t-FLY)/WORK, [x,y] = tipAt(p, t); place(x, y);
+      if (tool==='eraser') olds.forEach(e => e.style.opacity = String(Math.max(0, 1 - p*1.25)));
+      else clip(p); }
+    else if (t < T){ if (tool!=='eraser') el0.style.clipPath = '';
+      const q = ease((t-FLY-WORK)/BACK), end = tipAt(1, FLY+WORK), lift = Math.sin(q*Math.PI)*40*sc*3;
+      place(end[0] + (home[0]-end[0])*q, end[1] + (home[1]-end[1])*q - lift); }
+    else return finish();
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  setTimeout(finish, T + 600);   // per sicurezza (Safari a volte salta i fotogrammi)
 }
 // Elastico: 14 segmenti che seguono una curva; i fotogrammi si calcolano una volta per quaderno.
 // Da chiuso (fotogramma 0) è teso sulla copertina, dove nella foto c'era l'elastico.
@@ -1716,7 +1863,7 @@ function nbTurn(dir, change){
   ];
   setTimeout(() => {
     as.forEach(a => a.cancel()); NB.turning = false;
-    document.body.classList.remove('nbTurn'); layoutZoom(true); nbFree();
+    document.body.classList.remove('nbTurn'); layoutZoom(true); nbFree(); nbPages(); // copie della doppia pagina nuova (servono alla penna che scrive)
   }, 780);
 }
 const nbOn = () => NB.open && S.view===NB.kind;

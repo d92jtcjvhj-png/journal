@@ -555,6 +555,9 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 #dsPens .pn{transform-origin:50% 50%;transition:transform .28s cubic-bezier(.2,.8,.3,1.2),filter .28s ease-out;filter:drop-shadow(0 0 0 rgba(0,0,0,0))}
 #dsPens .ds-pen.on .sh{opacity:0}
 #dsPens .ds-pen.on .pn{transform:translate(-8px,-22px) scale(1.05);filter:drop-shadow(22px 32px 16px rgba(0,0,0,.55))}
+#dsPens .ds-pen.fly .pn{visibility:hidden}
+/* penna che scrive: vola sopra le pagine, alzata (stessa ombra di quando è in mano) */
+#penFly{position:fixed;left:0;top:0;z-index:3;pointer-events:none;transform-origin:0 0;filter:drop-shadow(22px 32px 16px rgba(0,0,0,.55));will-change:transform}
 /* etichette scritte a mano dal codice (cambiano da sole con mese e anno), sui ritagli dei quaderni */
 .ds-label{position:absolute;font-family:Caveat,"Bradley Hand",cursive;font-weight:700;color:#2a221b;white-space:nowrap;
   transform:translate(-50%,-50%) rotate(var(--r));opacity:.9;pointer-events:none;

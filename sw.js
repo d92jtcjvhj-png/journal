@@ -1,6 +1,6 @@
 // Service worker: fa funzionare l'app anche senza internet.
 // Quando cambi il codice, aumenta VERSION.
-const VERSION = 'v70';
+const VERSION = 'v71';
 const CACHE = 'journal-' + VERSION;
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'assets/scene/desk-clear.webp', 'assets/scene/nb-month.webp', 'assets/scene/el-month.webp', 'assets/scene/nb-year.webp', 'assets/scene/el-year.webp', 'assets/scene/nb-hoek.webp', 'assets/scene/el-hoek.webp', 'assets/scene/nb-dreams.webp', 'assets/scene/el-dreams.webp', 'assets/scene/pen-black.webp', 'assets/scene/pen-green.webp', 'assets/scene/pen-red.webp', 'assets/scene/pen-eraser.webp', 'assets/scene/sh-black.webp', 'assets/scene/sh-green.webp', 'assets/scene/sh-red.webp', 'assets/scene/sh-eraser.webp', 'assets/fonts/gaegu-acc-400.woff2', 'assets/fonts/gaegu-acc-700.woff2', 'assets/fonts/nanum-acc.woff2'];
 
