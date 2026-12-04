@@ -1,3 +1,8 @@
+/* lettere accentate (à è é ì ò ù ç …) per i font scritti a mano che non le hanno (Gaegu, Nanum Pen Script):
+   costruite con i tratti dello stesso font (assets/fonts, vedi PROGETTO.md); il browser le usa solo per quelle lettere */
+@font-face{font-family:'Gaegu Acc';font-weight:400;src:url(assets/fonts/gaegu-acc-400.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Gaegu Acc';font-weight:700;src:url(assets/fonts/gaegu-acc-700.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Nanum Pen Acc';font-weight:400;src:url(assets/fonts/nanum-acc.woff2) format('woff2');font-display:swap}
 /* Fase 1: grafica semplice, carta a quadretti. Lo stile realistico arriva in fase 4. */
 :root{
   --desk:#2b1d12; --desk2:#3a2818;
@@ -15,6 +20,7 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;backgro
 button{touch-action:manipulation;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
 .hand{font-family:Caveat,"Bradley Hand","Segoe Print",cursive;font-weight:700}
+.page .hand{font-family:var(--hb)} /* sulle pagine anche i numeri grandi seguono lo stile scelto */
 
 /* PIN */
 .lock{position:fixed;inset:0;display:grid;place-items:center;
@@ -393,7 +399,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 
 /* ---- 3. Pastello ---- */
 .th-3{--paper:#fffdf9;--grid:rgba(160,135,125,.13);--ink:#3b3a40;--ink2:#8a8590;--g:#86c195;--r:#ee9c93;
-  --m1:#ee9c93;--m2:#f5bf95;--m3:#f4dc8f;--m4:#bfe0ad;--m5:#86c195;--ht:'Gaegu',cursive;--hb:'Gaegu',cursive}
+  --m1:#ee9c93;--m2:#f5bf95;--m3:#f4dc8f;--m4:#bfe0ad;--m5:#86c195;--ht:'Gaegu','Gaegu Acc',Caveat,cursive;--hb:'Gaegu','Gaegu Acc',Caveat,cursive}
 .th-3 .page{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.3%20%200%200%200%200%200.25%20%200%200%200%200%200.15%20%200%200%200%20.03%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:220px 220px,13px 13px,13px 13px}
 .th-3 .c:is(.y,.n,.m1,.m2,.m3,.m4,.m5),.th-3 .ymood i:is(.m1,.m2,.m3,.m4,.m5),.th-3 .yg-d u{background:linear-gradient(160deg,rgba(255,255,255,.45),transparent 50%),var(--cc);border:none;border-radius:6px}
 .th-3 .c{border-radius:6px;border-color:rgba(59,58,64,.35)}
@@ -412,7 +418,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 
 /* ---- 4. Vintage stilografica ---- */
 .th-4{--paper:#efe2c4;--grid:rgba(120,85,45,.16);--ink:#2d2117;--ink2:#6b5a45;--g:#6b8f55;--r:#b3553f;
-  --m1:#b3553f;--m2:#cf8640;--m3:#d4b14f;--m4:#9db872;--m5:#55794a;--ht:'Covered By Your Grace',cursive;--hb:'Nanum Pen Script',cursive}
+  --m1:#b3553f;--m2:#cf8640;--m3:#d4b14f;--m4:#9db872;--m5:#55794a;--ht:'Covered By Your Grace',cursive;--hb:'Nanum Pen Script','Nanum Pen Acc',Caveat,cursive}
 .th-4 .page{font-size-adjust:.5;background-image:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(110,70,25,.22)),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27220%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.7%27%20numOctaves%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.35%20%200%200%200%200%200.25%20%200%200%200%200%200.1%20%200%200%200%20.15%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),
   linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100% 100%,220px 220px,13px 13px,13px 13px}
 .th-4 .c:is(.y,.n,.m1,.m2,.m3,.m4,.m5),.th-4 .ymood i:is(.m1,.m2,.m3,.m4,.m5),.th-4 .yg-d u{border:none;border-radius:3px 6px 4px 5px;box-shadow:0 0 1.5px var(--cc);
