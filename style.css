@@ -724,7 +724,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 /* Hoekédex: il racconto scritto sulle righe; --lh = distanza tra le righe, la scrittura la segue */
 .hk-card .hk-lines{--lh:30px;display:block;overflow:hidden;cursor:pointer;font-size:calc(var(--lh) * .72);line-height:var(--lh);
   padding:calc(var(--lh) * .14) 2px 0;
-  background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),color-mix(in srgb,var(--ink) 45%,transparent) calc(var(--lh) - 1px) var(--lh));
+  background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),color-mix(in srgb,var(--ink) 45%,transparent) calc(var(--lh) - 1px) var(--lh)) var(--paper);
   background-position:0 0}
 .hk-tx{display:block;white-space:pre-wrap;word-break:break-word}
 .hk-card .hk-lines{position:relative}

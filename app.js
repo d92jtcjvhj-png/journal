@@ -527,7 +527,7 @@ function fitHk(){
     if (tx.textContent) for (l of [30,28,26,24,22,21,20,19,18,17,16,15,14,13,12,11,10]){ box.style.setProperty('--lh', l+'px'); if (fits()) break; }
     // le righe stanno appena sotto la base della scrittura, qualunque sia il font: le sposto dove cade la base vera
     const base = bl.offsetTop;
-    box.style.backgroundPositionY = (base + Math.round(l*.1) - (l - 1)) + 'px';
+    box.style.backgroundPositionY = (base + Math.round(l*.22) - (l - 1)) + 'px'; // riga poco sotto la base: le lettere galleggiano sopra
   }
 }
 // Le misure cambiano quando arriva il font vero: rifai quando i font sono pronti e, per sicurezza
