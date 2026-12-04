@@ -265,6 +265,7 @@ function wheelSheet(title, selects, onOk){
 
 // ---------- render ----------
 function renderAll(){
+  nbHold();
   $('#monthTitle').textContent = S.view==='hoek' ? 'Hoekédex' : S.view==='sogni' ? 'Dreams' : S.view==='year' ? `Year ${S.y}` : `${MESI[S.m]} ${S.y}`;
   if (S.view==='hoek') renderHoek();
   else if (S.view==='sogni') renderSogni();
@@ -272,6 +273,15 @@ function renderAll(){
   else { renderP0(); renderP1(); renderP2(); renderP3(); fitP1(); refitSoon(); }
   layoutZoom();
   if (NB.open && !NB.turning) nbSync();
+}
+// Quaderno 3D aperto: quando la pagina vera cambia, Safari la ridisegna in prospettiva a pezzi e per un attimo
+// si vedeva mezza bianca. Per quel momento la pagina vera diventa invisibile e si vede la copia sotto (quella di prima);
+// poi la pagina vera ricompare già ridisegnata e la copia si aggiorna (nbSync).
+let nbHoldT = 0;
+function nbHold(){
+  if (!nbOn() || document.body.classList.contains('nbAnim') || NB.turning) return;
+  document.body.classList.add('nbHold'); clearTimeout(nbHoldT);
+  nbHoldT = setTimeout(() => { document.body.classList.remove('nbHold'); spreads.animate([{opacity:.01},{opacity:1}], {duration:180, easing:'ease-out'}); }, 750);
 }
 function setView(v, render=true){
   S.view = v;
@@ -510,10 +520,14 @@ function fitBoxes(){
 function fitHk(){
   if ($('#sp3').hidden || $('#book').hidden) return;
   for (const box of $('#sp3').querySelectorAll('.hk-lines')){
-    const tx = box.firstElementChild; box.style.removeProperty('--lh');
-    if (!tx.textContent) continue;
-    const fits = () => { const z = zoomOf(box); return tx.getBoundingClientRect().bottom <= box.getBoundingClientRect().bottom - 2 * z + 0.5; };
-    for (const l of [30,28,26,24,22,21,20,19,18,17,16,15,14]){ box.style.setProperty('--lh', l+'px'); if (fits()) break; }
+    const tx = box.firstElementChild, bl = tx.firstElementChild; box.style.removeProperty('--lh');
+    // misure di impaginazione (offset*), non sullo schermo: valgono anche col quaderno 3D in prospettiva
+    const fits = () => tx.offsetTop + tx.offsetHeight <= box.clientHeight - 2;
+    let l = 30;
+    if (tx.textContent) for (l of [30,28,26,24,22,21,20,19,18,17,16,15,14,13,12,11,10]){ box.style.setProperty('--lh', l+'px'); if (fits()) break; }
+    // le righe stanno appena sotto la base della scrittura, qualunque sia il font: le sposto dove cade la base vera
+    const base = bl.offsetTop;
+    box.style.backgroundPositionY = (base + Math.round(l*.1) - (l - 1)) + 'px';
   }
 }
 // Le misure cambiano quando arriva il font vero: rifai quando i font sono pronti e, per sicurezza
@@ -1015,7 +1029,7 @@ function hoekCardHtml(c, i, total, pen){
           <button class="hk-star hk-voice" data-f="voice"><span class="hk-lbl">Voice</span>${stars(c.voice)}<i>${c.voice ? fmtNum(c.voice) : ''}</i></button>
         </div>
       </div>
-      <div class="hk-lines" role="button" data-f="pensiero"><span class="hk-tx">${esc(c.pensiero||'')}</span></div>
+      <div class="hk-lines" role="button" data-f="pensiero"><span class="hk-tx"><i class="hk-bl"></i>${esc(c.pensiero||'')}</span></div>
       <p class="hk-pg">${i+1}</p>
     </div>`;
 }
@@ -1532,8 +1546,8 @@ function nbCopy(sp, side){
   const c = sp.cloneNode(true); c.removeAttribute('id'); c.hidden = false;
   c.children[side==='l' ? 1 : 0].replaceChildren();
   c.querySelectorAll('[id]').forEach(el => { if (el.id==='p0') el.classList.add('pg0'); if (el.id==='p1') el.classList.add('pg1'); el.removeAttribute('id'); });
-  const h = sp.offsetHeight || NB.cfg.ch;
-  c.style.transform = `scale(${NB.cfg.s},${NB.cfg.ph/h})`; return c;
+  const h = sp.offsetHeight || NB.cfg.ch, k = NB.cfg.ph/h;   // stessa scala in larghezza e altezza: niente foto schiacciate
+  c.style.setProperty('--nbSW', 2*NB.cfg.pw/k + 'px'); c.style.transform = `scale(${k})`; return c;
 }
 function nbPages(){ const sp = nbSpread(); $('#nbPgL').replaceChildren(nbCopy(sp,'l')); $('#nbPgR').replaceChildren(nbCopy(sp,'r')); }
 // Le copie sulla carta restano sotto le pagine vere: quando scrivi un dato Safari ridisegna le pagine vere (in prospettiva
@@ -1543,7 +1557,7 @@ function nbFree(){ for (const el of document.querySelectorAll('#nbLeaf .nb-pg'))
 let nbSyncT = 0;
 function nbSync(){
   clearTimeout(nbSyncT);
-  nbSyncT = setTimeout(() => { if (nbOn() && !NB.turning && !document.body.classList.contains('nbAnim')) nbPages(); }, 900);
+  nbSyncT = setTimeout(() => { if (nbOn() && !NB.turning && !document.body.classList.contains('nbAnim')) nbPages(); }, 1100);
 }
 // Elastico: 14 segmenti che seguono una curva; i fotogrammi si calcolano una volta per quaderno.
 // Da chiuso (fotogramma 0) è teso sulla copertina, dove nella foto c'era l'elastico.
@@ -1580,6 +1594,8 @@ function nbElFrames(){
 }
 for (let i=0;i<NB_SEG.N;i++){ const d = document.createElement('div'); d.className = 'elseg'; $('#nbElx').append(d); NB.segs.push(d); }
 nbConfig('month');
+// copertine già caricate e decodificate: aprendo Hoekédex o Dreams la copertina c'è subito (prima per un attimo era nera)
+const NB_IMGS = Object.values(NB_CFG).map(c => { const i = new Image(); i.src = `assets/scene/${c.img}.webp`; i.decode?.().catch(() => {}); return i; });
 function nbPlay(){
   const A = NB.anims = [], c = NB.cfg, k = NB.kind;
   const E = (el, kf, o) => { o = Object.assign({fill:'both', delay:0}, o); o.endDelay = NB_END - o.delay - o.duration; const a = el.animate(kf, o); A.push(a); return a; };
@@ -1628,12 +1644,13 @@ function nbOpen(kind){
   $('#dsDark').getAnimations().forEach(a => a.cancel());
   document.body.classList.add('nbAnim');
   setView(kind);
-  requestAnimationFrame(() => { nbPages(); nbPlay().then(() => {
+  const cov = $('#nbCoverImg'), ready = cov.complete && cov.naturalWidth ? Promise.resolve() : (cov.decode ? cov.decode() : new Promise(r => cov.onload = r)).catch(() => {});
+  ready.then(() => requestAnimationFrame(() => { if (g!==NB.gen) return; nbPages(); nbPlay().then(() => {
     if (!NB.open || g!==NB.gen) return;
     document.body.classList.remove('nbAnim'); deskBusy = false;
     layoutZoom(true);
     if (nbOn()) for (const el of [$('#app>.top'), $('#tabs'), $('#book'), $('#desk')]) el.animate([{opacity:0},{opacity:1}], {duration:350, easing:'ease-out'});
-  }); });
+  }); }));
 }
 // Chiudere: le pagine vere tornano nella copia, tutto si riavvolge (più veloce)
 function nbClose(){
@@ -1722,7 +1739,14 @@ function applyZoom(){
   if (nbOn() && !document.body.classList.contains('nbAnim')) nbFit();
 }
 // Mensile sulla scrivania: le pagine vere stanno sulla carta del quaderno 3D (stessa prospettiva) e seguono lo zoom della scena.
+// La pagina dell'app può essere più alta del previsto (es. Hoekédex con tante foto): la scala si ricalcola dall'altezza vera,
+// uguale in larghezza e altezza, e la doppia pagina si allarga di conseguenza (margini più larghi, niente deformazioni).
+function nbScale(){
+  const h = nbSpread()?.offsetHeight, c = NB.cfg; if (!h) return;
+  c.s = c.ph/h; c.sw = 2*c.pw/c.s; document.body.style.setProperty('--nbSW', c.sw+'px');
+}
 function nbFit(){
+  nbScale();
   if (!NB.pts) NB.pts = nbCorners().map(([x,y]) => [(x - CAM.x)/CAM.s, (y - CAM.y)/CAM.s]); // angoli con la vista non ingrandita
   const r = sizer.getBoundingClientRect(), q = NB.pts.map(([x,y]) => [x*CAM.s + CAM.x - r.left, y*CAM.s + CAM.y - r.top]);
   spreads.style.transform = `matrix3d(${homography(spreadW(), spreads.offsetHeight, q).join(',')})`;

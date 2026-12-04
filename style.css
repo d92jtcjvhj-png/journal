@@ -727,6 +727,8 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
   background:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),color-mix(in srgb,var(--ink) 45%,transparent) calc(var(--lh) - 1px) var(--lh));
   background-position:0 0}
 .hk-tx{display:block;white-space:pre-wrap;word-break:break-word}
+.hk-card .hk-lines{position:relative}
+.hk-bl{display:inline-block;width:0;height:0;vertical-align:baseline}
 
 /* BASED IN: riga piccola sotto la nazionalità */
 .hk-base{display:flex;align-items:baseline;gap:4px;text-align:left;font-family:var(--hb);font-size:17px;color:var(--ink);margin-top:-6px;min-width:0}
@@ -748,3 +750,6 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .sg-h{margin-bottom:10px}
 .sg-e.cont{padding-top:0}
 .sg-num{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-family:var(--hb);font-size:17px;color:var(--ink2)}
+
+/* quaderno 3D: pagina vera invisibile mentre Safari la ridisegna (si vede la copia sotto) */
+.nbHold #spreads{opacity:.01}
