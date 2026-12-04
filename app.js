@@ -1641,38 +1641,60 @@ function pwWatch(){
 }
 setTimeout(() => new MutationObserver(() => pwWatch()).observe(spreads, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['class','hidden','src','d','points','cx','cy','r','x','y','width','height']}));
 document.addEventListener('click', e => { if (e.target.closest?.('#book')) { PW.tapX = e.clientX; PW.tapY = e.clientY; } }, true);
+// Posizioni: Safari sbaglia i rettangoli degli elementi in 3D (soprattutto da ingrandito). Si misura la pagina vera
+// senza prospettiva (coordinate della doppia pagina) e si porta sullo schermo con la stessa prospettiva di nbFit.
+function pwMap(){
+  const r = sizer.getBoundingClientRect(), q = NB.pts.map(([x,y]) => [x*CAM.s + CAM.x - r.left, y*CAM.s + CAM.y - r.top]);
+  const [a,d,,g, b,e,,hh, , , , , c,f] = homography(spreadW(), spreads.offsetHeight, q);
+  return (x, y) => { const w = g*x + hh*y + 1; return [(a*x + b*y + c)/w + r.left, (d*x + e*y + f)/w + r.top]; };
+}
+function pwScreenBox(L, map){ const P = [[L.left,L.top],[L.right,L.top],[L.right,L.bottom],[L.left,L.bottom]].map(([x,y]) => map(x,y));
+  return pwRect(P.map(([x,y]) => ({left:x, right:x, top:y, bottom:y}))); }
+// posizione di layout (senza trasformazioni) di un elemento della copia rispetto alla sua radice
+function pwOff(el, root){
+  while (el && !(el instanceof HTMLElement)) el = el.parentElement;
+  const abs = e => { let x = 0, y = 0; while (e){ x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y]; };
+  const [x, y] = abs(el), [rx, ry] = abs(root);
+  return {left:x-rx, top:y-ry, right:x-rx+el.offsetWidth, bottom:y-ry+el.offsetHeight, width:el.offsetWidth, height:el.offsetHeight};
+}
 function pwRun(ds){
   const tool = S.tool, gen = ++PW.gen;
   // nella copia: i pezzi nuovi (nascosti dove la penna deve ancora passare) al posto dei vecchi
-  const items = [];   // {el (nella copia), old}
+  const items = [];   // {el (nella copia), real (nella pagina vera)}
   const olds = [];
   for (const d of ds) for (const [o, n] of d.pairs){
     if (tool==='eraser'){ olds.push(...(d.olds || [o])); items.push({o, n}); continue; }
     const c = pwClone(n); o.replaceWith(c);
-    const tgts = d.inner ? d.inner.map(p => pwAt(c, p)).filter(Boolean) : [c];
-    tgts.forEach(t => items.push({el:t}));
+    const tgts = d.inner ? d.inner.map(p => [pwAt(c, p), pwAt(n, p)]).filter(x => x[0] && x[1]) : [[c, n]];
+    tgts.forEach(([el, real]) => items.push({el, real}));
   }
   document.body.classList.add('nbHold'); clearTimeout(nbHoldT);
   PW.on = true;
   const pen = document.querySelector(`.ds-pen[data-tool="${tool}"]`), pn = pen.querySelector('.pn');
-  // dove scrivere: il pezzo più vicino al tocco (gli altri compaiono alla fine)
-  let main, rest;
-  if (tool==='eraser'){ main = olds; rest = []; }
-  else { const rs = items.map(i => i.el.getBoundingClientRect()), k = pwNear(rs); main = [items[k].el]; rest = items.filter((_,i) => i!==k).map(i => i.el); }
-  rest.forEach(e => e.style.visibility = 'hidden');
-  // righe da percorrere (rettangoli sullo schermo)
-  const box = pwRect(main.map(e => e.getBoundingClientRect()));
-  let lines = [];
-  if (tool!=='eraser'){
-    const el = main[0], hasText = /\S/.test(el.textContent) && el.tagName!=='IMG' && !el.closest('svg');
-    if (hasText){ const r = document.createRange(); r.selectNodeContents(el);
-      const rs = [...r.getClientRects()].filter(q => q.width>1 && q.height>1);
+  // misure senza prospettiva (coordinate della doppia pagina)
+  const tr = spreads.style.transform; spreads.style.transform = 'none';
+  const o0 = spreads.getBoundingClientRect(), loc = r => ({left:r.left-o0.left, top:r.top-o0.top, right:r.right-o0.left, bottom:r.bottom-o0.top, width:r.width, height:r.height});
+  let map = pwMap(), main, rest, box, er, lines = [];
+  if (tool==='eraser'){
+    const sp = loc(nbSpread().getBoundingClientRect());
+    box = pwRect(olds.map(e => { const r = pwOff(e, e.closest('#nbPgL,#nbPgR').firstElementChild);
+      return {left:r.left+sp.left, top:r.top+sp.top, right:r.right+sp.left, bottom:r.bottom+sp.top}; }));
+    main = olds; rest = [];
+  } else {
+    const ls = items.map(i => loc(i.real.getBoundingClientRect())), k = pwNear(ls.map(L => pwScreenBox(L, map)));
+    main = [items[k].el]; rest = items.filter((_,i) => i!==k).map(i => i.el);
+    const real = items[k].real; er = box = ls[k];
+    const hasText = /\S/.test(real.textContent) && real.tagName!=='IMG' && !real.closest('svg');
+    if (hasText){ const r = document.createRange(); r.selectNodeContents(real);
+      const rs = [...r.getClientRects()].filter(q => q.width>1 && q.height>1).map(loc);
       for (const q of rs){ const L = lines.find(x => Math.abs(x.top-q.top) < q.height*.5);   // stessa riga
         if (L){ L.left = Math.min(L.left,q.left); L.right = Math.max(L.right,q.right); L.bottom = Math.max(L.bottom,q.bottom); } else lines.push({left:q.left,right:q.right,top:q.top,bottom:q.bottom}); }
       lines.sort((a,b) => a.top-b.top); }
     if (!lines.length) lines = [{left:box.left,right:box.right,top:box.top,bottom:box.top+box.height/2},{left:box.left,right:box.right,top:box.top+box.height/2,bottom:box.bottom}];
     lines = lines.slice(0, 8);
   }
+  spreads.style.transform = tr;
+  rest.forEach(e => e.style.visibility = 'hidden');
   // la penna che vola: stessa grandezza di quella sul tavolo
   const pr = pn.getBoundingClientRect(), sc = pr.width / parseFloat(pn.style.width), [tx,ty] = PEN_TIP[tool];
   const fly = document.createElement('img'); fly.id = 'penFly'; fly.src = pn.src; fly.alt = '';
@@ -1683,17 +1705,19 @@ function pwRun(ds){
   place(...home);
   const FLY = 260, WORK = 700, BACK = 260, T = FLY+WORK+BACK;
   const ease = q => q<.5 ? 2*q*q : 1-Math.pow(-2*q+2,2)/2;
-  // percorso della punta mentre lavora: p 0..1 → [x,y]; e quanto si vede del pezzo nuovo
+  // percorso della punta mentre lavora (coordinate della doppia pagina, poi sullo schermo): p 0..1
   const total = lines.reduce((s,L) => s + (L.right-L.left), 0) || 1;
   const at = p => { let d = p*total;
     for (let i=0;i<lines.length;i++){ const L = lines[i], w = L.right-L.left; if (d <= w || i===lines.length-1) return {i, f: w ? Math.min(1, d/w) : 1}; d -= w; } };
+  const pxs = pwScreenBox(box, map).width / (box.width || 1);   // px dello schermo per px della pagina
   const tipAt = (p, t) => {
-    if (tool==='eraser'){ const k = Math.sin(p*Math.PI*7), ax = Math.max(box.width*.42, pr.width*.22), ay = Math.max(box.height*.25, pr.width*.06);
-      return [box.left + box.width/2 + ax*k, box.top + box.height/2 + ay*Math.sin(p*Math.PI*2.5)]; }
+    map = pwMap();   // segue anche lo zoom fatto mentre scrive
+    if (tool==='eraser'){ const k = Math.sin(p*Math.PI*7), ax = Math.max(box.width*.42, pr.width*.22/pxs), ay = Math.max(box.height*.25, pr.width*.06/pxs);
+      return map(box.left + box.width/2 + ax*k, box.top + box.height/2 + ay*Math.sin(p*Math.PI*2.5)); }
     const {i, f} = at(p), L = lines[i], h = L.bottom-L.top;
-    return [L.left + f*(L.right-L.left), L.bottom - h*.25 + Math.sin(t/22)*h*.12];
+    return map(L.left + f*(L.right-L.left), L.bottom - h*.25 + Math.sin(t/22)*h*.12);
   };
-  const el0 = main[0], er = el0.getBoundingClientRect();
+  const el0 = main[0];
   const clip = p => {   // percentuali dentro il pezzo: righe già scritte intere, quella corrente fino alla punta
     const {i, f} = at(p), L = lines[i], W = er.width||1, H = er.height||1;
     const top = Math.max(0, (L.top-er.top)/H*100), bot = i===lines.length-1 ? 100 : Math.min(100, (lines[i+1].top-er.top)/H*100);
