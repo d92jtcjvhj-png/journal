@@ -266,26 +266,26 @@ function wheelSheet(title, selects, onOk){
 // ---------- render ----------
 function renderAll(){
   $('#monthTitle').textContent = S.view==='hoek' ? 'Hoekédex' : S.view==='sogni' ? 'Dreams' : S.view==='year' ? `Year ${S.y}` : `${MESI[S.m]} ${S.y}`;
-  if (S.view==='hoek'){ renderHoek(); return layoutZoom(); }
-  if (S.view==='sogni') return renderSogni();
-  if (S.view==='year'){ renderYear(); return layoutZoom(); }
-  renderP0(); renderP1(); renderP2(); renderP3();
-  fitP1(); refitSoon();
+  if (S.view==='hoek') renderHoek();
+  else if (S.view==='sogni') renderSogni();
+  else if (S.view==='year') renderYear();
+  else { renderP0(); renderP1(); renderP2(); renderP3(); fitP1(); refitSoon(); }
   layoutZoom();
   if (NB.open && !NB.turning) nbSync();
 }
 function setView(v, render=true){
   S.view = v;
-  const on3d = v==='month' && NB.open; // mensile aperto sulla scrivania: la scena resta dietro
+  const on3d = NB.open && v===NB.kind; // quaderno aperto sulla scrivania: la scena resta dietro
   $('#deskScene').hidden = v!=='desk' && !on3d;
   document.body.classList.toggle('desk3d', on3d);
+  if (on3d) document.body.style.setProperty('--nbSW', NB.cfg.sw+'px');
   if (v==='desk'){ deskLabels(); deskFit(); return; }
-  const book = v==='month' || v==='year' || v==='hoek'; // mensile, annuale e Hoekédex: quaderno aperto con lo zoom
-  $('#book').hidden = !book; $('#sogni').hidden = v!=='sogni';
-  $('#sp0').hidden = v!=='month' || Z.spread!==0; $('#sp1').hidden = v!=='month' || Z.spread!==1; $('#sp2').hidden = v!=='year'; $('#sp3').hidden = v!=='hoek';
+  const book = true; // tutti i quaderni: doppia pagina con lo zoom
+  $('#book').hidden = false;
+  $('#sp0').hidden = v!=='month' || Z.spread!==0; $('#sp1').hidden = v!=='month' || Z.spread!==1; $('#sp2').hidden = v!=='year'; $('#sp3').hidden = v!=='hoek'; $('#sp4').hidden = v!=='sogni';
   $('#tabs').hidden = v!=='month';
   $('#prevM').hidden = $('#nextM').hidden = !book;
-  if (v!=='hoek') $('#prevM').disabled = $('#nextM').disabled = false;
+  if (v!=='hoek' && v!=='sogni') $('#prevM').disabled = $('#nextM').disabled = false;
   $('#backBtn').hidden = false; // da ogni quaderno si torna alla scrivania
   if (render) renderAll();
   if (book){ $('#book').scrollTo(0,0); requestAnimationFrame(()=>layoutZoom(true)); }
@@ -1055,6 +1055,7 @@ function renderHoek(){
 function hoekTurn(dir){
   const to = (S.hkSpread||0) + dir;
   if (to < 0 || to >= hoekSpreads()) return;
+  if (nbOn()) return nbTurn(dir, () => { S.hkSpread = to; renderHoek(); layoutZoom(true); });
   S.hkSpread = to; renderHoek(); book.scrollTo(0,0); layoutZoom(true);
   spreads.classList.remove('turnL','turnR'); void spreads.offsetWidth; spreads.classList.add(dir>0 ? 'turnL' : 'turnR');
 }
@@ -1195,11 +1196,56 @@ async function deleteCard(c){
 
 // ---------- quaderno dei sogni ----------
 // S.sogni.items = {'AAAA-MM-GG': testo}. Un sogno per notte.
-function renderSogni(){
+// Quaderno normale: pagine di lunghezza fissa (600×883, la forma delle pagine del quaderno Dreams) e scrittura fissa.
+// I sogni si scrivono uno dopo l'altro; quando la pagina è piena il sogno continua nella pagina dopo.
+// Doppia pagina S.sgSpread: pagine 2·i (sinistra) e 2·i+1 (destra). "+ dream" sta subito dopo l'ultimo sogno.
+const SG_H = 883;
+let sgPages = [];
+function sgPaginate(){
   const ds = Object.keys(S.sogni.items).sort();
-  $('#sgPage').innerHTML = `<h3>Dreams</h3>` + (ds.length ? '' : `<p class="hand hk-empty">No dreams yet.</p>`) +
-    ds.map(d => `<button class="sg-e" data-sg="${d}"><span class="sg-d">${fmtDate(d)}</span><span class="sg-t">${esc(S.sogni.items[d])}</span></button>`).join('') +
-    `<button class="add" id="addSogno">+ dream (black pen)</button>`;
+  // pagina di prova (stessa misura e stile), fuori dallo schermo: si riempie e si guarda se trabocca
+  let m = $('#sgMeasure');
+  if (!m){ m = document.createElement('div'); m.id = 'sgMeasure'; m.className = 'spread sgs'; m.innerHTML = '<div class="page sg"></div>';
+    m.style.cssText = 'position:fixed;left:-5000px;top:0;visibility:hidden'; document.body.append(m); }
+  const pg = m.firstChild, pages = []; let cur = '';
+  const fits = html => { pg.innerHTML = html; return pg.scrollHeight <= pg.clientHeight; };
+  const head = n => n===0 ? `<h3 class="sg-h">Dreams</h3>` : '';
+  const block = (d, text, cont) => `<button class="sg-e${cont ? ' cont' : ''}" data-sg="${d}">${cont ? '' : `<span class="sg-d">${fmtDate(d)}</span>`}<span class="sg-t">${esc(text)}</span></button>`;
+  const flush = () => { pages.push(cur); cur = head(pages.length); };
+  cur = head(0);
+  for (const d of ds){
+    let words = S.sogni.items[d].split(/(\s+)/), cont = false;
+    while (words.length){
+      if (fits(cur + block(d, words.join(''), cont))){ cur += block(d, words.join(''), cont); break; }
+      // quante parole stanno ancora in questa pagina (ricerca dimezzando)
+      let lo = 0, hi = words.length;
+      while (lo < hi){ const mid = Math.ceil((lo+hi)/2); if (fits(cur + block(d, words.slice(0, mid).join(''), cont))) lo = mid; else hi = mid - 1; }
+      if (lo > 0 && words.slice(0, lo).join('').trim()){ cur += block(d, words.slice(0, lo).join(''), cont); words = words.slice(lo); while (words.length && !words[0].trim()) words.shift(); cont = true; }
+      flush();
+      if (!lo && cur===head(pages.length) && !fits(cur + block(d, words[0], cont))) { cur += block(d, words.shift(), cont); cont = true; } // parola enorme: non si blocca
+    }
+  }
+  const add = `<button class="add" id="addSogno">+ dream (black pen)</button>`;
+  if (!ds.length) cur += `<p class="hand hk-empty">No dreams yet.</p>`;
+  if (fits(cur + add)) cur += add; else { flush(); cur += add; }
+  pages.push(cur);
+  return pages;
+}
+const sgSpreads = () => Math.ceil(sgPages.length / 2);
+function renderSogni(){
+  sgPages = sgPaginate();
+  S.sgSpread = Math.max(0, Math.min(sgSpreads()-1, S.sgSpread ?? 1e9));
+  const a = S.sgSpread*2, num = i => `<div class="sg-num">${i+1}</div>`;
+  $('#sg0').innerHTML = (sgPages[a] ?? '') + num(a);
+  $('#sg1').innerHTML = (sgPages[a+1] ?? '') + num(a+1);
+  if (S.view==='sogni'){ $('#prevM').disabled = S.sgSpread===0; $('#nextM').disabled = S.sgSpread>=sgSpreads()-1; }
+}
+function sgTurn(dir){
+  const to = S.sgSpread + dir;
+  if (to < 0 || to >= sgSpreads()) return;
+  if (nbOn()) return nbTurn(dir, () => { S.sgSpread = to; renderSogni(); layoutZoom(true); });
+  S.sgSpread = to; renderSogni(); book.scrollTo(0,0); layoutZoom(true);
+  spreads.classList.remove('turnL','turnR'); void spreads.offsetWidth; spreads.classList.add(dir>0 ? 'turnL' : 'turnR');
 }
 // editing = aperto toccando un sogno esistente: cambiando data il sogno si sposta.
 // Con "+ dream" cambiare data passa solo a quel giorno (carica il suo sogno o pagina vuota).
@@ -1220,16 +1266,16 @@ function sognoSheet(date, editing){
     const d = di.value || date, v = $('#tx').value.trim();
     if (v) S.sogni.items[d] = v; else delete S.sogni.items[d];
     if (orig && d!==orig) delete S.sogni.items[orig]; // data cambiata: sposto il sogno
-    closeSheet(); saveSogni(); renderSogni();
+    closeSheet(); saveSogni(); S.sgSpread = 1e9; renderAll();
   };
   if (!S.sogni.items[date]) setTimeout(()=>$('#tx')?.focus(), 50);
 }
-$('#sgPage').addEventListener('click', e => {
+$('#sp4').addEventListener('click', e => {
   const en = e.target.closest('[data-sg]');
   if (en){
     const d = en.dataset.sg;
-    if (S.tool==='eraser'){ const copy = {...S.sogni.items}; delete S.sogni.items[d]; saveSogni(); renderSogni();
-      return toast('Dream erased', () => { S.sogni.items = copy; saveSogni(); renderSogni(); }); }
+    if (S.tool==='eraser'){ const copy = {...S.sogni.items}; delete S.sogni.items[d]; saveSogni(); renderAll();
+      return toast('Dream erased', () => { S.sogni.items = copy; saveSogni(); renderAll(); }); }
     if (S.tool==='black') return sognoSheet(d, true);
     return;
   }
@@ -1414,7 +1460,7 @@ async function saveYearPhoto(data, y){
 function deskFit(){ $('#dsCam').style.setProperty('--k', Math.max(innerWidth/1520, innerHeight/2688)); }
 addEventListener('resize', () => { if (S.view==='desk' || NB.open){ deskFit(); NB.pts = null; } });
 // etichette: la scritta si rimpicciolisce se è più larga dell'etichetta (es. "September")
-const DS_LABELS = {dsYear:{size:104, max:300}, dsMonth:{size:62, max:258}}; // larghezza utile dell'etichetta, px del ritaglio
+const DS_LABELS = {dsYear:{size:104, max:300}, dsMonth:{size:57, max:236}}; // larghezza utile dell'etichetta, px del ritaglio
 function deskLabels(d = new Date()){
   $('#dsYear').textContent = d.getFullYear(); $('#dsMonth').textContent = MESI[d.getMonth()];
   for (const [id, {size, max}] of Object.entries(DS_LABELS)){
@@ -1434,40 +1480,60 @@ let deskBusy = false;
 $('#deskScene').addEventListener('click', e => {
   const b = e.target.closest('[data-go]'); if (!b || deskBusy) return;
   deskBusy = true;
-  if (b.dataset.go==='month') return nbOpen();
-  const go = b.dataset.go, k = parseFloat(getComputedStyle($('#dsCam')).getPropertyValue('--k')) || 1;
-  const cx = parseFloat(b.style.left) + parseFloat(b.style.width)/2, cy = parseFloat(b.style.top) + parseFloat(b.style.height)/2;
-  const dx = 760 - cx, dy = 1344 - cy;
-  $('#dsWorld').animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*1.6}px,${dy*1.6}px) scale(1.6)`}], {duration:650, easing:'cubic-bezier(.5,0,.2,1)', fill:'forwards'});
-  $('#dsDark').animate([{opacity:0},{opacity:0,offset:.45},{opacity:1}], {duration:650, easing:'ease-in', fill:'forwards'}).onfinish = () => {
-    const n = new Date();
-    if (go==='month'){ S.y = n.getFullYear(); S.m = n.getMonth(); Z.spread = 0; showSpreadReset(); }
-    if (go==='year') S.y = n.getFullYear();
-    if (go==='hoek') S.hkSpread = 0;
-    setView(go);
-    if (go==='sogni'){ const pg = $('#sogni').firstElementChild; pg.scrollTop = 1e9; }
-    $('#app').animate([{opacity:0},{opacity:1}], {duration:350, easing:'ease-out'});
-    $('#dsWorld').getAnimations().forEach(a => a.cancel()); $('#dsDark').getAnimations().forEach(a => a.cancel());
-    deskBusy = false;
-  };
+  nbOpen(b.dataset.go);
 });
-// ---------- mensile che si apre sulla scrivania (fase 5, dal prototipo prototypes/open/apertura.html) ----------
-// Il quaderno 3D è costruito già aperto; all'inizio è messo dov'è nella foto. L'animazione: l'annuale viene spinto
-// via, il mensile viene davanti, l'elastico si sfila, la copertina gira, tre fogli si sfogliano. Alla fine le pagine
-// vere dell'app vengono messe sopra la carta del quaderno (stessa prospettiva) e si raddrizzano quando ingrandisci.
-const NB = {open:false, anims:[], pts:null, segs:null, gen:0}; // gen: i timer di un'apertura/chiusura vecchia non fanno più niente
-const NB_M = {x:935, y:1567, w:452.8, h:730.3, r:-0.0468}, NB_F = {x:760, y:1340, w:480, h:850};
-const NB_START = `translate(${NB_M.x-NB_F.x + NB_M.w/2}px,${NB_M.y-NB_F.y + NB_M.h/2}px) rotate(${NB_M.r}rad) translate(${-NB_M.w/2}px,${-NB_M.h/2}px) scale(${NB_M.w/NB_F.w},${NB_M.h/NB_F.h})`;
+// ---------- quaderni che si aprono sulla scrivania (fase 5, dal prototipo prototypes/open/apertura.html) ----------
+// I quattro quaderni chiusi sono ritagli della foto (#dsYearNb, #dsMonthNb, #dsHoekNb, #dsDreamsNb). Quando ne tocchi uno,
+// al suo posto compare il quaderno 3D #nb (costruito già aperto, messo all'inizio dov'è il ritaglio) con le misure e i colori
+// di quel quaderno: gli altri vicini vengono spinti via, il quaderno viene davanti, l'elastico si sfila, la copertina gira.
+// Alla fine le pagine vere dell'app vengono messe sopra la carta del quaderno, nella stessa prospettiva.
+// Misure: x, y, w, h, r = ritaglio sul tavolo; pw×ph = una pagina del quaderno aperto (stessa forma della copertina);
+// cw×ch = una pagina dell'app (si rimpicciolisce senza deformarsi e sta al centro della pagina del quaderno); T = spessore;
+// elX = dove passa l'elastico (px della pagina); push = dove vengono spinti gli altri quaderni.
+const NB_CFG = {
+  month:{el:'#dsMonthNb', x:935, y:1567, w:452.8, h:730.3, r:-0.0468, pw:480, ph:850, cw:600, ch:1062, T:40, elX:419, nbc:'#1d1916', img:'nb-month', lab:{size:62, left:51, top:30.5}},
+  year: {el:'#dsYearNb',  x:115, y:1280, w:747, h:1056, r:-0.0431, pw:581, ph:820, cw:700, ch:1368, T:40, elX:522, nbc:'#1d1916', img:'nb-year', lab:{size:83, left:49, top:34.5}},
+  hoek: {el:'#dsHoekNb',  x:777, y:-68,  w:400, h:545,  r:-0.14,   pw:604, ph:820, cw:600, ch:1062, T:46, elX:537, nbc:'#3e1712', img:'nb-hoek'},
+  sogni:{el:'#dsDreamsNb',x:1211,y:-130, w:371, h:548,  r:-0.09,   pw:557, ph:820, cw:600, ch:883,  T:42, elX:456, nbc:'#121a2a', img:'nb-dreams'},
+};
+const NB_PUSH = {year:'translate(-720px,390px) rotate(-14deg)', month:'translate(640px,330px) rotate(13deg)'};
+const NB_BASE = {year:'rotate(-2.47deg)', month:'rotate(-.0468rad)'};
+for (const c of Object.values(NB_CFG)){
+  c.top = 1765 - c.ph/2;                       // centro del quaderno aperto sempre allo stesso punto
+  c.s = c.ph/c.ch; c.sw = 2*c.pw/c.s;          // pagine dell'app rimpicciolite di s; doppia pagina larga sw (con i margini)
+  // aperto deve stare tutto nello schermo: i quaderni più larghi del mensile si appoggiano un po' più piccoli (f)
+  c.f = Math.min(1, 480*1.04/c.pw);
+  c.end = `translate(0px,${c.ph*(1-c.f)/2}px) rotate(0rad) scale(${c.f},${c.f})`;
+  c.start = `translate(${c.x-760 + c.w/2}px,${c.y-c.top + c.h/2}px) rotate(${c.r}rad) translate(${-c.w/2}px,${-c.h/2}px) scale(${c.w/(c.pw+14)},${c.h/(c.ph+22)})`;
+}
+const NB = {open:false, kind:'month', cfg:NB_CFG.month, anims:[], pts:null, segs:[], gen:0}; // gen: i timer di un'apertura/chiusura vecchia non fanno più niente
 const NB_END = 4300; // tutte le animazioni finiscono insieme (così chiudendo si riavvolgono insieme)
-$('#nb').style.transform = NB_START;
+// prepara il quaderno 3D per quel quaderno: misure, colori, copertina, elastico chiuso, posizione di partenza
+function nbConfig(kind){
+  const c = NB.cfg = NB_CFG[kind], nb = $('#nb'); NB.kind = kind;
+  nb.style.setProperty('--pw', c.pw+'px'); nb.style.setProperty('--ph', c.ph+'px'); nb.style.setProperty('--nbc', c.nbc);
+  nb.style.setProperty('--nbSW', c.sw+'px');
+  nb.style.top = c.top+'px'; nb.style.transform = c.start;
+  $('#nbBlockR').style.setProperty('--t', c.T+'px');
+  $('#nbCover').style.transform = `translateZ(${c.T+4}px)`;
+  $('#nbLeaf').style.transform = `translateZ(${c.T+2}px)`;
+  $('#nbElx').style.transform = `translateZ(${c.T+6}px)`;
+  $('#nbElE').style.left = (c.elX-13)+'px'; $('#nbElE').style.height = (c.T+6)+'px';
+  $('#nbCoverImg').src = `assets/scene/${c.img}.webp`;
+  const lab = $('#nbLab'); lab.hidden = !c.lab;
+  if (c.lab){ lab.style.fontSize = c.lab.size+'px'; lab.style.left = c.lab.left+'%'; lab.style.top = c.lab.top+'%';
+    lab.textContent = kind==='year' ? S.y : MESI[S.m]; }
+  const {ks} = nbElFrames(); NB.segs.forEach((d,i) => d.style.transform = ks[i][0].transform);
+}
 // copia delle pagine vere (solo da guardare: niente id, niente tocchi) dentro la carta del quaderno 3D
-const nbSpread = () => Z.spread===1 ? $('#sp1') : $('#sp0');
+const nbSpread = () => ({month: Z.spread===1 ? $('#sp1') : $('#sp0'), year:$('#sp2'), hoek:$('#sp3'), sogni:$('#sp4')})[NB.kind];
 // side 'l' o 'r': si copia solo quella pagina (l'altra resta vuota), così il quaderno 3D resta leggero per Safari
 function nbCopy(sp, side){
-  const h = sp.offsetHeight || 1062, c = sp.cloneNode(true); c.removeAttribute('id'); c.hidden = false;
+  const c = sp.cloneNode(true); c.removeAttribute('id'); c.hidden = false;
   c.children[side==='l' ? 1 : 0].replaceChildren();
   c.querySelectorAll('[id]').forEach(el => { if (el.id==='p0') el.classList.add('pg0'); if (el.id==='p1') el.classList.add('pg1'); el.removeAttribute('id'); });
-  c.style.transform = `scale(${NB_F.w*2/1200},${NB_F.h/h})`; return c;
+  const h = sp.offsetHeight || NB.cfg.ch;
+  c.style.transform = `scale(${NB.cfg.s},${NB.cfg.ph/h})`; return c;
 }
 function nbPages(){ const sp = nbSpread(); $('#nbPgL').replaceChildren(nbCopy(sp,'l')); $('#nbPgR').replaceChildren(nbCopy(sp,'r')); }
 // Le copie sulla carta restano sotto le pagine vere: quando scrivi un dato Safari ridisegna le pagine vere (in prospettiva
@@ -1479,13 +1545,12 @@ function nbSync(){
   clearTimeout(nbSyncT);
   nbSyncT = setTimeout(() => { if (nbOn() && !NB.turning && !document.body.classList.contains('nbAnim')) nbPages(); }, 900);
 }
-// Elastico del mensile: 14 segmenti che seguono una curva; i fotogrammi si calcolano una volta sola.
-// Da chiuso (fotogramma 0) è teso sulla copertina: i segmenti sono creati e messi lì subito, anche prima di aprire.
-const NB_EL = {N:14, X:419, EDGE:492, H:872, Z0:56, SEG:100};
-let nbElCache = null;
+// Elastico: 14 segmenti che seguono una curva; i fotogrammi si calcolano una volta per quaderno.
+// Da chiuso (fotogramma 0) è teso sulla copertina, dove nella foto c'era l'elastico.
+const NB_SEG = {N:14, SEG:100}, nbElCache = {};
 function nbElFrames(){
-  if (nbElCache) return nbElCache;
-  const {N, X, EDGE, H, Z0, SEG} = NB_EL;
+  if (nbElCache[NB.kind]) return nbElCache[NB.kind];
+  const c = NB.cfg, {N, SEG} = NB_SEG, X = c.elX, EDGE = c.pw + 12, H = c.ph + 22, Z0 = c.T + 6;
   const ks = NB.segs.map(() => []), kx = [], ke = [];
   const sm = v => v<=0 ? 0 : v>=1 ? 1 : v*v*(3-2*v), cl = v => Math.max(0, Math.min(1, v));
   for (let f=0; f<=60; f++){
@@ -1511,18 +1576,22 @@ function nbElFrames(){
     kx.push({transform:`translateZ(${z}px)`});
     ke.push({transform:`translate(${xb - X}px,0) rotateX(-90deg)`, opacity:tail});
   }
-  return nbElCache = {ks, kx, ke};
+  return nbElCache[NB.kind] = {ks, kx, ke};
 }
-NB.segs = [];
-for (let i=0;i<NB_EL.N;i++){ const d = document.createElement('div'); d.className = 'elseg'; $('#nbElx').append(d); NB.segs.push(d); }
-{ const {ks} = nbElFrames(); NB.segs.forEach((d,i) => d.style.transform = ks[i][0].transform); }
+for (let i=0;i<NB_SEG.N;i++){ const d = document.createElement('div'); d.className = 'elseg'; $('#nbElx').append(d); NB.segs.push(d); }
+nbConfig('month');
 function nbPlay(){
-  const A = NB.anims = [];
+  const A = NB.anims = [], c = NB.cfg, k = NB.kind;
   const E = (el, kf, o) => { o = Object.assign({fill:'both', delay:0}, o); o.endDelay = NB_END - o.delay - o.duration; const a = el.animate(kf, o); A.push(a); return a; };
-  // 1. l'annuale viene spinto di lato: parte deciso, l'attrito lo rallenta, resta sul tavolo
-  E($('#dsYearNb'), [{transform:'translate(0,0) rotate(-2.47deg)'},{transform:'translate(-720px,390px) rotate(-14deg)'}], {duration:900, easing:'cubic-bezier(.25,.75,.35,1)'});
-  // 2. il mensile viene davanti a te, sul tavolo
-  E($('#nb'), [{transform:NB_START},{transform:'translate(0,0) rotate(0) scale(1,1)'}], {duration:1000, delay:250, easing:'cubic-bezier(.45,0,.25,1)'});
+  // 0. il ritaglio sparisce e al suo posto c'è il quaderno 3D (identico)
+  E($(c.el), [{visibility:'hidden'},{visibility:'hidden'}], {duration:NB_END});
+  E($('#nb'), [{visibility:'visible'},{visibility:'visible'}], {duration:NB_END});
+  // 1. i quaderni vicini (annuale e mensile, sono dove si apre) vengono spinti di lato: partono decisi, l'attrito li rallenta
+  for (const o of ['year','month']) if (o!==k)
+    E($(NB_CFG[o].el), [{transform:NB_BASE[o]},{transform:NB_PUSH[o]}], {duration:900, easing:'cubic-bezier(.25,.75,.35,1)'});
+  // 2. il quaderno viene davanti a te, sul tavolo (da lontano un po' più lento)
+  const far = k==='hoek' || k==='sogni';
+  E($('#nb'), [{transform:c.start},{transform:c.end}], {duration:far ? 1150 : 1000, delay:far ? 150 : 250, easing:'cubic-bezier(.45,0,.25,1)'});
   // 3. l'elastico (ricerca "Elastico quaderno apertura 3D"): cucito nella copertina dietro, si sfila con il centro
   // che va a destra (curva "<"), gli estremi scivolano agli angoli (prima l'alto), poi scatta attorno al bordo destro
   // con un piccolo rimbalzo e resta in piedi contro il bordo della copertina dietro
@@ -1530,8 +1599,8 @@ function nbPlay(){
   NB.segs.forEach((d,i) => E(d, ks[i], EL)); E($('#nbElx'), kx, EL); E($('#nbElE'), ke, EL);
   E($('#nbElStub'), [{opacity:0},{opacity:0,offset:.85},{opacity:1}], EL);
   // 4. la copertina gira attorno al dorso (lo scambio davanti/retro è fatto a mano: Safari non rispetta sempre backface-visibility)
-  const C = {duration:1100, delay:2750};
-  E($('#nbCover'), [{transform:'translateZ(54px) rotateY(0deg)', easing:'cubic-bezier(.5,0,.9,.6)'},{transform:'translateZ(54px) rotateY(-95deg)', offset:.5, easing:'cubic-bezier(.1,.4,.25,1)'},{transform:'translateZ(1px) rotateY(-180deg)'}], C);
+  const C = {duration:1100, delay:2750}, Zc = c.T + 4;
+  E($('#nbCover'), [{transform:`translateZ(${Zc}px) rotateY(0deg)`, easing:'cubic-bezier(.5,0,.9,.6)'},{transform:`translateZ(${Zc}px) rotateY(-95deg)`, offset:.5, easing:'cubic-bezier(.1,.4,.25,1)'},{transform:'translateZ(1px) rotateY(-180deg)'}], C);
   E($('#nbCover .back'), [{visibility:'visible'},{visibility:'visible',offset:.98},{visibility:'hidden'}], {duration:C.duration+250, delay:C.delay});
   E($('#nbCover .front'), [{opacity:1},{opacity:1,offset:.47},{opacity:0,offset:.4701},{opacity:0}], C);
   E($('#nbCover .back'), [{opacity:0},{opacity:0,offset:.47},{opacity:1,offset:.4701},{opacity:1}], C);
@@ -1539,30 +1608,37 @@ function nbPlay(){
   E($('#nbCover .back .shade'), [{opacity:.6,offset:0},{opacity:.6,offset:.47},{opacity:.1,offset:.8},{opacity:0}], C);
   E($('#nbCast'), [{opacity:0},{opacity:.8,offset:.35},{opacity:.35,offset:.6},{opacity:0,offset:.85},{opacity:0}], C);
   E($('#nbLeft'), [{visibility:'hidden'},{visibility:'hidden',offset:.6},{visibility:'visible',offset:.6001},{visibility:'visible'}], C);
-  // 5. il quaderno di ogni mese si apre all'inizio (niente fogli da sfogliare): appena la copertina è giù compare la prima pagina sinistra
+  // 5. niente fogli da sfogliare: appena la copertina è giù compare la pagina sinistra
   E($('#nbPgL'), [{opacity:0},{opacity:1}], {duration:250, delay:C.delay+C.duration});
   // la vista si avvicina un poco al quaderno aperto
   E($('#dsWorld'), [{transform:'scale(1)'},{transform:'scale(1)',offset:.3},{transform:'translateY(-30px) scale(1.03)'}], {duration:4100, easing:'cubic-bezier(.4,0,.2,1)'});
   // fine con un timer: su Safari a volte la promessa "finished" delle animazioni non arriva mai (l'app restava bloccata)
   return new Promise(r => setTimeout(r, NB_END + 60));
 }
-function nbOpen(){
-  const n = new Date(); S.y = n.getFullYear(); S.m = n.getMonth(); Z.spread = 0; showSpreadReset();
+// Apri un quaderno: mensile (mese corrente, dall'inizio), annuale (anno corrente), Hoekédex (prima doppia pagina),
+// Dreams (ultima doppia pagina scritta, dove c'è posto per il sogno nuovo).
+function nbOpen(kind){
+  const n = new Date();
+  if (kind==='month'){ S.y = n.getFullYear(); S.m = n.getMonth(); Z.spread = 0; showSpreadReset(); }
+  if (kind==='year') S.y = n.getFullYear();
+  if (kind==='hoek') S.hkSpread = 0;
+  if (kind==='sogni') S.sgSpread = 1e9;
+  nbConfig(kind);
   NB.open = true; NB.pts = null; camSet(1, 0, 0); const g = ++NB.gen;
   $('#dsDark').getAnimations().forEach(a => a.cancel());
   document.body.classList.add('nbAnim');
-  setView('month');
+  setView(kind);
   requestAnimationFrame(() => { nbPages(); nbPlay().then(() => {
     if (!NB.open || g!==NB.gen) return;
     document.body.classList.remove('nbAnim'); deskBusy = false;
-    layoutZoom(true); nbFree();
-    if (S.view==='month') for (const el of [$('#app>.top'), $('#tabs'), $('#book'), $('#desk')]) el.animate([{opacity:0},{opacity:1}], {duration:350, easing:'ease-out'});
+    layoutZoom(true);
+    if (nbOn()) for (const el of [$('#app>.top'), $('#tabs'), $('#book'), $('#desk')]) el.animate([{opacity:0},{opacity:1}], {duration:350, easing:'ease-out'});
   }); });
 }
 // Chiudere: le pagine vere tornano nella copia, tutto si riavvolge (più veloce)
 function nbClose(){
   if (deskBusy) return; deskBusy = true;
-  nbPages(); $('#dsMonth').textContent = MESI[S.m]; // si chiude il quaderno del mese che guardavi
+  nbPages(); if (NB.cfg.lab) $('#nbLab').textContent = NB.kind==='year' ? S.y : MESI[S.m]; // si chiude il quaderno che guardavi
   NB.open = false; NB.pts = null; const g = ++NB.gen;
   setView('desk');
   spreads.style.transform = '';
@@ -1574,28 +1650,28 @@ function nbClose(){
 }
 // Senza animazione (es. blocco col PIN): il quaderno torna chiuso al suo posto
 function nbReset(){ NB.gen++; NB.anims.forEach(a => a.cancel()); NB.anims = []; NB.open = false; NB.pts = null; NB.turning = false; camSet(1, 0, 0); document.body.classList.remove('desk3d','nbAnim','nbTurn'); spreads.style.transform = ''; deskBusy = false; }
-// Zoom sul mensile aperto: si ingrandisce tutta la scena insieme, come una foto (la pagina resta giù sul tavolo, in prospettiva)
+// Zoom sul quaderno aperto: si ingrandisce tutta la scena insieme, come una foto (la pagina resta giù sul tavolo, in prospettiva)
 const CAM = {s:1, x:0, y:0}, CAM_MAX = 4;
 function camSet(s, x, y){
   s = Math.max(1, Math.min(CAM_MAX, s));
   CAM.s = s; CAM.x = Math.min(0, Math.max(innerWidth*(1-s), x)); CAM.y = Math.min(0, Math.max(innerHeight*(1-s), y));
   $('#deskScene').style.transform = s===1 && !CAM.x && !CAM.y ? '' : `translate(${CAM.x}px,${CAM.y}px) scale(${s})`;
-  if (NB.open && S.view==='month' && !document.body.classList.contains('nbAnim')) nbFit();
+  if (nbOn() && !document.body.classList.contains('nbAnim')) nbFit();
 }
 // Girare pagina sul quaderno aperto: un foglio vero gira sul dorso (avanti: da destra a sinistra; indietro: al contrario).
-// change() cambia doppia pagina o mese; le pagine vere si nascondono mentre gira e ricompaiono sopra la carta nuova.
+// change() cambia doppia pagina, mese o anno; le pagine vere si nascondono mentre gira e ricompaiono sopra la carta nuova.
 function nbTurn(dir, change){
   if (NB.turning) return; NB.turning = true;
   const old = nbSpread(), oL = nbCopy(old,'l'), oR = nbCopy(old,'r');
   change();
   const nw = nbSpread(), nL = nbCopy(nw,'l'), nR = nbCopy(nw,'r');
-  const leaf = $('#nbLeaf'), [front, back] = leaf.querySelectorAll('.nb-pg');
+  const leaf = $('#nbLeaf'), [front, back] = leaf.querySelectorAll('.nb-pg'), Zl = NB.cfg.T + 2;
   document.body.classList.add('nbTurn');
   if (dir > 0){ $('#nbPgR').replaceChildren(nR); $('#nbPgL').replaceChildren(oL); front.replaceChildren(oR); back.replaceChildren(nL); }
   else { $('#nbPgL').replaceChildren(nL); $('#nbPgR').replaceChildren(oR); front.replaceChildren(nR); back.replaceChildren(oL); }
   const T = {duration:750, fill:'both', direction: dir > 0 ? 'normal' : 'reverse'};
   const as = [
-    leaf.animate([{transform:'translateZ(52px) rotateY(0deg)', visibility:'visible', easing:'cubic-bezier(.45,0,.9,.7)'},{transform:'translateZ(64px) rotateY(-90deg)', visibility:'visible', offset:.45, easing:'cubic-bezier(.1,.4,.3,1)'},{transform:'translateZ(4px) rotateY(-180deg)', visibility:'visible'}], T),
+    leaf.animate([{transform:`translateZ(${Zl}px) rotateY(0deg)`, visibility:'visible', easing:'cubic-bezier(.45,0,.9,.7)'},{transform:`translateZ(${Zl+12}px) rotateY(-90deg)`, visibility:'visible', offset:.45, easing:'cubic-bezier(.1,.4,.3,1)'},{transform:'translateZ(4px) rotateY(-180deg)', visibility:'visible'}], T),
     leaf.querySelector('.front').animate([{opacity:1},{opacity:1,offset:.45},{opacity:0,offset:.4501},{opacity:0}], T),
     leaf.querySelector('.back').animate([{opacity:0},{opacity:0,offset:.45},{opacity:1,offset:.4501},{opacity:1}], T),
     leaf.querySelector('.front .shade').animate([{opacity:0},{opacity:.35,offset:.45}], T),
@@ -1606,7 +1682,7 @@ function nbTurn(dir, change){
     document.body.classList.remove('nbTurn'); layoutZoom(true); nbFree();
   }, 780);
 }
-const nbOn = () => S.view==='month' && NB.open;
+const nbOn = () => NB.open && S.view===NB.kind;
 // Dove stanno sullo schermo i 4 angoli della carta del quaderno aperto (li misura il browser, con la prospettiva)
 function nbCorners(){
   const p = c => { const r = $(`#nb .nb-mk[data-c=${c}]`).getBoundingClientRect(); return [r.left, r.top]; };
@@ -1631,11 +1707,11 @@ function deskBack(){
 }
 $('#dsMenu').onclick = () => $('#menuBtn').click();
 // ---------- mesi e pagine ----------
-$('#prevM').onclick = () => { if (S.view==='hoek') return hoekTurn(-1); if (nbOn()) return nbTurn(-1, () => { if (--S.m < 0){ S.m=11; S.y--; } renderAll(); }); if (S.view==='year') S.y--; else if (--S.m < 0){ S.m=11; S.y--; } renderAll(); };
-$('#nextM').onclick = () => { if (S.view==='hoek') return hoekTurn(1); if (nbOn()) return nbTurn(1, () => { if (++S.m > 11){ S.m=0; S.y++; } renderAll(); }); if (S.view==='year') S.y++; else if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
+$('#prevM').onclick = () => { if (S.view==='hoek') return hoekTurn(-1); if (S.view==='sogni') return sgTurn(-1); if (nbOn() && S.view==='year') return nbTurn(-1, () => { S.y--; renderAll(); }); if (nbOn()) return nbTurn(-1, () => { if (--S.m < 0){ S.m=11; S.y--; } renderAll(); }); if (S.view==='year') S.y--; else if (--S.m < 0){ S.m=11; S.y--; } renderAll(); };
+$('#nextM').onclick = () => { if (S.view==='hoek') return hoekTurn(1); if (S.view==='sogni') return sgTurn(1); if (nbOn() && S.view==='year') return nbTurn(1, () => { S.y++; renderAll(); }); if (nbOn()) return nbTurn(1, () => { if (++S.m > 11){ S.m=0; S.y++; } renderAll(); }); if (S.view==='year') S.y++; else if (++S.m > 11){ S.m=0; S.y++; } renderAll(); };
 // La doppia pagina è disegnata a grandezza fissa (SPREAD_W) e rimpicciolita per stare nello schermo.
 // Due dita: ingrandisci. Un dito: ti sposti. Quando non è ingrandita, scorri di lato per girare pagina.
-const ZMAX = 3, spreadW = () => S.view==='year' ? 1400 : 1200; // l'annuale è più largo
+const ZMAX = 3, spreadW = () => nbOn() ? NB.cfg.sw : S.view==='year' ? 1400 : 1200; // l'annuale è più largo; sulla scrivania con i margini del quaderno
 const book = $('#book'), sizer = $('#sizer'), spreads = $('#spreads');
 const Z = {s:1, fit:1, spread:0};
 function applyZoom(){
@@ -1643,7 +1719,7 @@ function applyZoom(){
   spreads.style.width = spreadW() + 'px';
   sizer.style.width = spreadW()*Z.s + 'px';
   sizer.style.height = spreads.offsetHeight*Z.s + 'px';
-  if (S.view==='month' && NB.open && !document.body.classList.contains('nbAnim')) nbFit();
+  if (nbOn() && !document.body.classList.contains('nbAnim')) nbFit();
 }
 // Mensile sulla scrivania: le pagine vere stanno sulla carta del quaderno 3D (stessa prospettiva) e seguono lo zoom della scena.
 function nbFit(){
@@ -1652,7 +1728,7 @@ function nbFit(){
   spreads.style.transform = `matrix3d(${homography(spreadW(), spreads.offsetHeight, q).join(',')})`;
 }
 function layoutZoom(reset){
-  if (!['month','year','hoek'].includes(S.view) || book.hidden) return;
+  if (!['month','year','hoek','sogni'].includes(S.view) || book.hidden) return;
   const was = Z.fit;
   Z.fit = Math.min(1.2, (book.clientWidth - 8) / spreadW());
   if (reset || Math.abs(Z.s - was) < 1e-3) Z.s = Z.fit; // se non era ingrandita resta "intera"
@@ -1705,6 +1781,7 @@ book.addEventListener('touchend', e => {
     const t = e.changedTouches[0], dx = t.clientX-swipe.x, dy = t.clientY-swipe.y;
     if (Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx)*0.6){
       if (S.view==='hoek') hoekTurn(dx<0 ? 1 : -1);
+      else if (S.view==='sogni') sgTurn(dx<0 ? 1 : -1);
       else showSpread(Z.spread + (dx<0 ? 1 : -1), dx<0 ? 1 : -1);
     }
   }
@@ -1730,7 +1807,8 @@ function camTouch(e){
   if (camG?.pinch){ if (T.length<2){ camG = null; if (CAM.s < 1.06){ const sc = $('#deskScene'), from = sc.style.transform; camSet(1,0,0); if (from) sc.animate([{transform:from},{transform:'none'}], {duration:250, easing:'ease-out'}); } } return; }
   if (camG && !camG.pinch && CAM.s <= 1.02 && e.changedTouches.length){
     const t = e.changedTouches[0], dx = t.clientX-camG.x, dy = t.clientY-camG.y;
-    if (Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx)*0.6) showSpread(Z.spread + (dx<0 ? 1 : -1), dx<0 ? 1 : -1);
+    if (Math.abs(dx) > 60 && Math.abs(dy) < Math.abs(dx)*0.6){ const d = dx<0 ? 1 : -1;
+      if (S.view==='hoek') hoekTurn(d); else if (S.view==='sogni') sgTurn(d); else if (S.view==='month') showSpread(Z.spread + d, d); }
   }
   camG = null;
 }
@@ -1769,7 +1847,7 @@ $('#menuBtn').onclick = () => {
   $('#mYOb').onclick = () => { const y = S.y; textSheet(`New objective — ${y}`, '', v => { if (v){ year(y).obiettivi.push({t:v, done:false}); saveYear(y); renderAll(); } }); };
   // obiettivo del mese che stai guardando nel mensile
   $('#mOb').onclick = () => { const k = mkey(S.y,S.m); textSheet(`New objective — ${MESI[S.m]} ${S.y}`, '', v => { if (v){ month(k).obiettivi.push({t:v, done:false}); save(k); renderAll(); } }); };
-  $('#mSogni').onclick = () => { closeSheet(); setView('sogni'); const b=$('#sogni'); b.firstElementChild.scrollTop = 1e9; };
+  $('#mSogni').onclick = () => { closeSheet(); S.sgSpread = 1e9; setView('sogni'); };
 };
 $('#backBtn').onclick = () => deskBack();
 async function doBackup(){

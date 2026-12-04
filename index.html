@@ -37,10 +37,18 @@
   <!-- Scrivania (fase 5): foto della scrivania; anno e mese sulle etichette li scrive il codice -->
   <div id="deskScene" class="desk-scene" hidden>
     <div id="dsCam"><div id="dsWorld">
-      <img id="dsPhoto" src="assets/scene/desk-empty.webp" alt="">
-      <!-- tavolo in 3D (prospettiva calcolata sulla foto): i due quaderni neri sono ritagli e si muovono davvero -->
+      <img id="dsPhoto" src="assets/scene/desk-clear.webp" alt="">
+      <!-- tavolo in 3D (prospettiva calcolata sulla foto): i quattro quaderni sono ritagli con spessore vero e si muovono davvero.
+           Quello che apri viene sostituito dal quaderno 3D #nb (stessa copertina senza elastico dipinto: l'elastico vero lo fa il codice). -->
       <div id="dsView"><div id="dsTable">
-        <div id="dsYearNb" class="p3"><img class="fill" src="assets/scene/nb-year.webp" alt=""><img class="fill" src="assets/scene/el-year.webp" alt=""><div class="ds-label" id="dsYear"></div></div>
+        <div id="dsYearNb" class="p3 ds-nb"><i class="sd sdB"></i><i class="sd sdR"></i><i class="sd sdL"></i>
+          <div class="top"><img class="fill" src="assets/scene/nb-year.webp" alt=""><img class="fill" src="assets/scene/el-year.webp" alt=""><div class="ds-label" id="dsYear"></div></div></div>
+        <div id="dsMonthNb" class="p3 ds-nb"><i class="sd sdB"></i><i class="sd sdR"></i><i class="sd sdL"></i>
+          <div class="top"><img class="fill" src="assets/scene/nb-month.webp" alt=""><img class="fill" src="assets/scene/el-month.webp" alt=""><div class="ds-label" id="dsMonth"></div></div></div>
+        <div id="dsHoekNb" class="p3 ds-nb"><i class="sd sdB"></i><i class="sd sdR"></i><i class="sd sdL"></i>
+          <div class="top"><img class="fill" src="assets/scene/nb-hoek.webp" alt=""><img class="fill" src="assets/scene/el-hoek.webp" alt=""></div></div>
+        <div id="dsDreamsNb" class="p3 ds-nb"><i class="sd sdB"></i><i class="sd sdR"></i><i class="sd sdL"></i>
+          <div class="top"><img class="fill" src="assets/scene/nb-dreams.webp" alt=""><img class="fill" src="assets/scene/el-dreams.webp" alt=""></div></div>
         <div id="nb" class="p3">
           <div id="nbShadow"></div>
           <div id="nbLeft">
@@ -56,7 +64,7 @@
           <!-- foglio che gira quando cambi pagina o mese (davanti: pagina destra, dietro: pagina sinistra) -->
           <div class="leaf" id="nbLeaf"><div class="face front"><div class="nb-pg r"></div><div class="shade"></div></div><div class="face back"><div class="nb-pg"></div><div class="shade"></div></div></div>
           <div id="nbCover">
-            <div class="face front"><img class="fill" src="assets/scene/nb-month.webp" alt=""><div class="ds-label" id="dsMonth"></div><div class="shade"></div></div>
+            <div class="face front"><img class="fill" id="nbCoverImg" src="assets/scene/nb-month.webp" alt=""><div class="ds-label" id="nbLab"></div><div class="shade"></div></div>
             <div class="face back"><div class="shade"></div></div>
             <div class="edge"></div>
           </div>
@@ -95,6 +103,8 @@
         <div class="spread year" id="sp2" hidden><div class="page" id="y0"></div><div class="page" id="y1"></div></div>
         <!-- Hoekédex: una ragazza per pagina, due per doppia pagina -->
         <div class="spread hoek" id="sp3" hidden><div class="page hk" id="hk0"></div><div class="page hk" id="hk1"></div></div>
+        <!-- Dreams: quaderno normale, pagine di lunghezza fissa, i sogni continuano da una pagina all'altra -->
+        <div class="spread sgs" id="sp4" hidden><div class="page sg" id="sg0"></div><div class="page sg" id="sg1"></div></div>
         <!-- luce calda della lampada sul mensile aperto sulla scrivania (solo lì) -->
         <div class="nb-light"><i></i><i></i></div>
       </div>
@@ -102,8 +112,6 @@
   </main>
 
 
-  <!-- Quaderno dei sogni -->
-  <main class="book" id="sogni" hidden><div class="page sg" id="sgPage"></div></main>
 
   <!-- Penne e gomma sul tavolo -->
   <footer class="desk" id="desk">
