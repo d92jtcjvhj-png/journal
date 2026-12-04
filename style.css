@@ -547,6 +547,14 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 #dsCam{position:absolute;left:50%;top:50%;width:1520px;height:2688px;transform:translate(-50%,-50%) scale(var(--k,.3));transform-origin:50% 50%}
 #dsWorld{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}
 #dsPhoto{position:absolute;left:0;top:0;width:1520px;height:2688px;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none}
+/* penne vere: a riposo identiche alla foto (ombra fotografata); quella in mano si alza dal tavolo:
+   l'ombra della foto sparisce e ne compare una più grande e sfumata, spostata (luce da in alto a sinistra) */
+#dsPens{position:absolute;inset:0;pointer-events:none}
+#dsPens img{position:absolute;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#dsPens .sh{transition:opacity .25s ease-out}
+#dsPens .pn{transform-origin:50% 50%;transition:transform .28s cubic-bezier(.2,.8,.3,1.2),filter .28s ease-out;filter:drop-shadow(0 0 0 rgba(0,0,0,0))}
+#dsPens .ds-pen.on .sh{opacity:0}
+#dsPens .ds-pen.on .pn{transform:translate(-8px,-22px) scale(1.05);filter:drop-shadow(22px 32px 16px rgba(0,0,0,.55))}
 /* etichette scritte a mano dal codice (cambiano da sole con mese e anno), sui ritagli dei quaderni */
 .ds-label{position:absolute;font-family:Caveat,"Bradley Hand",cursive;font-weight:700;color:#2a221b;white-space:nowrap;
   transform:translate(-50%,-50%) rotate(var(--r));opacity:.9;pointer-events:none;
@@ -646,6 +654,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .desk3d .tabs button{background:rgba(20,12,6,.35);font-size:13px;padding:4px}
 .desk3d .tabs button.on{background:rgba(20,12,6,.7)}
 .desk3d .ds-menu{display:none}
+.desk3d #desk{display:none} /* sulla scrivania si usano le penne vere */
 .desk3d #spreads .spread{box-shadow:none;border-radius:0}
 .nb-light{position:absolute;left:0;top:0;width:100%;height:100%;display:none;pointer-events:none}
 .nb-light>i{right:auto;width:50%}.nb-light>i+i{left:50%;right:0}

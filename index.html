@@ -38,6 +38,13 @@
   <div id="deskScene" class="desk-scene" hidden>
     <div id="dsCam"><div id="dsWorld">
       <img id="dsPhoto" src="assets/scene/desk-clear.webp" alt="">
+      <!-- penne vere (ritagli della foto con la loro ombra): toccane una e si alza dal tavolo = è quella in mano -->
+      <div id="dsPens">
+        <div class="ds-pen" data-tool="black" aria-label="Black pen"><img class="sh" src="assets/scene/sh-black.webp" alt="" style="left:422px;top:497px;width:200px;height:546px"><img class="pn" src="assets/scene/pen-black.webp" alt="" style="left:449px;top:512px;width:144px;height:481px"></div>
+        <div class="ds-pen" data-tool="green" aria-label="Green pen"><img class="sh" src="assets/scene/sh-green.webp" alt="" style="left:517px;top:498px;width:195px;height:560px"><img class="pn" src="assets/scene/pen-green.webp" alt="" style="left:530px;top:522px;width:152px;height:475px"></div>
+        <div class="ds-pen" data-tool="red" aria-label="Red pen"><img class="sh" src="assets/scene/sh-red.webp" alt="" style="left:612px;top:506px;width:234px;height:558px"><img class="pn" src="assets/scene/pen-red.webp" alt="" style="left:620px;top:529px;width:142px;height:478px"></div>
+        <div class="ds-pen" data-tool="eraser" aria-label="Eraser"><img class="sh" src="assets/scene/sh-eraser.webp" alt="" style="left:730px;top:632px;width:221px;height:397px"><img class="pn" src="assets/scene/pen-eraser.webp" alt="" style="left:737px;top:690px;width:142px;height:255px"></div>
+      </div>
       <!-- tavolo in 3D (prospettiva calcolata sulla foto): i quattro quaderni sono ritagli con spessore vero e si muovono davvero.
            Quello che apri viene sostituito dal quaderno 3D #nb (stessa copertina senza elastico dipinto: l'elastico vero lo fa il codice). -->
       <div id="dsView"><div id="dsTable">

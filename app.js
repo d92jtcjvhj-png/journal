@@ -224,12 +224,32 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ---------- penne ----------
-$('#desk').addEventListener('click', e => {
-  const b = e.target.closest('.tool'); if (!b) return;
-  S.tool = S.tool===b.dataset.tool ? null : b.dataset.tool;
-  document.querySelectorAll('.tool').forEach(t => t.classList.toggle('on', t.dataset.tool===S.tool));
+function setTool(t){
+  S.tool = S.tool===t ? null : t;
+  document.querySelectorAll('.tool, .ds-pen').forEach(b => b.classList.toggle('on', b.dataset.tool===S.tool));
   if (S.view==='hoek') renderHoek(); // la casella "+ foto" compare solo con la penna nera
-});
+}
+$('#desk').addEventListener('click', e => { const b = e.target.closest('.tool'); if (b) setTool(b.dataset.tool); });
+// Penne vere sulla scrivania: asse di ogni penna nella foto (x0,y0 → x1,y1, raggio). Si possono prendere a qualunque
+// ingrandimento, basta toccarle dove si vedono (non dove le copre il quaderno o le sue pagine).
+const PENS = {black:[564,512,457,992,18], green:[649,520,555,1000,32], red:[730,525,638,1010,32], eraser:[815,725,812,905,66]};
+function penAt(cx, cy){
+  const r = $('#dsWorld').getBoundingClientRect(); if (!r.width) return null;
+  const k = 1520/r.width, x = (cx-r.left)*k, y = (cy-r.top)*k, tol = 14*k;
+  let best = null, bd = 0;
+  for (const [t,[x0,y0,x1,y1,rad]] of Object.entries(PENS)){
+    const dx = x1-x0, dy = y1-y0, u = Math.max(0, Math.min(1, ((x-x0)*dx+(y-y0)*dy)/(dx*dx+dy*dy)));
+    const d = Math.hypot(x-x0-u*dx, y-y0-u*dy) - rad;
+    if (d < tol && (!best || d < bd)){ best = t; bd = d; }
+  }
+  return best;
+}
+document.addEventListener('click', e => {
+  if ($('#deskScene').hidden || !e.target.closest('#book, #deskScene') || e.target.closest('#spreads .spread, button:not(.ds-hot)')) return;
+  if (nbOn() && ['#nbPL','#nbPR','#nbCover'].some(s => { const b = $(s).getBoundingClientRect(); return e.clientX>=b.left && e.clientX<=b.right && e.clientY>=b.top && e.clientY<=b.bottom; })) return;
+  const t = penAt(e.clientX, e.clientY); if (!t) return;
+  e.stopPropagation(); e.preventDefault(); setTool(t);
+}, true);
 function needTool(msg){ toast(msg); }
 
 // ---------- toast con annulla ----------
