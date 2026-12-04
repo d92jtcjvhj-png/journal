@@ -20,7 +20,6 @@ html,body{margin:0;height:100%;overflow:hidden;touch-action:manipulation;backgro
 button{touch-action:manipulation;font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 [hidden]{display:none!important}
 .hand{font-family:Caveat,"Bradley Hand","Segoe Print",cursive;font-weight:700}
-.page .hand{font-family:var(--hb)} /* sulle pagine anche i numeri grandi seguono lo stile scelto */
 
 /* PIN */
 .lock{position:fixed;inset:0;display:grid;place-items:center;

@@ -70,6 +70,11 @@ mk['»'] = comp('acc_bb', None, [(gt, ((.6,0),(0,.6)), 0, 120), (gt, ((.6,0),(0,
 if ord('°') not in cm:
     o = G('o'); ob = bbox(pts(o)); capb = bbox(pts(G('E')))
     mk['°'] = comp('acc_b0', None, [(o, ((.45,0),(0,.45)), -ob[0]*.45 + 20, capb[3] - ob[3]*.45)], adv=int(hmtx[o][0]*.55))
+# euro: la C del font con due trattini del font che la attraversano
+C = G('C'); cb = bbox(pts(C)); hb2 = bbox(pts(hy)); cw = cb[2]-cb[0]; ch = cb[3]-cb[1]
+sx = cw*.78/(hb2[2]-hb2[0]); mbar = ((round(min(sx,1.9),3),0),(0,.8)); hmid = (hb2[1]+hb2[3])/2*.8
+bx = cb[0] - cw*.22 - hb2[0]*min(sx,1.9)
+mk['€'] = comp('acc_20ac', C, [(hy, mbar, bx, cb[1]+ch*.58-hmid), (hy, mbar, bx, cb[1]+ch*.38-hmid)])
 # solo quelli che il font non ha già
 order = f.getGlyphOrder() + [n for n in new if n not in f.getGlyphOrder()]
 f.setGlyphOrder(order)
