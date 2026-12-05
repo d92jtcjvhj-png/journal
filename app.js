@@ -583,7 +583,7 @@ function tapCell(d, k){
     openSheet(`<h3>Mood, day ${d}</h3><div class="moods">${[1,2,3,4,5].map(i=>`<button data-m="${i}" class="${dd.mood===i?'sel':''}" style="background:var(--m${i})">${i}</button>`).join('')}</div>
       <p class="small">1 = awful day · 5 = top</p><div class="btns"><button id="cx">Cancel</button></div>`);
     $('#cx').onclick = closeSheet;
-    $('#sheet').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { dd.mood = +b.dataset.m; closeSheet(); save(); renderAll(); pop(d,'mood'); });
+    $('#sheet').querySelectorAll('[data-m]').forEach(b => b.onclick = () => { dd.mood = +b.dataset.m; closeSheet(); PW.case = {k:'m'+dd.mood, at:Date.now()}; save(); renderAll(); pop(d,'mood'); });
     return;
   }
   if (!S.tool && dd.yn?.[k]===true && k==='w420') return joints(d);
@@ -601,6 +601,17 @@ function tapCell(d, k){
 const obClass = o => o.done ? 'done' : o.fail ? 'fail' : '';
 const obMark = o => o.done ? '✓' : o.fail ? '✗' : '';
 function markOb(o, saveFn){
+  // quaderno aperto sulla scrivania: scegli ✓ o ✗ e la penna giusta esce dall'astuccio a segnarlo
+  if (nbOn()){
+    openSheet(`<h3>${esc(o.t)}</h3><div class="btns obpick"><button class="ok" id="obY">✓ Done</button><button id="obN">✗ Not done</button></div>
+      <div class="btns">${o.done||o.fail ? '<button id="obX">Remove mark</button>' : ''}<button id="cx">Cancel</button></div>`);
+    $('#cx').onclick = closeSheet;
+    const pick = done => { closeSheet(); if (done){ o.done = true; delete o.fail; } else { o.fail = true; o.done = false; }
+      PW.case = {k: done ? 'ok' : 'no', at:Date.now()}; saveFn(); renderAll(); };
+    $('#obY').onclick = () => pick(true); $('#obN').onclick = () => pick(false);
+    if ($('#obX')) $('#obX').onclick = () => { closeSheet(); o.done = false; delete o.fail; PW.skip = Date.now(); saveFn(); renderAll(); };
+    return;
+  }
   if (S.tool==='green'){ o.done = !o.done; if (o.done) delete o.fail; }
   else if (S.tool==='red'){ o.fail = !o.fail; if (o.fail) o.done = false; else delete o.fail; }
   else return needTool('Take the green pen (✓ done) or the red pen (✗ not done)');
@@ -1590,7 +1601,11 @@ function nbSync(){
 // casella con due passate; la gomma strofina e la scritta sparisce. In tutto ~1,2 s.
 // Come: la pagina vera resta invisibile (nbHold) e l'animazione si fa sulla COPIA sotto (nbPgL/nbPgR), confrontata
 // con la pagina vera nuova: si sostituiscono nella copia solo i pezzi cambiati. Alla fine la pagina vera ricompare.
-const PW = {on:false, gen:0, key:'', tapX:0, tapY:0, skip:0};
+const PW = {on:false, gen:0, key:'', tapX:0, tapY:0, skip:0, case:null};
+// Astuccio (v73): pennarelli del mood (m1..m5) e penne ✓/✗ (ok/no). [larghezza, altezza, punta x, punta y] del ritaglio
+// in px della foto; escono dalla fessura della zip (CASE_SLIT) quando l'astuccio si apre (case-open.webp).
+const CASE_TOOLS = {m1:[239,446,26,442], m2:[238,445,24,441], m3:[244,447,25,443], m4:[244,447,25,443], m5:[235,448,20,444], ok:[201,428,9,424], no:[196,418,9,414]};
+const CASE_SLIT = [249, 683];
 const PEN_TIP = {black:[8,480], green:[25,478], red:[18,481], eraser:[71,128]}; // punta nel ritaglio (px della foto)
 const pwKey = () => [NB.kind, S.view, Z.spread, S.y, S.m, S.hkSpread, S.sgSpread].join();
 function pwSig(el){
@@ -1634,10 +1649,11 @@ function pwWatch(){
   if (!nbOn() || NB.turning || document.body.classList.contains('nbAnim')) return;
   if (pwKey()!==PW.key) return;   // le copie sono di un'altra doppia pagina
   if (PW.on) return;   // mentre la penna lavora, altri ritocchi della pagina (adattamenti, ecc.) li sistema nbSync alla fine
-  if (!S.tool || Date.now()-PW.skip < 600 || !$('#nbPgL').firstElementChild) return;
+  const cs = PW.case && Date.now()-PW.case.at < 4000 ? PW.case.k : null, tool = cs || S.tool;
+  if (!tool || Date.now()-PW.skip < 600 || !$('#nbPgL').firstElementChild) return;
   const ds = [0,1].map(pwDiff).filter(Boolean);
   if (!ds.length || ds.some(d => d.whole)) return;
-  pwRun(ds);
+  PW.case = null; pwRun(ds, tool);
 }
 setTimeout(() => new MutationObserver(() => pwWatch()).observe(spreads, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['class','hidden','src','d','points','cx','cy','r','x','y','width','height']}));
 document.addEventListener('click', e => { if (e.target.closest?.('#book')) { PW.tapX = e.clientX; PW.tapY = e.clientY; } }, true);
@@ -1657,8 +1673,8 @@ function pwOff(el, root){
   const [x, y] = abs(el), [rx, ry] = abs(root);
   return {left:x-rx, top:y-ry, right:x-rx+el.offsetWidth, bottom:y-ry+el.offsetHeight, width:el.offsetWidth, height:el.offsetHeight};
 }
-function pwRun(ds){
-  const tool = S.tool, gen = ++PW.gen;
+function pwRun(ds, tool){
+  const gen = ++PW.gen, fromCase = !!CASE_TOOLS[tool];
   // nella copia: i pezzi nuovi (nascosti dove la penna deve ancora passare) al posto dei vecchi
   const items = [];   // {el (nella copia), real (nella pagina vera)}
   const olds = [];
@@ -1670,7 +1686,7 @@ function pwRun(ds){
   }
   document.body.classList.add('nbHold'); clearTimeout(nbHoldT);
   PW.on = true;
-  const pen = document.querySelector(`.ds-pen[data-tool="${tool}"]`), pn = pen.querySelector('.pn');
+  const pen = fromCase ? null : document.querySelector(`.ds-pen[data-tool="${tool}"]`), pn = pen?.querySelector('.pn');
   // misure senza prospettiva (coordinate della doppia pagina)
   const tr = spreads.style.transform; spreads.style.transform = 'none';
   const o0 = spreads.getBoundingClientRect(), loc = r => ({left:r.left-o0.left, top:r.top-o0.top, right:r.right-o0.left, bottom:r.bottom-o0.top, width:r.width, height:r.height});
@@ -1695,15 +1711,24 @@ function pwRun(ds){
   }
   spreads.style.transform = tr;
   rest.forEach(e => e.style.visibility = 'hidden');
-  // la penna che vola: stessa grandezza di quella sul tavolo
-  const pr = pn.getBoundingClientRect(), sc = pr.width / parseFloat(pn.style.width), [tx,ty] = PEN_TIP[tool];
-  const fly = document.createElement('img'); fly.id = 'penFly'; fly.src = pn.src; fly.alt = '';
+  // la penna che vola: stessa grandezza di quella sul tavolo (o di quelle nell'astuccio)
+  let pr, sc, tx, ty, home, src;
+  if (fromCase){
+    const wr = $('#dsWorld').getBoundingClientRect(), k = wr.width/1520, [w,h,px,py] = CASE_TOOLS[tool];
+    sc = k; [tx,ty] = [px,py]; pr = {width:w*k, height:h*k}; src = `assets/scene/tool-${tool}.webp`;
+    home = [wr.left + (CASE_SLIT[0] + px - w/2)*k, wr.top + (CASE_SLIT[1] + py - h/2)*k];   // il centro dello strumento sulla fessura
+  } else {
+    pr = pn.getBoundingClientRect(); sc = pr.width / parseFloat(pn.style.width); [tx,ty] = PEN_TIP[tool]; src = pn.src;
+    home = [pr.left + tx*sc, pr.top + ty*sc];
+  }
+  const fly = document.createElement('img'); fly.id = 'penFly'; fly.src = src; fly.alt = '';
   fly.style.width = pr.width+'px'; fly.style.height = pr.height+'px'; fly.style.filter = `drop-shadow(${22*sc}px ${32*sc}px ${16*sc}px rgba(0,0,0,.55))`;
-  document.body.appendChild(fly); pen.classList.add('fly');
-  const home = [pr.left + tx*sc, pr.top + ty*sc];
+  document.body.appendChild(fly); pen?.classList.add('fly');
+  const caseImg = $('#dsCaseOpen');
+  if (fromCase){ fly.style.opacity = '0'; caseImg.classList.add('on'); }
   const place = (x, y, rot=0) => fly.style.transform = `translate(${x - tx*sc}px,${y - ty*sc}px) rotate(${rot}deg)`;
   place(...home);
-  const FLY = 260, WORK = 700, BACK = 260, T = FLY+WORK+BACK;
+  const OPEN = fromCase ? 260 : 0, FLY = 260, WORK = 700, BACK = 260, T = OPEN+FLY+WORK+BACK, CLOSE = fromCase ? 240 : 0;
   const ease = q => q<.5 ? 2*q*q : 1-Math.pow(-2*q+2,2)/2;
   // percorso della punta mentre lavora (coordinate della doppia pagina, poi sullo schermo): p 0..1
   const total = lines.reduce((s,L) => s + (L.right-L.left), 0) || 1;
@@ -1728,27 +1753,29 @@ function pwRun(ds){
   const start = tipAt(0, 0), t0 = performance.now();
   let done = false;
   const finish = PW.finish = () => {
-    if (done) return; done = true; fly.remove(); pen.classList.remove('fly');
+    if (done) return; done = true; fly.remove(); pen?.classList.remove('fly'); caseImg.classList.remove('on');
     if (tool==='eraser') for (const {o, n} of items) o.replaceWith(pwClone(n));
     else { el0.style.clipPath = ''; rest.forEach(e => e.style.visibility = ''); }
     PW.on = false; PW.finish = null; nbRelease(); nbSync();
   };
   const frame = now => {
     if (done || gen!==PW.gen) return;
-    const t = now - t0;
+    const t = now - t0 - OPEN;
+    if (t < 0) return requestAnimationFrame(frame);   // l'astuccio si apre
+    if (fromCase) fly.style.opacity = String(Math.min(1, t/(FLY*.45), Math.max(0, (T-OPEN-t)/(BACK*.45))));   // esce dalla fessura e ci rientra
     if (t < FLY){ const q = ease(t/FLY), lift = Math.sin(q*Math.PI)*40*sc*3;
       place(home[0] + (start[0]-home[0])*q, home[1] + (start[1]-home[1])*q - lift); }
     else if (t < FLY+WORK){ const p = (t-FLY)/WORK, [x,y] = tipAt(p, t); place(x, y);
       if (tool==='eraser') olds.forEach(e => e.style.opacity = String(Math.max(0, 1 - p*1.25)));
       else clip(p); }
-    else if (t < T){ if (tool!=='eraser') el0.style.clipPath = '';
+    else if (t < T-OPEN){ if (tool!=='eraser') el0.style.clipPath = '';
       const q = ease((t-FLY-WORK)/BACK), end = tipAt(1, FLY+WORK), lift = Math.sin(q*Math.PI)*40*sc*3;
       place(end[0] + (home[0]-end[0])*q, end[1] + (home[1]-end[1])*q - lift); }
-    else return finish();
+    else { if (fromCase && t < T-OPEN+CLOSE){ fly.style.opacity = '0'; caseImg.classList.remove('on'); return requestAnimationFrame(frame); } return finish(); }
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
-  setTimeout(finish, T + 600);   // per sicurezza (Safari a volte salta i fotogrammi)
+  setTimeout(finish, T + CLOSE + 600);   // per sicurezza (Safari a volte salta i fotogrammi)
 }
 // Elastico: 14 segmenti che seguono una curva; i fotogrammi si calcolano una volta per quaderno.
 // Da chiuso (fotogramma 0) è teso sulla copertina, dove nella foto c'era l'elastico.

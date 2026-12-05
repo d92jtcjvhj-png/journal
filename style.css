@@ -550,6 +550,8 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 /* penne vere: a riposo identiche alla foto (ombra fotografata); quella in mano si alza dal tavolo:
    l'ombra della foto sparisce e ne compare una più grande e sfumata, spostata (luce da in alto a sinistra) */
 #dsPens{position:absolute;inset:0;pointer-events:none}
+#dsCaseOpen{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .24s ease-out}
+#dsCaseOpen.on{opacity:1}
 #dsPens img{position:absolute;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #dsPens .sh{transition:opacity .25s ease-out}
 #dsPens .pn{transform-origin:50% 50%;transition:transform .28s cubic-bezier(.2,.8,.3,1.2),filter .28s ease-out;filter:drop-shadow(0 0 0 rgba(0,0,0,0))}
