@@ -110,7 +110,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 - Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno). Colonne: Moments larga (circa 60%), Song of the day più a destra e più stretta, € in fondo a destra. Titoli delle colonne su una riga, con spazio tra Moments e Song.
 - Moments to remember: testo libero; sempre intero nella riga del suo giorno (se è lungo, più piccolo e al limite su due righe). Toccandolo si apre il testo intero.
 - Song of the day: titolo + artista, con suggerimenti delle canzoni già inserite. Sempre intera: prima un po' più piccola; se non ci sta l'artista diventa le iniziali (YoungBoy Never Broke Again → YBNBA); poi su due righe più piccola.
-- €: importo (scritto a mano) + categoria per ogni spesa; sulla riga solo il totale del giorno. Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
+- €: importo (scritto a mano) + categoria per ogni spesa; sulla riga solo il totale del giorno, sempre intero: se è grande (es. 130,50) la scrittura si rimpicciolisce finché ci sta, senza puntini (v75). Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
 
 ### Doppia pagina 2 — sinistra: Stats
 - Stesso aspetto delle Stats dell'annuale (riquadri).

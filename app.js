@@ -501,6 +501,14 @@ const zoomOf = el => { const r = el.getBoundingClientRect().width; return (r && 
 function fitP1(){
   if ($('#sp0').hidden || $('#book').hidden) return;
   fitBoxes();
+  // spese del giorno: un importo grande (es. 130,50) si rimpicciolisce finché sta tutto nella colonna, senza puntini
+  for (const el of $('#p1').querySelectorAll('.t.e')){
+    el.style.fontSize = ''; if (!el.textContent) continue;
+    const cs = getComputedStyle(el), room = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const rg = document.createRange(); rg.selectNodeContents(el);
+    const textW = () => rg.getBoundingClientRect().width * el.offsetWidth / (el.getBoundingClientRect().width || 1);   // misura senza zoom
+    for (let z = 17; textW() > room - 1.5 && z >= 9; z--) el.style.fontSize = z+'px';
+  }
   const rowH = ROW() - 1; // la riga ha un bordo sotto di 1px
   const fits = el => {
     const z = zoomOf(el), cs = getComputedStyle(el);
