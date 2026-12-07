@@ -7,7 +7,7 @@ const MESI = ['January','February','March','April','May','June','July','August',
 // Colonne della griglia, nell'ordine deciso: corpo | mente | vizi | svago | mood
 const COLS = [
   {k:'workout', l:'Workout'}, {k:'doccia', l:'Cold shower'},
-  {k:'reading', l:'Reading', sep:1}, {k:'screen3', l:'Social <1h', auto:1},
+  {k:'reading', l:'Reading', sep:1}, {k:'screen3', l:'Social <1.5h', auto:1},
   {k:'w420', l:'420', sep:1}, {k:'alcol', l:'NO Alcohol'}, {k:'procrast', l:'NO Procrastination'}, {k:'azzardo', l:'NO Gambling'},
   {k:'sex', l:'Sex', sep:1}, {k:'snow', l:'Snowboard'},
   {k:'mood', l:'Mood', sep:1}
@@ -15,7 +15,7 @@ const COLS = [
 // Dal v55 queste colonne sono "NO …": verde = non l'ho fatto. I mesi segnati prima (verde = l'ho fatto) si invertono una volta sola (mo.noV = 1).
 const NO_COLS = ['alcol','procrast','azzardo'];
 const PESO_DAYS = [1,8,15,22,29];
-const SOCIAL_MAX = 60; // minuti sui social: sotto = verde (dato salvato in dd.screen)
+const SOCIAL_MAX = 90; // minuti sui social: sotto = verde (dato salvato in dd.screen)
 const CAT_INIZIALI = ['Tobacco','Hash','Bar','Restaurant'];
 // Vecchi nomi italiani delle categorie → nomi in inglese (decisi da Nicolò). Convertiti all'apertura.
 const CAT_EN = {'Tabacchi':'Tobacco', 'Fumo (canne)':'Hash', 'Ristorante':'Restaurant'};
@@ -359,7 +359,7 @@ function renderP0(){
 const GRAPHS = [
   {k:'sonno', label:'Sleep (h)', min:3, max:12, val:dd=>dd?.sonno!=null ? dd.sonno/60 : null, line:7.5},
   {k:'peso', label:'Weight (kg)', min:0, max:0, val:dd=>dd?.peso ?? null, line:68},
-  {k:'screen', label:'Social (h)', min:0, max:3, val:dd=>dd?.screen!=null ? dd.screen/60 : null, line:1},
+  {k:'screen', label:'Social (h)', min:0, max:5, val:dd=>dd?.screen!=null ? dd.screen/60 : null, line:1.5},
 ];
 function graphSvg(g, mo, N){
   const pts = [];
@@ -1426,7 +1426,7 @@ function renderYear(){
     <h3>Wrapped</h3><div class="wrap-wide">${wrapList}</div>`;
   const sl = monthAvg(y, v => v.sonno!=null ? v.sonno/60 : null), pe = monthAvg(y, v => v.peso ?? null), sc = monthAvg(y, v => v.screen!=null ? v.screen/60 : null);
   const span = Math.max(4, ...pe.filter(v=>v!=null).map(v => Math.ceil(Math.abs(v-68)+1)));
-  h += `<div class="ygraphs">${yGraph('Sleep (h)', sl, 3, 12, 7.5) + yGraph('Weight (kg)', pe, 68-span, 68+span, 68) + yGraph('Social media (h)', sc, 0, 3, 1)}</div>`;
+  h += `<div class="ygraphs">${yGraph('Sleep (h)', sl, 3, 12, 7.5) + yGraph('Weight (kg)', pe, 68-span, 68+span, 68) + yGraph('Social media (h)', sc, 0, 5, 1.5)}</div>`;
   $('#y0').innerHTML = h;
 
   // --- pagina destra ---

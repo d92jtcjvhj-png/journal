@@ -90,10 +90,10 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ### Doppia pagina 1 — sinistra: griglia + grafici
 - Colonna dei giorni 1–31 dall'alto in basso.
-- Colonne in quest'ordine: Workout, Cold shower | Reading, Social <1h | 420, NO Alcohol, NO Procrastination, NO Gambling | Sex, Snowboard | Mood.
+- Colonne in quest'ordine: Workout, Cold shower | Reading, Social <1.5h | 420, NO Alcohol, NO Procrastination, NO Gambling | Sex, Snowboard | Mood.
 - 420: dopo il verde si apre la finestra − / + per il numero di canne (parte da 1), scritto piccolo nella casella senza coprire il colore. Toccando di nuovo la casella verde (senza penna) si riapre per correggerlo.
 - Reading: dopo il verde si apre la finestra − / + dei minuti (di 5 in 5, parte da 30); i minuti non si scrivono nella casella, vanno nelle statistiche del mese. Toccando di nuovo la casella verde (senza penna) si riapre.
-- Social <1h: si colora da solo dal tempo sui social inserito nel grafico (meno di 1 ora = verde, altrimenti rosso). Prima era lo screen time totale (< 3 ore): sostituito, ora si segna solo il tempo sui social media.
+- Social <1.5h: si colora da solo dal tempo sui social inserito nel grafico (meno di 1 ora e mezza = verde, altrimenti rosso; prima era meno di 1 ora, cambiato da Nicolò, vale anche per i giorni già inseriti). Prima era lo screen time totale (< 3 ore): sostituito, ora si segna solo il tempo sui social media.
 - Sex = Sì: apre l'Hoekédex.
 - NO Procrastination = niente sega.
 - NO Alcohol, NO Procrastination, NO Gambling (scelta di Nicolò): verde = non l'ho fatto, rosso = l'ho fatto; più verde = meglio, come Workout. Prima si chiamavano Alcohol, Procrastination, Gambling e il verde voleva dire "l'ho fatto": i giorni già segnati sono stati invertiti una volta sola all'apertura, così lo storico resta giusto. 420 resta com'era.
@@ -101,7 +101,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 - Subito dopo la griglia 3 grafici a linea verticali (scendono con i giorni):
   - Sleep (ore dormite), linea centrale 7,5 h (scala 3–12 h).
   - Weight, giorni fissi 1, 8, 15, 22, 29, linea centrale 68 kg (scala simmetrica attorno a 68).
-  - Social (ore e minuti sui social media), linea centrale 1 h (scala 0–3 h).
+  - Social (ore e minuti sui social media), linea centrale 1,5 h (scala 0–5 h).
   - Tocchi la riga del giorno nel grafico → rotella → punto e linea.
 
 ### Doppia pagina 1 — destra
@@ -136,7 +136,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 - Stats (su tutta la larghezza, a riquadri): Joints, Reading minutes, Flip, Sex, Avg sleep, Avg social time, Avg mood, Weight start/end of year. Subito sotto, senza titolo, i giorni verdi di ogni voce come "143/365" (366 negli anni bisestili) con una barretta verde. Sex non si ripete tra i giorni verdi.
 - Tutto con confronto con l'anno prima ("vs last year").
 - Wrapped (sotto le stats, su tutta la larghezza): top 5 canzoni apparse più volte come song del giorno o del mese, con ×N.
-- In fondo 3 grafici uno sotto l'altro, larghi quanto tutto il foglio, con le medie mensili da Jan a Dec: Sleep (linea 7,5 h), Weight (linea 68 kg), Social media (linea 1 h).
+- In fondo 3 grafici uno sotto l'altro, larghi quanto tutto il foglio, con le medie mensili da Jan a Dec: Sleep (linea 7,5 h), Weight (linea 68 kg), Social media (linea 1,5 h, scala 0–5 h).
 
 ### Pagina destra
 - In alto a sinistra: Thoughts of the month, 1 colonna da 12 (mese + inizio del testo; tocchi e leggi tutto). Si scrivono nel mensile.
