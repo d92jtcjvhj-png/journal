@@ -17,7 +17,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 | — | Ritocchi mensile: pagina 3 come l'annuale, titoli del mese, riquadri in alto in pagina 2, testi sempre interi | ✅ fatti |
 | 4 | Stile realistico | ✅ fatta: 6 stili da scegliere nel menu "🎨 Style" (in futuro: stile componibile elemento per elemento) |
 | — | Backup automatico su Google Drive (anticipato dalla fase 6) | ✅ fatto, provato su iPhone (cartella "Journal" su Drive) |
-| 5 | Scrivania e animazioni | 🟡 in corso: scrivania fotografica, i 4 quaderni si aprono in 3D sul tavolo; penne vere (v70), penna che scrive (v71) e astuccio (v73) fatti; da fare foto |
+| 5 | Scrivania e animazioni | 🟡 in corso: scrivania fotografica, i 4 quaderni si aprono in 3D sul tavolo; penne vere (v70), penna che scrive (v71), astuccio (v73) e Sex → Hoekédex (v76) fatti; da fare foto |
 | 6 | Sicurezza ed extra | da fare |
 
 ## Regole di lavoro con Nicolò
@@ -239,6 +239,7 @@ Niente mani nelle animazioni (scelta di Nicolò): gli oggetti si muovono da soli
    - Prova: il WebKit dei test qui disegna il 3D piatto (limite del computer di prova, non dell'iPhone); i video del 3D si registrano con Chromium e il controllo finale è sull'iPhone.
 2. Penna che scrive a mano ogni dato inserito.
 3. ✅ Astuccio (v73, scelte di Nicolò): a quaderno aperto sulla scrivania tocchi la casella del mood → scegli il colore → l'astuccio si apre (la zip si apre lungo la sua linea, la sagoma non cambia), dalla fessura esce il pennarello di quel colore, colora la casella e rientra, l'astuccio si richiude. Obiettivi (mensili e annuali): tocchi la casella → scegli ✓ Done o ✗ Not done (o Remove mark, senza animazione) → esce la penna verde o rossa e segna. Gli strumenti dell'astuccio non si toccano: si sceglie dal quaderno (non devono vedersi tutti nell'astuccio). Nella vista piatta (menu ⋯) obiettivi come prima, con penna verde/rossa. Immagini: `case-open.webp` (astuccio aperto, Higgsfield 1 credito, origine `src/case-open-ai.webp`) e i ritagli `tool-m1..m5`, `tool-ok`, `tool-no` presi da una prima prova con l'astuccio spalancato (`src/case-open-tools-ai.webp`, 1 credito; aveva 4 pennarelli: il giallo è il verde chiaro ricolorato). Codice: `CASE_TOOLS`, `PW.case` e `pwRun` in app.js.
+4. ✅ Sex verde sulla scrivania (v76, scelte di Nicolò): segni Sex = Sì nel mensile → il mensile si chiude, si apre l'Hoekédex e chiede chi. Scheda esistente: gira fino alla sua pagina, la penna aggiunge la volta, chiede la stamina, poi l'Hoekédex si chiude e si riapre il mensile. Scheda nuova: va sulla prima pagina vuota, la penna scrive la scheda, chiede la stamina e resta sull'Hoekédex (al mensile si torna a mano). "Later" sulla domanda "chi" riapre il mensile. Nella vista piatta resta come prima. Codice: `hoekPick3d()` in app.js; `nbOpen(kind, {y, m})` apre il mensile di quel mese.
 4. Foto: quando aggiungi una foto, arriva, si attacca all'album col nastro e si "sviluppa" dal grigio ai colori come un'istantanea (provata e messa da parte per farla con le altre animazioni).
 5. "Tocca per saltare" le animazioni, attivabile dalle impostazioni.
 

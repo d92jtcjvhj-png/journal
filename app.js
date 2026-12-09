@@ -891,7 +891,51 @@ function hoekCount(id){
 function hoekSnapshot(){ const copy = JSON.parse(JSON.stringify(S.hoek)); return () => { S.hoek = copy; saveHoek(); renderAll(); }; }
 
 // Sex = Sì nel mensile: si apre l'Hoekédex, scegli la scheda o ne crei una nuova, poi torna al mensile.
+// Sex = Sì a quaderno aperto sulla scrivania (v76, scelta di Nicolò): il mensile si chiude, si apre l'Hoekédex e lì
+// si sceglie chi. Scheda esistente: si gira alla sua pagina, la penna aggiunge il segno, poi si torna al mensile.
+// Scheda nuova: si gira alla pagina dov'è il suo posto, la penna la scrive e si resta sull'Hoekédex.
+const waitFor = (ok, g) => new Promise(r => { const t = () => g!==HK3.gen ? null : ok() ? r() : setTimeout(t, 60); t(); });
+const HK3 = {gen:0};
+async function hoekPick3d(k, d){
+  const g = ++HK3.gen, [y, m] = k.split('-').map(Number), dd = month(k).days[d];
+  const idle = () => !deskBusy && !NB.turning && !PW.on && !document.body.classList.contains('nbAnim');
+  await waitFor(idle, g); nbClose();
+  await waitFor(idle, g); deskBusy = true; nbOpen('hoek');
+  await waitFor(idle, g);
+  const backToMonth = async () => { await waitFor(idle, g); nbClose(); await waitFor(idle, g); deskBusy = true; nbOpen('month', {y, m: m-1}); };
+  const goTo = async sp => { if (sp===S.hkSpread) return;
+    nbTurn(sp > S.hkSpread ? 1 : -1, () => { S.hkSpread = sp; renderHoek(); layoutZoom(true); });
+    await waitFor(idle, g); await new Promise(r => setTimeout(r, 150)); };
+  const cards = sortedCards();
+  openSheet(`<h3>Sex, day ${d} — who?</h3>
+    <div class="menu-list">${cards.map(c => `<button data-hk="${c.id}">N° ${cardNum(c.id)} · ${esc(c.name)} ${flagImg(c.nat,'flagmini')} <span class="dim">(${hoekCount(c.id)})</span></button>`).join('')}
+    <button id="hkNew">＋ New card</button></div>
+    <div class="btns"><button id="cx">Later</button></div>`);
+  onSheetClose = backToMonth;   // "Later" o tocco fuori: si torna al mensile
+  $('#cx').onclick = closeSheet;
+  const pickDone = () => { onSheetClose = null; closeSheet(); };
+  const stamina = (c, after) => { onSheetClose = after;
+    durSheet(`Stamina — ${c.name}, day ${d}`, dd.hoekMin, v => { dd.hoekMin = v; save(k); renderHoek(); }, 'Later'); };
+  $('#sheet').querySelectorAll('[data-hk]').forEach(b => b.onclick = async () => {
+    pickDone(); const id = b.dataset.hk, c = S.hoek.cards.find(x => x.id===id);
+    await goTo(Math.floor(sortedCards().findIndex(x => x.id===id) / 2));
+    dd.hoek = id; save(k); renderHoek();   // la penna scrive il segno in più
+    toast(`${c.name}: ${hoekCount(id)} ${hoekCount(id)===1 ? 'time' : 'times'}`);
+    await waitFor(() => !PW.on, g); await new Promise(r => setTimeout(r, 300));
+    stamina(c, backToMonth);
+  });
+  $('#hkNew').onclick = () => { onSheetClose = null; inputSheet('New card — name', '', 'Name (or full name)', async v => {
+    pickDone(); if (!v) return backToMonth();
+    const c = {id:newId(), created:Date.now(), name:v, entry:isoDay(k,d), piccole:[]};
+    const idx = [...sortedCards(), c].sort((a,b) => a.entry < b.entry ? -1 : a.entry > b.entry ? 1 : a.created - b.created).indexOf(c);
+    await goTo(Math.floor(idx / 2));   // si gira alla pagina (vuota) della scheda nuova, poi la penna la scrive
+    S.hoek.cards.push(c); saveHoek(); dd.hoek = c.id; save(k); renderHoek();
+    await waitFor(() => !PW.on, g); await new Promise(r => setTimeout(r, 300));
+    stamina(c, null);   // si resta sull'Hoekédex
+  }, true); onSheetClose = backToMonth; };   // Cancel sul nome: si torna al mensile
+}
 function hoekPick(k, d){
+  if (nbOn()) return hoekPick3d(k, d);
   setView('hoek');
   onSheetClose = () => setView('month');
   const dd = month(k).days[d], cards = sortedCards();
@@ -1768,6 +1812,7 @@ function pwRun(ds, tool){
   };
   const frame = now => {
     if (done || gen!==PW.gen) return;
+    if (!nbOn() || !NB.pts) return finish();   // il quaderno si è chiuso nel frattempo
     const t = now - t0 - OPEN;
     if (t < 0) return requestAnimationFrame(frame);   // l'astuccio si apre
     if (fromCase) fly.style.opacity = String(Math.min(1, t/(FLY*.45), Math.max(0, (T-OPEN-t)/(BACK*.45))));   // esce dalla fessura e ci rientra
@@ -1859,9 +1904,9 @@ function nbPlay(){
 }
 // Apri un quaderno: mensile (mese corrente, dall'inizio), annuale (anno corrente), Hoekédex (prima doppia pagina),
 // Dreams (ultima doppia pagina scritta, dove c'è posto per il sogno nuovo).
-function nbOpen(kind){
+function nbOpen(kind, at){
   const n = new Date();
-  if (kind==='month'){ S.y = n.getFullYear(); S.m = n.getMonth(); Z.spread = 0; showSpreadReset(); }
+  if (kind==='month'){ S.y = at?.y ?? n.getFullYear(); S.m = at?.m ?? n.getMonth(); Z.spread = 0; showSpreadReset(); }
   if (kind==='year') S.y = n.getFullYear();
   if (kind==='hoek') S.hkSpread = 0;
   if (kind==='sogni') S.sgSpread = 1e9;
