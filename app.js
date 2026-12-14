@@ -2199,6 +2199,8 @@ function lastSunday22(now = new Date()){
   return t.getTime();
 }
 const weeklyDue = () => driveReady() && drive().connected && (drive().last||0) < lastSunday22();
+// tentativo silenzioso già fatto questa settimana? (su iPhone spesso fallisce: niente secondo giro, sennò l'app si ricarica all'infinito)
+const silentTried = () => drive().silentWeek === lastSunday22();
 
 async function buildBackup(){
   const all = await kvAll(), meta = all.find(([k]) => k==='meta')?.[1];
@@ -2209,6 +2211,7 @@ async function buildBackup(){
 function driveAuth(silent, then){
   const st = Math.random().toString(36).slice(2);
   try{ sessionStorage.setItem('jr.oauth', JSON.stringify({st, then, silent})); }catch{}
+  if (silent) setDrive({silentWeek: lastSunday22()});
   const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
   u.search = new URLSearchParams({client_id:GOOGLE_CLIENT_ID, redirect_uri:location.origin + location.pathname, response_type:'token',
     scope:DRIVE_SCOPE, include_granted_scopes:'true', state:st, ...(silent ? {prompt:'none'} : {})});
@@ -2248,10 +2251,13 @@ async function driveUpload(){
 let driveBusy = false;
 async function driveBackup(manual){
   if (!driveReady() || driveBusy) return;
-  if (!tokenOk()) return driveAuth(!manual, manual ? 'manual' : 'weekly');
+  if (!tokenOk()){
+    if (!manual && silentTried()) return lockMsg('Weekly backup: tap "Back up to Drive" below');
+    return driveAuth(!manual, manual ? 'manual' : 'weekly');
+  }
   driveBusy = true;
   try{ await driveUpload(); toast(manual ? 'Backup saved to Google Drive' : 'Weekly backup saved to Google Drive'); }
-  catch(e){ if (e.message==='auth') return driveAuth(!manual, manual ? 'manual' : 'weekly'); toast('Drive backup failed: ' + e.message); }
+  catch(e){ if (e.message==='auth' && (manual || !silentTried())) return driveAuth(!manual, manual ? 'manual' : 'weekly'); toast('Drive backup failed: ' + e.message); }
   finally{ driveBusy = false; }
 }
 async function driveRestore(){
