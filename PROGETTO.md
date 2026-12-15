@@ -37,6 +37,7 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Privacy: PIN all'apertura, dati criptati sul telefono.
 - Salvataggio: dati solo sul telefono (cifrati). Backup su Google Drive:
   - Automatico ogni domenica alle 22:00. iOS non lascia svegliare un'app web chiusa, quindi parte alla prima apertura dopo domenica 22:00 (anche prima di mettere il PIN: il file è già cifrato); se l'app è aperta in quel momento, parte alle 22:00.
+  - Il login silenzioso con Google si prova una sola volta a settimana (v77): su iPhone spesso fallisce e prima l'app si ricaricava all'infinito. Se fallisce, in basso compare "Weekly backup: tap 'Back up to Drive' below" e il backup si fa a mano.
   - Manuale: menu ⋯ "💾 Back up to Google Drive" (o dalla schermata del PIN).
   - Ogni backup carica il file nuovo e cancella il precedente: su Drive resta sempre un solo file, il più recente ("Journal backup.json"), dentro la cartella "Journal" (creata dall'app; si può rinominare o spostare, l'app la ritrova). Contiene tutto: tutti i quaderni, foto, impostazioni. Si apre solo con il PIN.
   - Ripristino: menu ⋯ "☁️ Google Drive backup…" → "Restore from Drive"; su un telefono nuovo dalla schermata del PIN. Resta anche il backup/ripristino da file (menu Condividi).
@@ -129,7 +130,7 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ## Quaderno annuale (fase 3)
 
-Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente voci Sì/No da compilare. Si apre dalla scrivania (quaderno con l'anno) o dal menu ⋯ ("Yearly notebook"), titolo "Year 2026", frecce in alto per cambiare anno. Ogni annata ha il suo titolo sulla doppia pagina, come le schede del mensile (v77): anno grande in cima alla pagina sinistra, piccolo in alto a destra sulla pagina destra; stessi font e misure del titolo del mese.
+Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente voci Sì/No da compilare. Si apre dalla scrivania (quaderno con l'anno) o dal menu ⋯ ("Yearly notebook"), titolo "Year 2026", frecce in alto per cambiare anno. Ogni annata ha il suo titolo sulla doppia pagina, come le schede del mensile (v78): anno grande in cima alla pagina sinistra, piccolo in alto a destra sulla pagina destra; stessi font e misure del titolo del mese.
 
 ### Pagina sinistra
 - Mood tracker: 12 righe (mesi), caselle dei giorni da sinistra a destra, senza numeri, colorate col mood.
@@ -141,7 +142,7 @@ Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente 
 - In alto a sinistra: Thoughts of the month, 1 colonna da 12 (mese + inizio del testo; tocchi e leggi tutto). Si scrivono nel mensile.
 - In alto a destra: Yearly Objectives (lista libera; si aggiungono dal menu ⋯ "Add yearly objective", nel quaderno non c'è il pulsante; ✓ verde / ✗ rossa come nel mensile) + riepilogo dei Monthly Objectives completati (solo le ✓) in ogni mese (es. "Mar 4/6"); sotto il riquadro Thought of the year (pensiero dell'anno, scritto con la penna nera).
 - Sotto, su tutta la larghezza, Expenses of the year: a sinistra totale per categoria + totale speso; a destra i 3 mesi più cari (Most expensive months) e i 3 più economici (Cheapest months). Contano solo i mesi in cui c'è almeno una spesa.
-- Wrapped (sotto le spese, su tutta la larghezza; spostato dalla pagina sinistra nella v77 per fare posto al titolo): top 5 canzoni apparse più volte come song del giorno o del mese, con ×N.
+- Wrapped (sotto le spese, su tutta la larghezza; spostato dalla pagina sinistra nella v78 per fare posto al titolo): top 5 canzoni apparse più volte come song del giorno o del mese, con ×N.
 - In fondo: Pics of the month (le 12 foto del mese) + Pic of the year (scelta tra le 12 oppure caricata nuova).
 
 ## Hoekédex (fase 2)
@@ -242,7 +243,7 @@ Niente mani nelle animazioni (scelta di Nicolò): gli oggetti si muovono da soli
 4. ✅ Sex verde sulla scrivania (v76, scelte di Nicolò): segni Sex = Sì nel mensile → il mensile si chiude, si apre l'Hoekédex e chiede chi. Scheda esistente: gira fino alla sua pagina, la penna aggiunge la volta, chiede la stamina, poi l'Hoekédex si chiude e si riapre il mensile. Scheda nuova: va sulla prima pagina vuota, la penna scrive la scheda, chiede la stamina e resta sull'Hoekédex (al mensile si torna a mano). "Later" sulla domanda "chi" riapre il mensile. Nella vista piatta resta come prima. Codice: `hoekPick3d()` in app.js; `nbOpen(kind, {y, m})` apre il mensile di quel mese.
 5. Foto: quando aggiungi una foto, arriva, si attacca all'album col nastro e si "sviluppa" dal grigio ai colori come un'istantanea (provata e messa da parte per farla con le altre animazioni).
 6. "Tocca per saltare" le animazioni, attivabile dalle impostazioni.
-7. ✅ Annuale come archivio di annate (v77, idea di Nicolò): ogni annata ha il suo titolo sulla doppia pagina, come le schede del mensile (vedi "Quaderno annuale").
+7. ✅ Annuale come archivio di annate (v78, idea di Nicolò): ogni annata ha il suo titolo sulla doppia pagina, come le schede del mensile (vedi "Quaderno annuale").
 
 ## Piano a fasi (approvato)
 
