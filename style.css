@@ -319,6 +319,9 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
   font-size:28px;color:var(--ink2);padding:0 2px 6px}
 .ptitle.lg{font-size:56px;color:var(--ink)}
 .spread .page:last-child .ptitle{justify-content:flex-end}
+/* annuale: anno grande in cima a sinistra, piccolo a destra (stesse misure del mensile) */
+.spread.year .page:first-child .ptitle{height:72px;align-items:flex-start;padding-top:6px}
+.spread.year .page:last-child .ptitle{height:40px}
 /* pagina 3: hoekédex e sogni del mese */
 .p3extra{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px;align-items:start}
 .nx{display:block;width:100%;text-align:left;font-family:var(--hb);font-size:19px;padding:3px 0;border-bottom:1px dashed color-mix(in srgb,var(--ink) 25%,transparent);

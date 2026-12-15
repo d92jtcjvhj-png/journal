@@ -129,19 +129,19 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
 
 ## Quaderno annuale (fase 3)
 
-Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente voci Sì/No da compilare. Si apre dalla scrivania (quaderno con l'anno) o dal menu ⋯ ("Yearly notebook"), titolo "Year 2026", frecce in alto per cambiare anno.
+Riassunto dell'anno, una doppia pagina più larga di quella del mensile. Niente voci Sì/No da compilare. Si apre dalla scrivania (quaderno con l'anno) o dal menu ⋯ ("Yearly notebook"), titolo "Year 2026", frecce in alto per cambiare anno. Ogni annata ha il suo titolo sulla doppia pagina, come le schede del mensile (v77): anno grande in cima alla pagina sinistra, piccolo in alto a destra sulla pagina destra; stessi font e misure del titolo del mese.
 
 ### Pagina sinistra
 - Mood tracker: 12 righe (mesi), caselle dei giorni da sinistra a destra, senza numeri, colorate col mood.
 - Stats (su tutta la larghezza, a riquadri): Joints, Reading minutes, Flip, Sex, Avg sleep, Avg social time, Avg mood, Weight start/end of year. Subito sotto, senza titolo, i giorni verdi di ogni voce come "143/365" (366 negli anni bisestili) con una barretta verde. Sex non si ripete tra i giorni verdi.
 - Tutto con confronto con l'anno prima ("vs last year").
-- Wrapped (sotto le stats, su tutta la larghezza): top 5 canzoni apparse più volte come song del giorno o del mese, con ×N.
 - In fondo 3 grafici uno sotto l'altro, larghi quanto tutto il foglio, con le medie mensili da Jan a Dec: Sleep (linea 7,5 h), Weight (linea 68 kg), Social media (linea 1,5 h, scala 0–5 h).
 
 ### Pagina destra
 - In alto a sinistra: Thoughts of the month, 1 colonna da 12 (mese + inizio del testo; tocchi e leggi tutto). Si scrivono nel mensile.
 - In alto a destra: Yearly Objectives (lista libera; si aggiungono dal menu ⋯ "Add yearly objective", nel quaderno non c'è il pulsante; ✓ verde / ✗ rossa come nel mensile) + riepilogo dei Monthly Objectives completati (solo le ✓) in ogni mese (es. "Mar 4/6"); sotto il riquadro Thought of the year (pensiero dell'anno, scritto con la penna nera).
 - Sotto, su tutta la larghezza, Expenses of the year: a sinistra totale per categoria + totale speso; a destra i 3 mesi più cari (Most expensive months) e i 3 più economici (Cheapest months). Contano solo i mesi in cui c'è almeno una spesa.
+- Wrapped (sotto le spese, su tutta la larghezza; spostato dalla pagina sinistra nella v77 per fare posto al titolo): top 5 canzoni apparse più volte come song del giorno o del mese, con ×N.
 - In fondo: Pics of the month (le 12 foto del mese) + Pic of the year (scelta tra le 12 oppure caricata nuova).
 
 ## Hoekédex (fase 2)
@@ -242,7 +242,7 @@ Niente mani nelle animazioni (scelta di Nicolò): gli oggetti si muovono da soli
 4. ✅ Sex verde sulla scrivania (v76, scelte di Nicolò): segni Sex = Sì nel mensile → il mensile si chiude, si apre l'Hoekédex e chiede chi. Scheda esistente: gira fino alla sua pagina, la penna aggiunge la volta, chiede la stamina, poi l'Hoekédex si chiude e si riapre il mensile. Scheda nuova: va sulla prima pagina vuota, la penna scrive la scheda, chiede la stamina e resta sull'Hoekédex (al mensile si torna a mano). "Later" sulla domanda "chi" riapre il mensile. Nella vista piatta resta come prima. Codice: `hoekPick3d()` in app.js; `nbOpen(kind, {y, m})` apre il mensile di quel mese.
 5. Foto: quando aggiungi una foto, arriva, si attacca all'album col nastro e si "sviluppa" dal grigio ai colori come un'istantanea (provata e messa da parte per farla con le altre animazioni).
 6. "Tocca per saltare" le animazioni, attivabile dalle impostazioni.
-7. Annuale come archivio di annate (richiesta di Nicolò, da fare): la copertina sulla scrivania cambia anno da sola (2026 → 2027), ma dentro ogni annata deve avere il suo titolo grande in alto sulla doppia pagina (es. "2026"), come il mensile ha il titolo del mese su ogni scheda; sfogliando si passa da un'annata all'altra. Dettagli da decidere con Nicolò.
+7. ✅ Annuale come archivio di annate (v77, idea di Nicolò): ogni annata ha il suo titolo sulla doppia pagina, come le schede del mensile (vedi "Quaderno annuale").
 
 ## Piano a fasi (approvato)
 
