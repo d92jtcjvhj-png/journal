@@ -163,6 +163,9 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .exp-list{display:grid;gap:4px;margin:6px 0}
 .exp{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:16px;padding:6px 8px;background:#efe7d4;border-radius:8px}
 .exp button{color:var(--r);font-size:15px}
+.cat-d{align-items:flex-start}
+.cat-d>span:last-child{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.cat-d b{font-weight:600}
 
 .toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 84px);transform:translateX(-50%);background:#111;color:#fff;
   padding:10px 14px;border-radius:12px;font-size:15px;z-index:20;display:flex;gap:12px;align-items:center;max-width:92vw}

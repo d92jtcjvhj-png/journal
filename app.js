@@ -403,7 +403,7 @@ function speseRecap(mo){
   for (const dd of Object.values(mo.days)) for (const e of dd.spese||[]){ by[e.cat]=(by[e.cat]||0)+e.c; tot+=e.c; }
   const rows = Object.entries(by).sort((a,b)=>b[1]-a[1]);
   if (!rows.length) return `<p class="dim">No expenses</p>`;
-  return rows.map(([c,v])=>`<div class="sp"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>`;
+  return rows.map(([c,v])=>`<div class="sp" data-cat="${esc(c)}"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>`;
 }
 
 function monthStats(k){
@@ -721,6 +721,8 @@ $('#p1').addEventListener('click', e => {
     }
     if (f==='spese') return speseSheet(d);
   }
+  const sc = e.target.closest('[data-cat]');
+  if (sc) return catSheet(sc.dataset.cat);
   const ck = e.target.closest('[data-ob]');
   if (ck){ const o = month().obiettivi[+ck.dataset.ob];
     if (S.tool==='eraser'){ const undo=snapshot(); month().obiettivi.splice(+ck.dataset.ob,1); save(); renderAll(); return toast('Objective erased', undo); }
@@ -731,6 +733,19 @@ $('#p1').addEventListener('click', e => {
     if (S.tool==='black') return textSheet('Edit objective', o.t, v => { if (v) o.t=v; else month().obiettivi.splice(i,1); save(); renderAll(); });
     return markOb(o, save); }
 });
+// tocchi una categoria in Monthly Expenses: tutte le spese di quella categoria nel mese, giorno per giorno (solo da guardare)
+function catSheet(cat){
+  const mo = month(), days = Object.keys(mo.days).map(Number).sort((a,b)=>a-b);
+  let n = 0, tot = 0, h = '';
+  for (const d of days){
+    const es = (mo.days[d].spese||[]).filter(e => e.cat===cat); if (!es.length) continue;
+    n += es.length; es.forEach(e => tot += e.c);
+    h += `<div class="exp cat-d"><span>${MESI3[S.m]} ${d}</span><span>${es.map(e=>`<b>${fmtEur(e.c)}</b>`).join('')}</span></div>`;
+  }
+  openSheet(`<h3>${esc(cat)} — ${MESI[S.m]}</h3><div class="exp-list">${h || '<p class="dim">No expenses</p>'}</div>
+    <p><b>${n} ${n===1?'expense':'expenses'} · Total: ${fmtEur(tot)}</b></p><div class="btns"><button class="ok" id="cx">Close</button></div>`);
+  $('#cx').onclick = closeSheet;
+}
 function speseSheet(d){
   const dd = day(d), list = dd.spese ||= [];
   const canAdd = S.tool==='black';
