@@ -18,7 +18,7 @@ const PESO_DAYS = [1,8,15,22,29];
 const SOCIAL_MAX = 90; // minuti sui social: sotto = verde (dato salvato in dd.screen)
 const CAT_INIZIALI = ['Tobacco','Hash','Bar','Restaurant'];
 // Vecchi nomi italiani delle categorie → nomi in inglese (decisi da Nicolò). Convertiti all'apertura.
-const CAT_EN = {'Tabacchi':'Tobacco', 'Fumo (canne)':'Hash', 'Ristorante':'Restaurant'};
+const CAT_EN = {__proto__:null, 'Tabacchi':'Tobacco', 'Fumo (canne)':'Hash', 'Ristorante':'Restaurant'};
 const PBKDF2_ITER = 310000;
 const LOCK_AFTER_MS = 60000; // blocco col PIN se l'app resta in background più di 1 minuto
 
@@ -46,13 +46,17 @@ function db(){
 // Nota: niente Promise dentro le transazioni (Safari le chiude in un ordine diverso da Chrome).
 // I risultati si leggono negli onsuccess e la Promise si risolve a transazione completata.
 async function tx(mode, fn){
-  const d = await db();
-  return new Promise((res,rej)=>{
-    const t = d.transaction('kv',mode); const out = {};
-    fn(t.objectStore('kv'), out);
-    t.oncomplete = () => res(out.v); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
-  });
+  working++;
+  try{
+    const d = await db();
+    return await new Promise((res,rej)=>{
+      const t = d.transaction('kv',mode); const out = {};
+      fn(t.objectStore('kv'), out);
+      t.oncomplete = () => res(out.v); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error || new Error('abort'));
+    });
+  } finally { working--; }
 }
+let working = 0; // cifrature e transazioni in corso (vedi quiet)
 const kvGet = k => tx('readonly', (s,o) => { s.get(k).onsuccess = e => { o.v = e.target.result; }; });
 const kvSet = (k,v) => tx('readwrite', s => { s.put(v,k); });
 const kvDel = k => tx('readwrite', s => { s.delete(k); });
@@ -71,9 +75,12 @@ async function deriveKey(pin, salt){
   return crypto.subtle.deriveKey({name:'PBKDF2', salt, iterations:PBKDF2_ITER, hash:'SHA-256'}, base, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']);
 }
 async function enc(obj, key=KEY){
-  const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj)));
-  return {iv:b64(iv), ct:b64(ct)};
+  working++;
+  try{
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(JSON.stringify(obj)));
+    return {iv:b64(iv), ct:b64(ct)};
+  } finally { working--; }
 }
 async function dec(rec, key=KEY){
   const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:unb64(rec.iv)}, key, unb64(rec.ct));
@@ -87,24 +94,32 @@ function month(k = mkey(S.y,S.m)){
   return S.months[k] ??= {days:{}, noV:1, obiettivi:[], flip:0, songMese:null, pensiero:'', fotoMese:null, photos:{}};
 }
 function day(d, k){ const mo = month(k); return mo.days[d] ??= {yn:{}}; }
-// I salvataggi partono con 250 ms di ritardo (più modifiche di fila = un salvataggio solo).
-// Se l'app va in background o si blocca, quelli in attesa partono subito (flushSaves).
-const saveTimers = {}, pendingSaves = {};
-function later(id, fn){
-  clearTimeout(saveTimers[id]); pendingSaves[id] = fn;
-  saveTimers[id] = setTimeout(() => { delete pendingSaves[id]; fn(); }, 250);
+// Ogni modifica si salva subito, appena finisce il tocco che l'ha fatta (più modifiche nello stesso tocco = un salvataggio solo).
+// La cifratura può finire in ordine diverso: ogni salvataggio ha un numero e uno vecchio non scrive mai sopra uno più nuovo.
+const pendingSaves = {}, saveNo = {}, saveDone = {};
+function later(id, obj, key){
+  if (!pendingSaves[id]) queueMicrotask(() => startSave(id));
+  pendingSaves[id] = [obj, key];
 }
-function flushSaves(){
-  for (const [id, fn] of Object.entries(pendingSaves)){ clearTimeout(saveTimers[id]); delete pendingSaves[id]; fn(); }
+async function startSave(id){
+  const p = pendingSaves[id]; if (!p) return;
+  delete pendingSaves[id];
+  const n = saveNo[id] = (saveNo[id]||0) + 1, rec = await enc(...p);
+  if (n < saveDone[id]) return;
+  saveDone[id] = n; await kvSet(id, rec);
 }
-function save(k = mkey(S.y,S.m)){
-  const mo = S.months[k], key = KEY;
-  later('m:'+k, async()=>{ await kvSet('m:'+k, await enc(mo, key)); });
+function flushSaves(){ for (const id of Object.keys(pendingSaves)) startSave(id); }
+// Si risolve quando non c'è più niente da salvare: serve prima di cambiare pagina (vedi EXP.exit)
+async function quiet(){
+  flushSaves(); await expKey;
+  do await new Promise(r => setTimeout(r)); while (working);
+  await EXP.idle();
 }
+function save(k = mkey(S.y,S.m)){ later('m:'+k, S.months[k], KEY); }
 async function saveSettings(){ await kvSet('settings', await enc(S.settings)); }
 // Hoekédex (record 'h') e sogni (record 's'): un record cifrato ciascuno, foto a parte.
-function saveHoek(){ const v = S.hoek, key = KEY; later('h', async()=>{ await kvSet('h', await enc(v, key)); }); }
-function saveSogni(){ const v = S.sogni, key = KEY; later('s', async()=>{ await kvSet('s', await enc(v, key)); }); }
+function saveHoek(){ later('h', S.hoek, KEY); }
+function saveSogni(){ later('s', S.sogni, KEY); }
 
 // ---------- PIN ----------
 let pinBuf = '', pinMode = 'unlock', pinFirst = '';
@@ -193,6 +208,8 @@ async function loadSpese(){
   for (const x of rec.items){ const dd = day(+x.d.slice(8), x.d.slice(0,7)); (dd.spese ||= []).push({c:x.c, cat:x.cat}); }
   const key = KEY;
   expKey = EXP.ensureKey(o => enc(o, key), r => dec(r, key)).catch(() => {}); // serve ai backup
+  // Expenses usata prima del primo PIN: il backup della settimana non poteva partire, si riprova adesso
+  expKey.then(() => { if (KEY===key && weeklyDue() && tokenOk()) driveBackup(false, true); });
 }
 
 function flipNoCols(){
@@ -415,7 +432,7 @@ function renderP1(){
   $('#p1').innerHTML = h;
 }
 function speseRecap(mo){
-  const by = {}; let tot = 0;
+  const by = Object.create(null); let tot = 0;
   for (const dd of Object.values(mo.days)) for (const e of dd.spese||[]){ by[e.cat]=(by[e.cat]||0)+e.c; tot+=e.c; }
   const rows = Object.entries(by).sort((a,b)=>b[1]-a[1]);
   if (!rows.length) return `<p class="dim">No expenses</p>`;
@@ -1404,7 +1421,7 @@ $('#sp4').addEventListener('click', e => {
 // sono dell'anno: record cifrato 'y:AAAA'. Foto dell'anno: 'p:AAAA-anno'.
 const MESI3 = MESI.map(m => m.slice(0,3));
 function year(y = S.y){ return S.years[y] ??= {obiettivi:[], pensiero:'', fotoAnno:null}; }
-function saveYear(y = S.y){ const v = S.years[y], key = KEY; later('y:'+y, async()=>{ await kvSet('y:'+y, await enc(v, key)); }); }
+function saveYear(y = S.y){ later('y:'+y, S.years[y], KEY); }
 function yearSnapshot(y = S.y){ const copy = JSON.parse(JSON.stringify(year(y))); return () => { S.years[y] = copy; saveYear(y); renderAll(); }; }
 const monthsOf = y => Array.from({length:12}, (_,m) => S.months[mkey(y,m)]);
 function yearDays(y){
@@ -1494,7 +1511,7 @@ function renderYear(){
   $('#y0').innerHTML = h;
 
   // --- pagina destra ---
-  const by = {}, perM = Array(12).fill(0); let tot = 0;
+  const by = Object.create(null), perM = Array(12).fill(0); let tot = 0;
   monthsOf(y).forEach((mo,m) => { if (mo) for (const dd of Object.values(mo.days)) for (const e of dd.spese||[]){ by[e.cat]=(by[e.cat]||0)+e.c; perM[m]+=e.c; tot+=e.c; } });
   const cats = Object.entries(by).sort((a,b)=>b[1]-a[1]);
   // solo i mesi con spese: i 3 più cari e i 3 più economici (senza ripetere un mese)
@@ -2184,11 +2201,15 @@ $('#fileBackup').addEventListener('change', async () => {
   if (!window.confirm('Restoring replaces ALL the data on this phone with the backup. Continue?')) return;
   await restoreData(data);
 });
+let restoring = false; // un ripristino a metà perderebbe dei dati: la freccia indietro lo aspetta
 async function restoreData(data){
   if (data?.app!=='journal' || !data.meta?.salt) return toast('This is not a Journal backup');
-  await kvClear();
-  for (const [k,v] of data.records) await kvSet(k, v);
-  await kvSet('meta', {...data.meta, lastBackup:data.exported});
+  restoring = true;
+  try{
+    await kvClear();
+    for (const [k,v] of data.records) await kvSet(k, v);
+    await kvSet('meta', {...data.meta, lastBackup:data.exported});
+  } finally { restoring = false; }
   toast('Backup restored. Enter the backup PIN');
   showLock();
 }
@@ -2265,7 +2286,7 @@ async function driveUpload(){
   try{ const m = await kvGet('meta'); if (m){ m.lastBackup = now; await kvSet('meta', m); if (S.meta) S.meta.lastBackup = now; } }catch{}
 }
 let driveBusy = false;
-async function driveBackup(manual){
+async function driveBackup(manual, stay){ // stay = non aprire mai la pagina di Google
   if (!driveReady() || driveBusy) return;
   if (!tokenOk()){
     if (!manual && silentTried()) return lockMsg('Weekly backup: tap "Back up to Drive" below');
@@ -2273,7 +2294,7 @@ async function driveBackup(manual){
   }
   driveBusy = true;
   try{ await driveUpload(); toast(manual ? 'Backup saved to Google Drive' : 'Weekly backup saved to Google Drive'); }
-  catch(e){ if (e.message==='auth' && (manual || !silentTried())) return driveAuth(!manual, manual ? 'manual' : 'weekly'); toast('Drive backup failed: ' + e.message); }
+  catch(e){ if (e.message==='auth' && !stay && (manual || !silentTried())) return driveAuth(!manual, manual ? 'manual' : 'weekly'); toast('Drive backup failed: ' + e.message); }
   finally{ driveBusy = false; }
 }
 async function driveRestore(){
@@ -2321,6 +2342,7 @@ window.addEventListener('error', e => showErr(e.message));
 window.addEventListener('unhandledrejection', e => showErr(e.reason?.message || String(e.reason)));
 
 // ---------- avvio ----------
+if ($('.lock-back')) EXP.exit($('.lock-back'), quiet, () => restoring ? 60000 : 2000);
 renderKeypad();
 showLock().then(() => {
   const then = driveOnLoad();

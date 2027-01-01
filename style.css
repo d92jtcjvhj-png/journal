@@ -36,7 +36,7 @@ button{touch-action:manipulation;font:inherit;color:inherit;background:none;bord
 .keypad button:active{background:rgba(255,255,255,.22)}
 .keypad .wide{font-size:15px;border-radius:12px;width:auto}
 .link-btn{margin-top:22px;text-decoration:underline;opacity:.85;font-size:15px}
-.lock-back{position:absolute;left:max(8px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 6px);width:44px;height:44px;display:grid;place-items:center;color:var(--paper)} /* torna a scegliere l'app */
+.lock-back{position:absolute;left:max(10px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;display:grid;place-items:center;color:var(--paper)} /* torna a scegliere l'app */
 .shake{animation:shake .35s}
 @keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 

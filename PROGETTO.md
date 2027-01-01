@@ -57,9 +57,11 @@ Un'icona sola sul telefono: si apre una schermata di scelta con due riquadri, **
 - Le spese si aggiungono, correggono e cancellano solo in Expenses. Nel Journal si guardano soltanto: la colonna €, Monthly Expenses ed Expenses of the year si riempiono da sole a ogni apertura.
 - Le spese scritte nel Journal prima di Expenses passano di là da sole, la prima volta che si apre il Journal col PIN.
 - Stile "A. Chiaro" (scelto fra 3): fondo verde-grigio, un solo verde, font Instrument Sans. Niente rosso e verde sulle spese. Inglese come il Journal.
-- Aggiungere: importo col tastierino, poi un tocco sulla categoria = salvato. Compare "Undo" per qualche secondo. Data di oggi, si cambia toccandola (resta quella scelta finché l'app è aperta). La nota è nascosta: nel recap si vede solo un segnetto, il testo si legge aprendo la spesa.
-- Categorie aggiungibili, rinominabili e toglibili da "+ New" (l'ordine dei pulsanti non cambia mai da solo). Togliendo una categoria le sue spese restano.
-- Recap Day / Month / Year / All: totale, categorie a barre (toccandole si vedono le spese), confronto col mese prima allo stesso giorno, media, grafico dei giorni / mesi / anni. In All c'è "Export as CSV".
+- Aggiungere: importo col tastierino, poi un tocco sulla categoria = salvato. Compare "Undo" per qualche secondo. Data di oggi, si cambia toccandola (resta quella scelta finché l'app è aperta; a mezzanotte "oggi" si aggiorna da solo). Chiudendo la finestra della nota il testo resta, solo "Cancel" lo butta via. La nota è nascosta: nel recap si vede solo un segnetto, il testo si legge aprendo la spesa.
+- Categorie aggiungibili, rinominabili e toglibili da "+ New" (l'ordine dei pulsanti non cambia mai da solo). Togliendo una categoria le sue spese restano. Maiuscole e minuscole non contano: "bar" e "Bar" sono la stessa. Le categorie tolte o rinominate prima di aprire il Journal la prima volta restano tolte o rinominate anche quando arrivano le spese vecchie.
+- Recap Day / Month / Year / All: totale, categorie a barre (toccandole si vedono le spese), confronto col mese prima (il mese in corso si confronta con gli stessi giorni, es. "6,88 € more than 1–16 December"), media, grafico dei giorni / mesi / anni. In All c'è "Export as CSV".
+- Cancellando una spesa compare "Undo" per 6 secondi, anche se si passa ad Add.
+- Le spese con data futura o sopra 99.999,99 € si possono avere solo dal vecchio Journal: si vedono, si correggono e si cancellano; di nuove non se ne possono scrivere.
 - Dal Journal si torna alla scelta con la freccia nella schermata del PIN.
 
 ## Menu ⋯
@@ -303,15 +305,16 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 - Backup: file `.json` con tutti i record cifrati; si ripristina solo con lo stesso PIN.
 - Google Drive: login OAuth "implicit" con redirect alla pagina di Google e ritorno all'app (niente popup, che sulle app web di iPhone non funzionano bene); permesso `drive.file` (l'app vede solo i file che crea). ID client in `GOOGLE_CLIENT_ID` in `app.js` (OAuth "Applicazione web" su Google Cloud, origine autorizzata `https://d92jtcjvhj-png.github.io`, URI di reindirizzamento `https://d92jtcjvhj-png.github.io/journal/`). Il token dura 1 ora: alla domenica l'app torna da Google in automatico (`prompt=none`), senza chiedere nulla se il consenso c'è già. Stato in `localStorage` `jr.drive` (collegato, data ultimo backup, token). I file hanno `appProperties.journal = backup`; dopo ogni caricamento si cancellano gli altri.
 - Service worker: tiene in copia solo i file dell'app e i font; le richieste a Google (Drive, login) vanno sempre in rete.
-- Salvataggio: ogni modifica si salva da sola dopo 250 ms; se l'app va in background, si chiude o si blocca, quello che è in attesa si salva subito (`flushSaves()`).
+- Salvataggio: ogni modifica si salva da sola subito, a fine tocco (`later()`). I salvataggi dello stesso record sono numerati: uno vecchio, cifrato più lentamente, non scrive mai sopra uno più nuovo.
+- Safari: se si cambia pagina mentre IndexedDB sta scrivendo, il database si blocca per tutte e due le app. Per questo le frecce verso la scelta passano da `EXP.exit()`, che aspetta la fine delle scritture (`EXP.idle()`, nel Journal `quiet()`) per al massimo 2 secondi; durante un ripristino aspetta che finisca. Ogni nuovo link interno che parte da una pagina che scrive deve fare lo stesso.
 
 ### Spese (`exp.js`)
 - Record `exp` (in chiaro): `{v, mig, cats:[nomi], items:[{id, c: centesimi, cat, d: 'AAAA-MM-GG', n: nota, t}]}`. È l'unica fonte delle spese. `EXP.change(fn)` legge, modifica e salva in una sola transazione.
-- All'apertura del Journal `loadSpese()` chiama `EXP.sync()` e copia le spese in `dd.spese` di ogni giorno: le pagine le leggono da lì come prima. Quella copia finisce anche nei mesi salvati, ma non conta: viene rifatta a ogni apertura. `mig: 1` = spese vecchie già importate.
-- Backup: `EXP.seal()` toglie `exp` e mette `expz:…`, cifrato con una chiave pubblica (`expk`; la parte privata è cifrata col PIN). Serve perché il backup parte anche prima del PIN. Dopo un ripristino `EXP.sync()` riapre `expz:…` al primo PIN.
+- All'apertura del Journal `loadSpese()` chiama `EXP.sync()` e copia le spese in `dd.spese` di ogni giorno: le pagine le leggono da lì come prima. Quella copia finisce anche nei mesi salvati, ma non conta: viene rifatta a ogni apertura. `mig: 1` = spese vecchie già importate. Finché è 0 il record tiene anche `off` (categorie tolte) e `ren` (rinominate), che l'importazione rispetta e poi cancella.
+- Backup: `EXP.seal()` toglie `exp` e mette `expz:…`, cifrato con una chiave pubblica (`expk`; la parte privata è cifrata col PIN). Serve perché il backup parte anche prima del PIN. Dopo un ripristino `EXP.sync()` riapre `expz:…` al primo PIN: la base è il backup (spese e categorie), sopra si aggiunge quello che si è scritto in Expenses dopo il ripristino. Se Expenses è stata usata prima del primo PIN il backup settimanale non può partire: si riprova subito dopo lo sblocco, senza mai aprire il login di Google.
 - iOS tiene separati i dati di due icone diverse: per questo è una sola app con la scelta all'inizio, e non due app.
 - Google torna sempre a `/journal/` (indirizzo registrato): `index.html` rimanda subito a `journal.html` se nell'indirizzo c'è `state=`.
-- `sw.js`: scelta ed Expenses si aprono dalla copia salvata senza aspettare la rete (`FAST`); si aggiornano solo aumentando `VERSION`.
+- `sw.js`: scelta ed Expenses si aprono dalla copia salvata senza aspettare la rete (`FAST`, solo indirizzi senza `?`); si aggiornano solo aumentando `VERSION`. Il Journal carica `exp.js?j`, che arriva dalla rete come `app.js`: così le due versioni vanno sempre insieme.
 - La fascia scura in alto in Expenses serve perché l'orologio dell'iPhone è sempre bianco (`black-translucent`).
 
 ### Doppia pagina e zoom

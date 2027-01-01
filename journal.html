@@ -141,7 +141,8 @@
 <input type="file" id="fileImg" accept="image/*" hidden>
 <input type="file" id="fileBackup" accept=".json,application/json" hidden>
 
-<script src="exp.js"></script>
+<!-- "?j": il Journal prende exp.js dalla rete come app.js, così le due versioni vanno sempre insieme (vedi sw.js) -->
+<script src="exp.js?j"></script>
 <script src="app.js"></script>
 </body>
 </html>

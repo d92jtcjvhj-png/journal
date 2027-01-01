@@ -2,7 +2,7 @@
 @font-face{font-family:"Instrument Sans";src:url(assets/fonts/instrument-sans.woff2) format("woff2");font-weight:400 700;font-display:swap}
 :root{
   --ground:#eef2f0; --card:#fff; --sunk:#dde5e1; --line:#cbd5d0;
-  --ink:#14201c; --soft:#50605a; --green:#0b6b55; --green-2:#8fb5a8; --red:#a3341c;
+  --ink:#14201c; --soft:#50605a; --green:#0b6b55; --green-2:#5a9482; --red:#a3341c;
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
   --out:cubic-bezier(.23,1,.32,1); --drawer:cubic-bezier(.32,.72,0,1);
 }
@@ -17,6 +17,7 @@ button{border:0;background:none;padding:0;cursor:pointer;touch-action:manipulati
 a{color:inherit;text-decoration:none;touch-action:manipulation}
 h1,h2,p{margin:0}
 :focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.tap :focus-visible:not(input,select){outline:0}
 ::selection{background:var(--green);color:#fff}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ic{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
@@ -25,7 +26,7 @@ h1,h2,p{margin:0}
   padding:0 max(20px,env(safe-area-inset-right)) calc(8px + var(--sb)) max(20px,env(safe-area-inset-left))}
 
 /* ---- scelta dell'app ---- */
-.choose{gap:12px;padding:16px 16px calc(16px + var(--sb))}
+.choose{gap:12px;padding:16px 16px max(16px,var(--sb))}
 .door{flex:1;min-height:0;border-radius:28px;padding:28px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;
   font-size:44px;line-height:48px;font-weight:600;letter-spacing:-.03em;transition:transform 160ms var(--out)}
 .door:active{transform:scale(.98)}
@@ -38,30 +39,32 @@ h1,h2,p{margin:0}
 .bar{position:relative;height:48px;margin-top:8px;flex:none;display:flex;align-items:center;justify-content:center}
 .icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
 .bar .icon{position:absolute;left:-10px;top:2px}
-.date{position:relative;height:44px;padding:0 16px;display:flex;align-items:center;border-radius:22px;font-weight:600;cursor:pointer}
+.date{position:relative;height:44px;padding:0 16px;display:flex;align-items:center;border-radius:22px;background:var(--card);font-weight:600;cursor:pointer}
 .date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;-webkit-appearance:none;appearance:none;border:0;cursor:pointer}
 .date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
 .date:focus-within:has(:focus-visible){outline:3px solid var(--green)}
 .date.past{background:var(--green);color:#fff}
-.amount{flex:1;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
-.amount output{font-size:76px;line-height:80px;font-weight:600;letter-spacing:-.025em;white-space:nowrap}
+.amount{position:relative;flex:1;min-height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.amount output{font-size:76px;line-height:80px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
 .amount output.m{font-size:60px} .amount output.s{font-size:48px}
-.under{height:44px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;color:var(--soft)}
+.under{height:44px;margin-top:4px;max-width:100%;display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;color:var(--soft)}
 .under>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600}
 .under button{height:44px;padding:0 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:12px}
 .under .act{color:var(--green);font-weight:600;flex:none}
-.cats{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:212px;overflow-y:auto;overscroll-behavior:contain;
-  margin:0 -4px;padding:4px;scrollbar-width:none}
+.cats{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:228px;overflow-y:auto;overscroll-behavior:contain;
+  margin:0 -4px -12px;padding:4px 4px 20px;scrollbar-width:none}
+/* ce ne sono altre sotto: si vede mezza fila che sfuma */
+.cats.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
 .cats::-webkit-scrollbar{display:none}
-.cats button{height:56px;padding:0 8px;border-radius:16px;background:var(--card);font-size:16px;line-height:18px;font-weight:600;overflow:hidden;transition:transform 140ms var(--out),background-color 140ms}
-.cats button>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.cats button{height:56px;padding:0 3px;border-radius:16px;background:var(--card);font-size:16px;line-height:18px;font-weight:600;overflow:hidden;transition:transform 140ms var(--out),background-color 140ms}
+.cats button>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
 .cats button:active{transform:scale(.97)}
 .cats button.new{background:none;color:var(--green)}
 .cats button.done{background:var(--green);color:#fff}
-.keys{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px;margin-top:8px}
+.keys{position:relative;flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 8px;margin-top:8px}
 .keys button{height:clamp(48px,7.2dvh,62px);display:grid;place-items:center;border-radius:16px;font-size:28px;line-height:32px;font-weight:500}
 .keys .ic{width:28px;height:28px}
-.keys button:active,.keys button.on{background:var(--sunk)}
+.keys button:active,.keys button.on{background:var(--line)}
 
 /* ---- barra in basso ---- */
 .tabs{flex:none;display:grid;grid-template-columns:1fr 1fr;margin-top:8px;padding-top:4px;border-top:1px solid var(--line)}
@@ -73,12 +76,13 @@ h1,h2,p{margin:0}
 .seg{flex:none;display:grid;grid-template-columns:repeat(4,1fr);padding:3px;border-radius:15px;background:var(--sunk)}
 .seg button{height:44px;border-radius:12px;font-size:16px;color:var(--soft)}
 .seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:700}
-#view{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:12px 20px 24px;scrollbar-width:none}
+#view{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -20px -8px;padding:12px 20px 24px;scrollbar-width:none;
+  -webkit-mask-image:linear-gradient(transparent,#000 12px);mask-image:linear-gradient(transparent,#000 12px)}
 #view::-webkit-scrollbar{display:none}
 .nav{display:flex;align-items:center;justify-content:space-between;font-weight:600}
 .nav .icon:first-child{margin-left:-10px} .nav .icon:last-child{margin-right:-10px}
 .nav .icon:disabled{visibility:hidden}
-.total{margin-top:4px;text-align:center;font-size:60px;line-height:68px;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.total{margin-top:4px;text-align:center;font-size:60px;line-height:68px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
 .total.m{font-size:48px} .total.s{font-size:38px}
 .sub{text-align:center;font-size:16px;line-height:24px;color:var(--soft);text-wrap:balance}
 .bars{margin-top:20px}
@@ -95,6 +99,8 @@ h1,h2,p{margin:0}
 .cols{display:flex;align-items:flex-end;gap:3px;height:72px}
 .cols i{flex:1;min-width:0;min-height:2px;border-radius:3px 3px 0 0;background:var(--green-2)}
 .cols i.zero{background:var(--line);border-radius:0} .cols i.now{background:var(--green)}
+.nums{display:flex;gap:3px;margin-top:6px;height:18px;font-size:13px;line-height:18px;color:var(--soft);font-variant-numeric:tabular-nums}
+.nums span{flex:1;min-width:0;display:flex;justify-content:center;white-space:nowrap}
 .cols.tap{height:112px;gap:4px;align-items:stretch}
 .cols.tap button{flex:1;min-width:0;max-width:64px;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;font-size:13px;line-height:18px;color:var(--soft)}
 .cols.tap button span{display:flex;flex-direction:column;justify-content:flex-end;height:84px}
@@ -112,12 +118,19 @@ h1,h2,p{margin:0}
 
 /* ---- foglio dal basso ---- */
 dialog{position:fixed;inset:auto 0 0;width:100%;max-width:520px;max-height:calc(100dvh - var(--st) - 24px - var(--kb,0px));margin:0 auto;border:0;
-  bottom:var(--kb,0px);padding:24px 20px calc(16px + var(--sb));overflow-y:auto;overscroll-behavior:contain;border-radius:28px 28px 0 0;background:var(--ground);color:var(--ink);
+  bottom:var(--kb,0px);padding:0 20px calc(16px + var(--sb));overflow-y:auto;scroll-padding-top:72px;overscroll-behavior:contain;border-radius:28px 28px 0 0;background:var(--ground);color:var(--ink);
   transform:translateY(100%);transition:transform 220ms var(--out),overlay 220ms allow-discrete,display 220ms allow-discrete}
 dialog[open]{transform:none;transition-duration:320ms;transition-timing-function:var(--drawer)}
 @starting-style{dialog[open]{transform:translateY(100%)}}
 dialog.kb{padding-bottom:16px}
-dialog::backdrop{background:rgb(20 32 28/.45)}
+/* il velo scuro arriva e va via insieme al foglio */
+dialog::backdrop{background:rgb(20 32 28/.45);opacity:0;transition:opacity 220ms cubic-bezier(.23,1,.32,1),overlay 220ms allow-discrete,display 220ms allow-discrete}
+dialog[open]::backdrop{opacity:1;transition-duration:320ms}
+@starting-style{dialog[open]::backdrop{opacity:0}}
+/* titolo e X restano in alto quando il foglio scorre */
+.ttl{position:sticky;top:0;z-index:1;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 -20px;padding:16px 20px 4px;background:var(--ground)}
+.ttl h2{min-width:0;padding:6px 0}
+.ttl .icon{flex:none;margin-right:-10px}
 dialog h2{font-size:24px;line-height:32px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
 dialog h2:focus{outline:0}
 dialog .of{color:var(--soft);font-size:16px}
@@ -127,7 +140,8 @@ dialog .of{color:var(--soft);font-size:16px}
 .f input::-webkit-date-and-time-value{text-align:left}
 .f select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2350605a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:24px;padding-right:44px;text-overflow:ellipsis}
 .f input:focus,.f select:focus{outline:2px solid var(--green);outline-offset:-1px;border-color:transparent}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.f [aria-invalid]{border-color:var(--red)} .f [aria-invalid]:focus{outline-color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 .err{min-height:20px;margin-top:8px;font-size:15px;line-height:20px;color:var(--red)}
 .btns{display:flex;gap:12px;margin-top:8px}
 .btns button{flex:1;height:52px;border-radius:16px;font-weight:600;background:var(--sunk);transition:transform 140ms var(--out)}
@@ -138,19 +152,34 @@ dialog .list{margin-top:8px}
 .toast{position:absolute;left:20px;right:20px;bottom:calc(72px + var(--sb));height:52px;padding:0 4px 0 20px;border-radius:16px;background:var(--ink);color:#fff;
   display:flex;align-items:center;justify-content:space-between;font-size:16px;opacity:0;transform:translateY(12px);pointer-events:none;visibility:hidden;
   transition:opacity 180ms var(--out),transform 180ms var(--out),visibility 180ms}
+/* in Add sta esattamente sopra la nota (alto come lei, con il margine negativo non occupa posto) */
+.amount .toast{position:relative;inset:auto;flex:none;width:100%;height:44px;margin-top:-44px}
 .toast.on{opacity:1;transform:none;pointer-events:auto;visibility:visible}
 .toast button{height:44px;padding:0 16px;font-weight:600;color:#a9dccb}
 
+/* con 16px "Subscriptions" va a capo */
+@media (max-width:380px){.cats button{font-size:15px}}
+/* iPhone SE: importo e nota stanno giusti tra la data e le categorie */
+@media (orientation:portrait) and (max-height:700px){.amount output{line-height:60px} .under{margin-top:0}}
+/* iPhone piccolo (SE prima serie) */
+@media (orientation:portrait) and (max-height:600px){
+  .bar{margin-top:4px}
+  .amount{min-height:88px} .amount output,.amount output.m,.amount output.s{font-size:48px;line-height:48px}
+  .under{height:40px} .amount .toast{height:40px;margin-top:-40px} .amount .toast button{height:40px}
+  .cats{max-height:140px} .cats button{height:48px;font-size:15px}
+  .keys{margin-top:4px} .keys button{height:44px}
+}
 /* telefono girato: importo e categorie a sinistra, tasti a destra */
 @media (orientation:landscape) and (max-height:500px){
   .page{max-width:none}
   .choose{flex-direction:row}
-  .add{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;gap:0 24px}
-  .add .bar{margin-top:0} .amount{min-height:0;grid-row:2} .amount output{font-size:48px;line-height:52px} .amount output.s{font-size:38px}
-  .cats{grid-row:3;max-height:128px} .keys{grid-column:2;grid-row:1/4;margin:4px 0 0;align-content:center} .keys button{height:clamp(44px,15dvh,56px)}
-  .tabs{margin-top:4px;padding-top:0} .tabs button{height:44px}
+  .add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:0 24px}
+  .add .bar{margin-top:0} .amount{min-height:0;grid-row:2} .under{margin-top:0} .amount output,.amount output.m{font-size:48px;line-height:52px} .amount output.s{font-size:38px}
+  .cats{grid-row:3;max-height:164px;margin-bottom:0} .keys{grid-column:2;grid-row:1/4;margin:4px 0 0;align-content:center} .keys button{height:clamp(44px,15dvh,56px)}
+  .tabs{margin-top:4px;padding-top:0} .tabs button{height:44px} #view{margin-bottom:-4px}
   .toast{bottom:calc(60px + var(--sb))}
 }
+@media (orientation:landscape) and (max-height:340px){.cats{max-height:118px} .cats button{height:44px;font-size:13px}}
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:1ms!important}
+  *,*::before,*::after,::backdrop{transition-duration:1ms!important}
 }
