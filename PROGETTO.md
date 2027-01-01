@@ -50,6 +50,18 @@ Documento originale di brainstorming: https://claude.ai/artifact/Q5g36KzAWh3tWYu
 - Tutto il testo dentro i quaderni è scritto a mano (anche etichette piccole, intestazioni e scale dei grafici).
 - Lingua: tutta l'app è in inglese (quaderni, Hoekédex, quaderno dei sogni, menu, avvisi, pulsanti, PIN, nomi dei mesi). Anche le categorie di spesa: Tobacco, Hash (= fumo/canne), Bar, Restaurant (i vecchi nomi italiani vengono convertiti da soli all'apertura).
 
+## App Expenses (gennaio 2027)
+
+Un'icona sola sul telefono: si apre una schermata di scelta con due riquadri, **Journal** (chiede il PIN, come sempre) ed **Expenses** (si apre subito).
+- Expenses senza PIN (scelta di Nicolò): sul telefono le spese NON sono cifrate. Nei backup sì.
+- Le spese si aggiungono, correggono e cancellano solo in Expenses. Nel Journal si guardano soltanto: la colonna €, Monthly Expenses ed Expenses of the year si riempiono da sole a ogni apertura.
+- Le spese scritte nel Journal prima di Expenses passano di là da sole, la prima volta che si apre il Journal col PIN.
+- Stile "A. Chiaro" (scelto fra 3): fondo verde-grigio, un solo verde, font Instrument Sans. Niente rosso e verde sulle spese. Inglese come il Journal.
+- Aggiungere: importo col tastierino, poi un tocco sulla categoria = salvato. Compare "Undo" per qualche secondo. Data di oggi, si cambia toccandola (resta quella scelta finché l'app è aperta). La nota è nascosta: nel recap si vede solo un segnetto, il testo si legge aprendo la spesa.
+- Categorie aggiungibili, rinominabili e toglibili da "+ New" (l'ordine dei pulsanti non cambia mai da solo). Togliendo una categoria le sue spese restano.
+- Recap Day / Month / Year / All: totale, categorie a barre (toccandole si vedono le spese), confronto col mese prima allo stesso giorno, media, grafico dei giorni / mesi / anni. In All c'è "Export as CSV".
+- Dal Journal si torna alla scelta con la freccia nella schermata del PIN.
+
 ## Menu ⋯
 
 Hoekédex, quaderno dei sogni e quaderno annuale si aprono anche da qui (oltre che dalla scrivania).
@@ -66,10 +78,9 @@ Hoekédex, quaderno dei sogni e quaderno annuale si aprono anche da qui (oltre c
 - Tocchi una penna (si illumina leggermente), poi tocchi la casella.
 - Sì/No: verde = Sì, rosso = No.
 - Obiettivi: verde = ✓ completato, rosso = ✗ non completato.
-- Numeri, tre modi decisi da Nicolò:
+- Numeri, due modi decisi da Nicolò (i soldi si scrivono nell'app Expenses):
   - Totali/conteggi (canne del giorno, minuti di Reading, Flip): finestra con − e + che si apre toccando la voce (i pulsanti non si vedono nel quaderno). Canne e Flip di 1 in 1, Reading di 5 minuti in 5. Si salva a ogni tocco, "Done" chiude.
   - Misure (Sleep, Weight, Social): rotella.
-  - Soldi: importo scritto a mano con la tastiera numerica (es. 12,50).
 - Testi: tastiera iPhone, poi "Confirm" (in fase 5 partirà l'animazione della penna che lo scrive).
 - Mood: tocchi la casella mood, scegli tra 5 colori.
 - Gomma: la tocchi, poi tocchi il dato da cancellare (per qualche secondo compare "Undo" per annullare).
@@ -106,12 +117,12 @@ Due doppie pagine, disposte come lo sketch di Nicolò.
   - Tocchi la riga del giorno nel grafico → rotella → punto e linea.
 
 ### Doppia pagina 1 — destra
-- In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera; si aggiungono dal menu ⋯ "Add monthly objective", nel quaderno non c'è il pulsante; penna verde = ✓ completato, penna rossa = ✗ non completato, la stessa penna di nuovo toglie il segno) · Monthly Expenses (resoconto spese del mese per categoria + totale, automatico; tocchi una categoria e si apre il resoconto di quella categoria nel mese, giorno per giorno, con ogni spesa separata, es. "Dec 3: 8,00 € · 10,00 €", più numero di spese e totale; solo da guardare, v79) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, la scrittura si rimpicciolisce da sola per starci tutta (mai scorrevole).
+- In alto (sotto il titolo piccolo), tre riquadri affiancati: Monthly Objectives (lista libera; si aggiungono dal menu ⋯ "Add monthly objective", nel quaderno non c'è il pulsante; penna verde = ✓ completato, penna rossa = ✗ non completato, la stessa penna di nuovo toglie il segno) · Monthly Expenses (resoconto spese del mese: solo le 5 categorie più alte + il totale di tutte, automatico, v80; tocchi una categoria e si apre il resoconto di quella categoria nel mese, giorno per giorno, con ogni spesa separata, es. "Dec 3: 8,00 € · 10,00 €", più numero di spese e totale; solo da guardare, v79) · Thought of the month (pensiero del mese, testo libero). Se il contenuto è tanto, la scrittura si rimpicciolisce da sola per starci tutta (mai scorrevole).
 - Sotto, la tabella dei giorni a tutta larghezza del foglio, con le righe allineate alla griglia della pagina 1.
 - Sulla stessa riga del giorno: Moments to remember · Song of the day · € (totale speso quel giorno). Colonne: Moments larga (circa 60%), Song of the day più a destra e più stretta, € in fondo a destra. Titoli delle colonne su una riga, con spazio tra Moments e Song.
 - Moments to remember: testo libero; sempre intero nella riga del suo giorno (se è lungo, più piccolo e al limite su due righe). Toccandolo si apre il testo intero.
 - Song of the day: titolo + artista, con suggerimenti delle canzoni già inserite. Sempre intera: prima un po' più piccola; se non ci sta l'artista diventa le iniziali (YoungBoy Never Broke Again → YBNBA); poi su due righe più piccola.
-- €: importo (scritto a mano) + categoria per ogni spesa; sulla riga solo il totale del giorno, sempre intero: se è grande (es. 130,50) la scrittura si rimpicciolisce finché ci sta, senza puntini (v75). Categorie aggiungibili; iniziali: Tobacco, Hash, Bar, Restaurant.
+- €: le spese arrivano dall'app Expenses (v80, prima si scrivevano qui); toccando si vede l'elenco del giorno, solo da guardare; sulla riga solo il totale del giorno, sempre intero: se è grande (es. 130,50) la scrittura si rimpicciolisce finché ci sta, senza puntini (v75). Le categorie si gestiscono in Expenses; iniziali: Tobacco, Hash, Bar, Restaurant.
 
 ### Doppia pagina 2 — sinistra: Stats
 - Stesso aspetto delle Stats dell'annuale (riquadri).
@@ -272,7 +283,7 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 ## Note tecniche
 
 ### File e pubblicazione
-- File: `index.html`, `style.css`, `app.js`, `sw.js` (offline), `manifest.webmanifest` (rotazione libera), icone in `icons/`, bandiere in `flags/`, scrivania in `assets/scene/` (sorgenti in `assets/scene/src/`), riferimenti grafici in `docs/riferimenti/`, prototipi in `prototypes/`.
+- File: `index.html` (scelta dell'app), `journal.html` + `style.css` + `app.js` (Journal), `expenses.html` + `expenses.css` + `expenses.js` (Expenses), `exp.js` (dati delle spese, usato da tutti e due), `sw.js` (offline), `manifest.webmanifest` (rotazione libera), icone in `icons/`, bandiere in `flags/`, scrivania in `assets/scene/` (sorgenti in `assets/scene/src/`), riferimenti grafici in `docs/riferimenti/`, prototipi in `prototypes/`.
 - Pubblicazione: GitHub Pages da branch `main`, cartella root (nessun passaggio di build, quindi niente GitHub Actions).
 - `VERSION` in `sw.js`: va aumentata a ogni aggiornamento, altrimenti l'iPhone può tenere i file vecchi (vedi i controlli prima di pubblicare).
 
@@ -293,6 +304,15 @@ Riassunto delle regole (descritte nelle sezioni sopra) che si sono già rotte un
 - Google Drive: login OAuth "implicit" con redirect alla pagina di Google e ritorno all'app (niente popup, che sulle app web di iPhone non funzionano bene); permesso `drive.file` (l'app vede solo i file che crea). ID client in `GOOGLE_CLIENT_ID` in `app.js` (OAuth "Applicazione web" su Google Cloud, origine autorizzata `https://d92jtcjvhj-png.github.io`, URI di reindirizzamento `https://d92jtcjvhj-png.github.io/journal/`). Il token dura 1 ora: alla domenica l'app torna da Google in automatico (`prompt=none`), senza chiedere nulla se il consenso c'è già. Stato in `localStorage` `jr.drive` (collegato, data ultimo backup, token). I file hanno `appProperties.journal = backup`; dopo ogni caricamento si cancellano gli altri.
 - Service worker: tiene in copia solo i file dell'app e i font; le richieste a Google (Drive, login) vanno sempre in rete.
 - Salvataggio: ogni modifica si salva da sola dopo 250 ms; se l'app va in background, si chiude o si blocca, quello che è in attesa si salva subito (`flushSaves()`).
+
+### Spese (`exp.js`)
+- Record `exp` (in chiaro): `{v, mig, cats:[nomi], items:[{id, c: centesimi, cat, d: 'AAAA-MM-GG', n: nota, t}]}`. È l'unica fonte delle spese. `EXP.change(fn)` legge, modifica e salva in una sola transazione.
+- All'apertura del Journal `loadSpese()` chiama `EXP.sync()` e copia le spese in `dd.spese` di ogni giorno: le pagine le leggono da lì come prima. Quella copia finisce anche nei mesi salvati, ma non conta: viene rifatta a ogni apertura. `mig: 1` = spese vecchie già importate.
+- Backup: `EXP.seal()` toglie `exp` e mette `expz:…`, cifrato con una chiave pubblica (`expk`; la parte privata è cifrata col PIN). Serve perché il backup parte anche prima del PIN. Dopo un ripristino `EXP.sync()` riapre `expz:…` al primo PIN.
+- iOS tiene separati i dati di due icone diverse: per questo è una sola app con la scelta all'inizio, e non due app.
+- Google torna sempre a `/journal/` (indirizzo registrato): `index.html` rimanda subito a `journal.html` se nell'indirizzo c'è `state=`.
+- `sw.js`: scelta ed Expenses si aprono dalla copia salvata senza aspettare la rete (`FAST`); si aggiornano solo aumentando `VERSION`.
+- La fascia scura in alto in Expenses serve perché l'orologio dell'iPhone è sempre bianco (`black-translucent`).
 
 ### Doppia pagina e zoom
 - Mensile (`#sp0`, `#sp1`), annuale (`#sp2`), Hoekédex (`#sp3`, doppia pagina `S.hkSpread`) e Dreams (`#sp4`, doppia pagina `S.sgSpread`, pagine `#sg0/#sg1`) stanno nello stesso contenitore con lo zoom. Larghezza fissa: 1200 px (600 per foglio), 1400 px l'annuale (700 per foglio) (`spreadW()` in `app.js`), rimpicciolita con `transform: scale` per stare nello schermo; sulla scrivania la larghezza è quella del quaderno 3D (vedi "Scrivania").

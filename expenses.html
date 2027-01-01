@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Journal">
+<meta name="theme-color" content="#14201c">
+<title>Expenses</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="assets/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="expenses.css">
+</head>
+<body>
+<div class="page app">
+
+  <main id="add" class="add">
+    <h1 class="vh">Add an expense</h1>
+    <header class="bar">
+      <a class="icon" href="./" aria-label="Back to app choice"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+      <label class="date" id="dateChip"><span id="dateText"></span><input type="date" id="date" aria-label="Date of the expense"></label>
+    </header>
+    <div class="amount">
+      <output id="amount" aria-live="polite">0 €</output>
+      <div class="under" id="under"></div>
+    </div>
+    <div class="cats" id="cats" role="group" aria-label="Save in a category"></div>
+    <div class="keys" id="keys" role="group" aria-label="Keypad"></div>
+  </main>
+
+  <main id="recap" class="recap" hidden>
+    <h1 class="vh">Recap</h1>
+    <div class="seg" id="seg" role="group" aria-label="Period">
+      <button data-p="day">Day</button><button data-p="month">Month</button><button data-p="year">Year</button><button data-p="all">All</button>
+    </div>
+    <div id="view"></div>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <nav class="tabs" aria-label="Sections">
+    <button data-tab="add">Add</button><button data-tab="recap">Recap</button>
+  </nav>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+
+<script src="exp.js"></script>
+<script src="expenses.js"></script>
+</body>
+</html>

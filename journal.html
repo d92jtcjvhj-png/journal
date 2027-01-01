@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Journal">
+<meta name="theme-color" content="#2b1d12">
+<title>Journal</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Amatic+SC:wght@700&family=Patrick+Hand&family=Kaushan+Script&family=Shadows+Into+Light+Two&family=Gaegu:wght@400;700&family=Nanum+Pen+Script&family=Covered+By+Your+Grace&family=Permanent+Marker&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- filtro per i bordi disegnati a mano (stile B) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></svg>
+
+<!-- Blocco PIN -->
+<section id="lock" class="lock">
+  <a class="lock-back" href="./" aria-label="Back to app choice"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <div class="lock-box">
+    <h1 class="hand">Journal</h1>
+    <p id="lockMsg" class="lock-msg">Enter your PIN</p>
+    <div id="dots" class="dots"></div>
+    <div class="keypad" id="keypad"></div>
+    <button id="restoreBtn" class="link-btn" hidden>Restore from a backup</button>
+    <button id="driveLockBtn" class="link-btn" hidden>Back up to Drive / restore from Drive</button>
+  </div>
+</section>
+
+<!-- App -->
+<section id="app" class="app" hidden>
+  <!-- Scrivania (fase 5): foto della scrivania; anno e mese sulle etichette li scrive il codice -->
+  <div id="deskScene" class="desk-scene" hidden>
+    <div id="dsCam"><div id="dsWorld">
+      <img id="dsPhoto" src="assets/scene/desk-clear.webp" alt="">
+      <!-- penne vere (ritagli della foto con la loro ombra): toccane una e si alza dal tavolo = è quella in mano -->
+      <!-- astuccio aperto (si vede solo quando ne esce un pennarello o una penna) -->
+      <img id="dsCaseOpen" src="assets/scene/case-open.webp" alt="" style="left:69px;top:364px;width:428px;height:644px">
+      <div id="dsPens">
+        <div class="ds-pen" data-tool="black" aria-label="Black pen"><img class="sh" src="assets/scene/sh-black.webp" alt="" style="left:422px;top:497px;width:200px;height:546px"><img class="pn" src="assets/scene/pen-black.webp" alt="" style="left:449px;top:512px;width:144px;height:481px"></div>
+        <div class="ds-pen" data-tool="green" aria-label="Green pen"><img class="sh" src="assets/scene/sh-green.webp" alt="" style="left:517px;top:498px;width:195px;height:560px"><img class="pn" src="assets/scene/pen-green.webp" alt="" style="left:530px;top:522px;width:152px;height:475px"></div>
+        <div class="ds-pen" data-tool="red" aria-label="Red pen"><img class="sh" src="assets/scene/sh-red.webp" alt="" style="left:612px;top:506px;width:234px;height:558px"><img class="pn" src="assets/scene/pen-red.webp" alt="" style="left:620px;top:529px;width:142px;height:478px"></div>
+        <div class="ds-pen" data-tool="eraser" aria-label="Eraser"><img class="sh" src="assets/scene/sh-eraser.webp" alt="" style="left:730px;top:632px;width:221px;height:397px"><img class="pn" src="assets/scene/pen-eraser.webp" alt="" style="left:737px;top:690px;width:142px;height:255px"></div>
+      </div>
+      <!-- tavolo in 3D (prospettiva calcolata sulla foto): i quattro quaderni sono ritagli con spessore vero e si muovono davvero.
+           Quello che apri viene sostituito dal quaderno 3D #nb (stessa copertina senza elastico dipinto: l'elastico vero lo fa il codice). -->
+      <div id="dsView"><div id="dsTable">
+        <div id="dsYearNb" class="p3 ds-nb"><i class="sd sdB"></i><i class="sd sdR"></i><i class="sd sdL"></i>
+          <div class="top"><img class="fill" src="assets/scene/nb-year.webp" alt=""><img class="fill" src="assets/scene/el-year.webp" alt=""><div class="ds-label" id="dsYear"></div></div></div>
+        <div id="dsMonthNb" class="p3 ds-nb"><i class="sd sdB"></i><i class="sd sdR"></i><i class="sd sdL"></i>
+          <div class="top"><img class="fill" src="assets/scene/nb-month.webp" alt=""><img class="fill" src="assets/scene/el-month.webp" alt=""><div class="ds-label" id="dsMonth"></div></div></div>
+        <div id="dsHoekNb" class="p3 ds-nb"><i class="sd sdB"></i><i class="sd sdR"></i><i class="sd sdL"></i>
+          <div class="top"><img class="fill" src="assets/scene/nb-hoek.webp" alt=""><img class="fill" src="assets/scene/el-hoek.webp" alt=""></div></div>
+        <div id="dsDreamsNb" class="p3 ds-nb"><i class="sd sdB"></i><i class="sd sdR"></i><i class="sd sdL"></i>
+          <div class="top"><img class="fill" src="assets/scene/nb-dreams.webp" alt=""><img class="fill" src="assets/scene/el-dreams.webp" alt=""></div></div>
+        <div id="nb" class="p3">
+          <div id="nbShadow"></div>
+          <div id="nbLeft">
+            <div id="nbBackL"></div>
+            <div id="nbBlockL" class="nb-block"><div class="edgeB"></div>
+              <div class="paper" id="nbPL"><div class="nb-pg" id="nbPgL"></div><div class="light"></div><i class="nb-mk" data-c="tl"></i><i class="nb-mk" data-c="bl"></i></div>
+            </div>
+          </div>
+          <div id="nbBackR"></div>
+          <div id="nbBlockR" class="nb-block"><div class="edgeB"></div><div class="edgeR"></div>
+            <div class="paper" id="nbPR"><div class="nb-pg r" id="nbPgR"></div><div class="light"></div><div id="nbCast"></div><i class="nb-mk" data-c="tr"></i><i class="nb-mk" data-c="br"></i></div>
+          </div>
+          <!-- foglio che gira quando cambi pagina o mese (davanti: pagina destra, dietro: pagina sinistra) -->
+          <div class="leaf" id="nbLeaf"><div class="face front"><div class="nb-pg r"></div><div class="shade"></div></div><div class="face back"><div class="nb-pg"></div><div class="shade"></div></div></div>
+          <div id="nbCover">
+            <div class="face front"><img class="fill" id="nbCoverImg" src="assets/scene/nb-month.webp" alt=""><div class="ds-label" id="nbLab"></div><div class="shade"></div></div>
+            <div class="face back"><div class="shade"></div></div>
+            <div class="edge"></div>
+          </div>
+          <div id="nbElx"><div id="nbElE"></div></div>
+          <div id="nbElStub"></div>
+        </div>
+      </div></div>
+      <button class="ds-hot" data-go="year"  aria-label="Yearly notebook"  style="left:60px;top:1280px;width:850px;height:1120px"></button>
+      <button class="ds-hot" data-go="month" aria-label="Monthly notebook" style="left:916px;top:1550px;width:560px;height:790px"></button>
+      <button class="ds-hot" data-go="hoek"  aria-label="Hoekédex"         style="left:736px;top:180px;width:434px;height:470px"></button>
+      <button class="ds-hot" data-go="sogni" aria-label="Dreams"           style="left:1110px;top:140px;width:394px;height:460px"></button>
+    </div></div>
+    <button class="icon-btn ds-menu" id="dsMenu" aria-label="Menu">⋯</button>
+    <div id="dsDark"></div>
+  </div>
+  <header class="top">
+    <button class="icon-btn" id="backBtn" aria-label="Back to the desk" hidden>⌂</button>
+    <button class="icon-btn" id="prevM" aria-label="Previous">‹</button>
+    <h2 id="monthTitle" class="hand month-title"></h2>
+    <button class="icon-btn" id="nextM" aria-label="Next">›</button>
+    <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">⋯</button>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-s="0" class="on">Grid · Moments</button>
+    <button data-s="1">Stats · Pics</button>
+  </nav>
+
+  <!-- Quaderno mensile: due doppie pagine, si vede il quaderno aperto intero e si ingrandisce con due dita -->
+  <main class="zoom" id="book">
+    <div class="sizer" id="sizer">
+      <div class="spreads" id="spreads">
+        <div class="spread" id="sp0"><div class="page" id="p0"></div><div class="page" id="p1"></div></div>
+        <div class="spread" id="sp1" hidden><div class="page" id="p2"></div><div class="page" id="p3"></div></div>
+        <!-- Quaderno annuale: una doppia pagina -->
+        <div class="spread year" id="sp2" hidden><div class="page" id="y0"></div><div class="page" id="y1"></div></div>
+        <!-- Hoekédex: una ragazza per pagina, due per doppia pagina -->
+        <div class="spread hoek" id="sp3" hidden><div class="page hk" id="hk0"></div><div class="page hk" id="hk1"></div></div>
+        <!-- Dreams: quaderno normale, pagine di lunghezza fissa, i sogni continuano da una pagina all'altra -->
+        <div class="spread sgs" id="sp4" hidden><div class="page sg" id="sg0"></div><div class="page sg" id="sg1"></div></div>
+        <!-- luce calda della lampada sul mensile aperto sulla scrivania (solo lì) -->
+        <div class="nb-light"><i></i><i></i></div>
+      </div>
+    </div>
+  </main>
+
+
+
+  <!-- Penne e gomma sul tavolo -->
+  <footer class="desk" id="desk">
+    <button class="tool pen black" data-tool="black" aria-label="Black pen"><span></span></button>
+    <button class="tool pen green" data-tool="green" aria-label="Green pen"><span></span></button>
+    <button class="tool pen red" data-tool="red" aria-label="Red pen"><span></span></button>
+    <button class="tool eraser" data-tool="eraser" aria-label="Eraser"><span></span></button>
+  </footer>
+</section>
+
+<!-- Finestra (rotella, testo, ecc.) -->
+<div id="sheetWrap" class="sheet-wrap" hidden>
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+<input type="file" id="fileImg" accept="image/*" hidden>
+<input type="file" id="fileBackup" accept=".json,application/json" hidden>
+
+<script src="exp.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

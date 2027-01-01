@@ -173,12 +173,26 @@ async function openApp(){
   }
   translateCats();
   flipNoCols();
+  await loadSpese();
   applyTheme();
   const now = new Date(); S.y = now.getFullYear(); S.m = now.getMonth();
   $('#lock').hidden = true; $('#app').hidden = false; pinBuf=''; nbReset(); setView('desk', false);
   if (navigator.storage?.persist) navigator.storage.persist().catch(()=>{});
   renderAll();
   deskIntro();
+}
+
+// Le spese si scrivono nell'app Expenses (expenses.html) e stanno in exp.js. Qui si copiano nei giorni (dd.spese)
+// a ogni apertura, così tutte le pagine del quaderno le leggono come prima. La copia nei mesi è solo da guardare.
+let expKey = Promise.resolve();
+async function loadSpese(){
+  let rec;
+  try{ rec = await EXP.sync({dec, months:S.months, cats:S.settings.cats}); }
+  catch(err){ setTimeout(() => toast('Expenses not updated: ' + (err?.message || err)), 500); return; }
+  for (const mo of Object.values(S.months)) for (const dd of Object.values(mo.days)) delete dd.spese;
+  for (const x of rec.items){ const dd = day(+x.d.slice(8), x.d.slice(0,7)); (dd.spese ||= []).push({c:x.c, cat:x.cat}); }
+  const key = KEY;
+  expKey = EXP.ensureKey(o => enc(o, key), r => dec(r, key)).catch(() => {}); // serve ai backup
 }
 
 function flipNoCols(){
@@ -222,6 +236,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden){ hiddenAt = Date.now(); flushSaves(); }
   else if (KEY && hiddenAt && Date.now()-hiddenAt > LOCK_AFTER_MS && !pickingFile) showLock();
 });
+
+window.addEventListener('pageshow', e => { if (e.persisted) showLock(); });
 
 // ---------- penne ----------
 function setTool(t){
@@ -403,7 +419,8 @@ function speseRecap(mo){
   for (const dd of Object.values(mo.days)) for (const e of dd.spese||[]){ by[e.cat]=(by[e.cat]||0)+e.c; tot+=e.c; }
   const rows = Object.entries(by).sort((a,b)=>b[1]-a[1]);
   if (!rows.length) return `<p class="dim">No expenses</p>`;
-  return rows.map(([c,v])=>`<div class="sp" data-cat="${esc(c)}"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>`;
+  // solo le 5 categorie più alte, sennò non ci sta; il totale conta tutte le spese
+  return rows.slice(0,5).map(([c,v])=>`<div class="sp" data-cat="${esc(c)}"><span>${esc(c)}</span><span>${fmtEur(v)}</span></div>`).join('') + `<div class="sp tot"><span>Total</span><span>${fmtEur(tot)}</span></div>`;
 }
 
 function monthStats(k){
@@ -704,9 +721,10 @@ $('#p1').addEventListener('click', e => {
   const t = e.target.closest('.t');
   if (t){
     const d = +t.dataset.d, f = t.dataset.f, dd = day(d);
+    if (f==='spese') return speseSheet(d);
     if (S.tool==='eraser'){
       const undo = snapshot();
-      if (f==='spese') delete dd.spese; else delete dd[f];
+      delete dd[f];
       save(); renderAll(); return toast('Erased', undo);
     }
     if (f==='momento'){
@@ -719,7 +737,6 @@ $('#p1').addEventListener('click', e => {
       if (dd.song) return readSheet(`Song of the day ${d}`, dd.song.t + (dd.song.a ? ' – '+dd.song.a : ''));
       return needTool('Take the black pen to write');
     }
-    if (f==='spese') return speseSheet(d);
   }
   const sc = e.target.closest('[data-cat]');
   if (sc) return catSheet(sc.dataset.cat);
@@ -746,35 +763,15 @@ function catSheet(cat){
     <p><b>${n} ${n===1?'expense':'expenses'} · Total: ${fmtEur(tot)}</b></p><div class="btns"><button class="ok" id="cx">Close</button></div>`);
   $('#cx').onclick = closeSheet;
 }
+// le spese del giorno si guardano soltanto: si scrivono, correggono e cancellano nell'app Expenses
 function speseSheet(d){
-  const dd = day(d), list = dd.spese ||= [];
-  const canAdd = S.tool==='black';
-  const draw = () => {
-    const tot = list.reduce((a,e)=>a+e.c,0);
-    openSheet(`<h3>Expenses, day ${d}</h3>
-      <div class="exp-list">${list.map((e,i)=>`<div class="exp"><span>${esc(e.cat)}</span><span>${fmtEur(e.c)} ${canAdd?`<button data-del="${i}">delete</button>`:''}</span></div>`).join('') || '<p class="dim">No expenses</p>'}</div>
-      <p><b>Total: ${fmtEur(tot)}</b></p>
-      ${canAdd ? `<div class="row"><input id="amt" inputmode="decimal" placeholder="Amount (e.g. 12,50)" autocomplete="off" aria-label="Amount in euro"><span style="font-size:20px">€</span></div>
-      <div class="row"><select id="cat" aria-label="Category">${opts(S.settings.cats.map(c=>[esc(c),esc(c)]),S.settings.cats[0])}<option value="__new">+ New category…</option></select></div>
-      <div class="row" id="newCatRow" hidden><input id="newCat" placeholder="Category name"></div>` : '<p class="small">Take the black pen to add one.</p>'}
-      <div class="btns"><button id="cx">Close</button>${canAdd?'<button class="ok" id="addE">Add</button>':''}</div>`);
-    $('#cx').onclick = () => { if (!list.length) delete dd.spese; closeSheet(); save(); renderAll(); };
-    $('#sheet').querySelectorAll('[data-del]').forEach(b => b.onclick = () => { list.splice(+b.dataset.del,1); save(); draw(); });
-    if (canAdd){
-      $('#cat').onchange = () => { $('#newCatRow').hidden = $('#cat').value!=='__new'; if (!$('#newCatRow').hidden) $('#newCat').focus(); };
-      $('#addE').onclick = async () => {
-        const raw = $('#amt').value.trim().replace(/\s|€/g,'').replace(',', '.');
-        const c = /^\d+(\.\d{1,2})?$/.test(raw) ? Math.round(parseFloat(raw)*100) : 0;
-        if (raw && !c) return toast('Write the amount like 12,50');
-        let cat = $('#cat').value;
-        if (cat==='__new'){ cat = $('#newCat').value.trim(); if (!cat) return toast('Write the category name');
-          if (!S.settings.cats.includes(cat)){ S.settings.cats.push(cat); await saveSettings(); } }
-        if (!c) return toast('Write the amount');
-        list.push({c, cat}); save(); renderAll(); draw();
-      };
-    }
-  };
-  draw();
+  const list = month().days[d]?.spese || [], tot = list.reduce((a,e)=>a+e.c,0);
+  openSheet(`<h3>Expenses, day ${d}</h3>
+    <div class="exp-list">${list.map(e=>`<div class="exp"><span>${esc(e.cat)}</span><span>${fmtEur(e.c)}</span></div>`).join('') || '<p class="dim">No expenses</p>'}</div>
+    <p><b>Total: ${fmtEur(tot)}</b></p>
+    <p class="small">Add or change them in the Expenses app.</p>
+    <div class="btns"><button class="ok" id="cx">Close</button></div>`);
+  $('#cx').onclick = closeSheet;
 }
 
 // ---------- statistiche ----------
@@ -2163,7 +2160,8 @@ $('#menuBtn').onclick = () => {
 };
 $('#backBtn').onclick = () => deskBack();
 async function doBackup(){
-  const all = await kvAll();
+  await expKey;
+  let all; try{ all = await EXP.seal(await kvAll()); }catch{ return toast('Backup failed'); }
   const data = {app:'journal', v:1, exported:Date.now(), records:all.filter(([k])=>k!=='meta'), meta:{salt:S.meta.salt, check:S.meta.check, created:S.meta.created}};
   const name = `journal-backup-${new Date().toISOString().slice(0,10)}.json`;
   const file = new File([JSON.stringify(data)], name, {type:'application/json'});
@@ -2219,8 +2217,10 @@ const weeklyDue = () => driveReady() && drive().connected && (drive().last||0) <
 const silentTried = () => drive().silentWeek === lastSunday22();
 
 async function buildBackup(){
-  const all = await kvAll(), meta = all.find(([k]) => k==='meta')?.[1];
+  await expKey;
+  const raw = await kvAll(), meta = raw.find(([k]) => k==='meta')?.[1];
   if (!meta) throw new Error('nothing to back up yet');
+  const all = await EXP.seal(raw); // le spese sul telefono sono in chiaro: nel file vanno cifrate
   return {app:'journal', v:1, exported:Date.now(), records:all.filter(([k])=>k!=='meta'), meta:{salt:meta.salt, check:meta.check, created:meta.created}};
 }
 // login Google: si va alla pagina di Google e si torna qui con il permesso (dopo il primo "Consenti" è quasi istantaneo)
@@ -2229,7 +2229,7 @@ function driveAuth(silent, then){
   try{ sessionStorage.setItem('jr.oauth', JSON.stringify({st, then, silent})); }catch{}
   if (silent) setDrive({silentWeek: lastSunday22()});
   const u = new URL('https://accounts.google.com/o/oauth2/v2/auth');
-  u.search = new URLSearchParams({client_id:GOOGLE_CLIENT_ID, redirect_uri:location.origin + location.pathname, response_type:'token',
+  u.search = new URLSearchParams({client_id:GOOGLE_CLIENT_ID, redirect_uri:new URL('./', location.href).href.split(/[?#]/)[0], response_type:'token',
     scope:DRIVE_SCOPE, include_granted_scopes:'true', state:st, ...(silent ? {prompt:'none'} : {})});
   location.href = u.toString();
 }
