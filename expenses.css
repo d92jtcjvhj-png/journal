@@ -51,7 +51,7 @@ h1,h2,p{margin:0}
 .under>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink);font-weight:600}
 .under button{height:44px;padding:0 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:12px}
 .under .act{color:var(--green);font-weight:600;flex:none}
-.cats{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:228px;overflow-y:auto;overscroll-behavior:contain;
+.cats{flex:0 1 auto;min-height:100px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:228px;overflow-y:auto;overscroll-behavior:contain;
   margin:0 -4px -12px;padding:4px 4px 20px;scrollbar-width:none}
 /* ce ne sono altre sotto: si vede mezza fila che sfuma */
 .cats.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 20px),transparent);mask-image:linear-gradient(#000 calc(100% - 20px),transparent)}
