@@ -287,12 +287,12 @@ function needTool(msg){ toast(msg); }
 
 // ---------- toast con annulla ----------
 let toastT;
-function toast(msg, undo){
+function toast(msg, undo, stay){ // stay = resta finché non arriva un altro messaggio
   const t = $('#toast'); clearTimeout(toastT);
   t.innerHTML = esc(msg) + (undo ? ' <button>Undo</button>' : '');
   t.hidden = false;
   if (undo) t.querySelector('button').onclick = () => { PW.skip = Date.now(); undo(); t.hidden = true; }; // annulla: niente penna che scrive
-  toastT = setTimeout(()=> t.hidden = true, undo ? 4500 : 2200);
+  if (!stay) toastT = setTimeout(()=> t.hidden = true, undo ? 4500 : 2200);
 }
 function snapshot(k = mkey(S.y,S.m)){ const copy = JSON.parse(JSON.stringify(month(k))); return () => { S.months[k] = copy; save(k); renderAll(); }; }
 
@@ -2178,7 +2178,7 @@ $('#menuBtn').onclick = () => {
 $('#backBtn').onclick = () => deskBack();
 async function doBackup(){
   await expKey;
-  let all; try{ all = await EXP.seal(await kvAll()); }catch{ return toast('Backup failed'); }
+  let all; try{ all = await EXP.seal(await kvAll()); }catch(e){ return toast('Backup failed: ' + (e?.message || e)); }
   const data = {app:'journal', v:1, exported:Date.now(), records:all.filter(([k])=>k!=='meta'), meta:{salt:S.meta.salt, check:S.meta.check, created:S.meta.created}};
   const name = `journal-backup-${new Date().toISOString().slice(0,10)}.json`;
   const file = new File([JSON.stringify(data)], name, {type:'application/json'});
@@ -2187,7 +2187,16 @@ async function doBackup(){
     else { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 5000); }
     S.meta.lastBackup = Date.now(); await kvSet('meta', S.meta);
     closeSheet(); toast('Backup ready. Choose Google Drive or "Save to Files"');
-  }catch(err){ pickingFile = false; if (err?.name!=='AbortError') toast('Backup failed'); }
+  }catch(err){
+    pickingFile = false; if (err?.name==='AbortError') return;
+    if (err?.name!=='NotAllowedError') return toast('Backup failed: ' + (err?.message || err));
+    // con tante foto il file è lungo da preparare e iPhone vuole un tocco nuovo per aprire Condividi
+    openSheet(`<h3>The backup file is ready</h3><div class="btns"><button id="cx">Cancel</button><button class="ok" id="shB">Save the file</button></div>`);
+    $('#cx').onclick = closeSheet;
+    $('#shB').onclick = async () => { pickingFile = true;
+      try{ await navigator.share({files:[file], title:name}); S.meta.lastBackup = Date.now(); await kvSet('meta', S.meta); closeSheet(); toast('Backup saved'); }
+      catch(e){ if (e?.name!=='AbortError') toast('Backup failed: ' + (e?.message || e)); } finally{ pickingFile = false; } };
+  }
 }
 function startRestore(){ pickingFile = true; $('#fileBackup').value=''; $('#fileBackup').click(); }
 $('#restoreBtn').onclick = startRestore;
@@ -2255,10 +2264,31 @@ function driveAuth(silent, then){
   location.href = u.toString();
 }
 async function gapi(url, opts={}){
-  const r = await fetch(url, {...opts, headers:{Authorization:'Bearer '+drive().token, ...(opts.headers||{})}});
+  // con poca rete la richiesta può restare appesa per sempre: si ferma da sola dopo 30 secondi
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), 30000);
+  let r;
+  try{ r = await fetch(url, {...opts, signal:ac.signal, headers:{Authorization:'Bearer '+drive().token, ...(opts.headers||{})}}); }
+  catch{ throw new Error(ac.signal.aborted ? 'Google did not answer' : 'no connection'); }
+  finally{ clearTimeout(t); }
   if (r.status===401){ setDrive({token:null, exp:0}); throw new Error('auth'); }
   if (!r.ok) throw new Error('Drive ' + r.status);
   return r;
+}
+// Manda il file e dice a che punto è (con le foto sono decine di MB: può volerci qualche minuto).
+// Si ferma solo se per un minuto intero non passa più niente.
+function drivePut(url, body, onPct){
+  return new Promise((res, rej) => {
+    const x = new XMLHttpRequest(); let t;
+    const alive = () => { clearTimeout(t); t = setTimeout(() => x.abort(), 60000); };
+    x.open('PUT', url); x.setRequestHeader('Authorization', 'Bearer '+drive().token); x.setRequestHeader('Content-Type', 'application/json');
+    x.upload.onprogress = e => { alive(); if (e.lengthComputable) onPct?.(Math.floor(e.loaded/e.total*100)); };
+    x.onload = () => { if (x.status===401){ setDrive({token:null, exp:0}); return rej(new Error('auth')); }
+      if (x.status<200 || x.status>=300) return rej(new Error('Drive ' + x.status));
+      try{ res(JSON.parse(x.responseText)); }catch(e){ rej(e); } };
+    x.onerror = () => rej(new Error('no connection')); x.onabort = () => rej(new Error('the connection stopped'));
+    x.onloadend = () => clearTimeout(t);
+    alive(); x.send(new Blob([body], {type:'application/json'}));
+  });
 }
 // cartella "Journal" su Drive (creata dall'app; la ritrova anche se la rinomini o la sposti)
 const DRIVE_FOLDER = 'Journal';
@@ -2270,15 +2300,14 @@ async function driveFolder(){
     body:JSON.stringify({name:DRIVE_FOLDER, mimeType:'application/vnd.google-apps.folder', appProperties:{journal:'folder'}})});
   return (await r.json()).id;
 }
-async function driveUpload(){
+async function driveUpload(onPct){
   const body = JSON.stringify(await buildBackup());
   const folder = await driveFolder();
   // caricamento "resumable": funziona anche con tante foto (file grandi)
   const start = await gapi('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable', {method:'POST',
     headers:{'Content-Type':'application/json; charset=UTF-8', 'X-Upload-Content-Type':'application/json'},
     body:JSON.stringify({name:DRIVE_NAME, mimeType:'application/json', parents:[folder], appProperties:{journal:'backup'}})});
-  const put = await gapi(start.headers.get('Location'), {method:'PUT', headers:{'Content-Type':'application/json'}, body});
-  const {id} = await put.json();
+  const {id} = await drivePut(start.headers.get('Location'), body, onPct);
   // cancella i backup precedenti (solo quelli creati dall'app)
   const list = await (await gapi("https://www.googleapis.com/drive/v3/files?q=" + encodeURIComponent("appProperties has { key='journal' and value='backup' } and trashed=false") + "&fields=files(id)")).json();
   for (const f of list.files||[]) if (f.id!==id) await gapi('https://www.googleapis.com/drive/v3/files/'+f.id, {method:'DELETE'}).catch(()=>{});
@@ -2287,13 +2316,15 @@ async function driveUpload(){
 }
 let driveBusy = false;
 async function driveBackup(manual, stay){ // stay = non aprire mai la pagina di Google
-  if (!driveReady() || driveBusy) return;
+  if (!driveReady()) return;
+  if (driveBusy){ if (manual) toast('Backup in progress. Keep the app open', null, true); return; }
   if (!tokenOk()){
     if (!manual && silentTried()) return lockMsg('Weekly backup: tap "Back up to Drive" below');
     return driveAuth(!manual, manual ? 'manual' : 'weekly');
   }
   driveBusy = true;
-  try{ await driveUpload(); toast(manual ? 'Backup saved to Google Drive' : 'Weekly backup saved to Google Drive'); }
+  if (manual) toast('Saving to Google Drive…', null, true); // resta finché non finisce
+  try{ await driveUpload(manual ? n => toast(`Saving to Google Drive… ${n}%`, null, true) : null); toast(manual ? 'Backup saved to Google Drive' : 'Weekly backup saved to Google Drive'); }
   catch(e){ if (e.message==='auth' && !stay && (manual || !silentTried())) return driveAuth(!manual, manual ? 'manual' : 'weekly'); toast('Drive backup failed: ' + e.message); }
   finally{ driveBusy = false; }
 }
